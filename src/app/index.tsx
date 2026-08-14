@@ -8,6 +8,7 @@ import { Alert, useWindowDimensions } from "react-native";
 import { AppMark } from "@/components/AppMark";
 import { Screen } from "@/components/Screen";
 import { SimpleIcon } from "@/components/SimpleIcon";
+import { SectionHeading } from "@/components/StatsPrimitives";
 import { getCompletedDailyDateKeys, getDailyProgress } from "@/data/repositories/dailyRepository";
 import {
   abandonGame,
@@ -328,7 +329,7 @@ export default function Home() {
           </View>
 
           <View className="gap-3">
-            <SectionLabel>Puzzles</SectionLabel>
+            <SectionHeading>Puzzles</SectionHeading>
             {large ? (
               // Tablet: a 2x2 card grid that fills the wider canvas, instead of
               // a thin single-column list floating in the middle.
@@ -484,16 +485,29 @@ function DifficultyRow({
   );
 }
 
-/** Small "🔥 n" pill shown on the Daily Puzzle card while a streak is alive. */
+/**
+ * The live-streak pill on the Daily Puzzle card. The run length is the point,
+ * so the numeral carries it: a flame emoji only competes with the figure and
+ * drags a foreign palette into a warm, deliberately limited one.
+ */
 function StreakChip({ count }: { count: number }) {
   const large = useWindowDimensions().width >= 700;
   return (
-    <View className="bg-warning/20 flex-row items-center rounded-full px-2 py-0.5">
+    <View className="bg-warning/25 flex-row items-baseline gap-1 rounded-full px-2.5 py-0.5">
       <Text
         maxFontSizeMultiplier={1.5}
-        className={clsx("text-ink font-bold tabular-nums", large ? "text-sm" : "text-xs")}
+        className={clsx(
+          "text-ink font-rounded font-bold tabular-nums",
+          large ? "text-base" : "text-sm",
+        )}
       >
-        🔥 {count}
+        {count}
+      </Text>
+      <Text
+        maxFontSizeMultiplier={1.5}
+        className="text-ink-soft text-[10px] font-semibold tracking-wider uppercase"
+      >
+        {count === 1 ? "day" : "days"}
       </Text>
     </View>
   );
@@ -581,9 +595,7 @@ function DailyCard({
       >
         <View className="min-h-5 flex-row items-center justify-between gap-1.5">
           <View className="flex-row items-center gap-1.5">
-            <Text maxFontSizeMultiplier={1.5} className="text-success text-base font-bold">
-              ✓
-            </Text>
+            <SimpleIcon name="check" tone="success" size={16} />
             <Text
               maxFontSizeMultiplier={1.5}
               className="text-success text-xs font-bold tracking-widest uppercase"
@@ -697,15 +709,4 @@ function progressDetail(
     parts.push(`${game.mistakes} mistake${game.mistakes > 1 ? "s" : ""}`);
   }
   return parts.join(" · ");
-}
-
-function SectionLabel({ children }: { children: string }) {
-  return (
-    <Text
-      maxFontSizeMultiplier={1.5}
-      className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-    >
-      {children}
-    </Text>
-  );
 }

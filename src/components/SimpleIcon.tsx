@@ -53,7 +53,7 @@ export type SimpleIconName =
 
 type SimpleIconProps = {
   name: SimpleIconName;
-  tone?: "ink" | "muted" | "primary" | "onPrimary";
+  tone?: "ink" | "muted" | "primary" | "onPrimary" | "success";
   size?: number;
 };
 
@@ -89,6 +89,7 @@ const COLOR_VARIABLES: Record<NonNullable<SimpleIconProps["tone"]>, string> = {
   muted: "--color-ink-soft",
   primary: "--color-primary",
   onPrimary: "--color-on-primary",
+  success: "--color-success",
 };
 
 export function SimpleIcon({ name, tone = "muted", size = 17 }: SimpleIconProps) {

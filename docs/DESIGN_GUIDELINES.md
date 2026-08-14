@@ -1579,7 +1579,62 @@ Easy on the eyes
 
 ---
 
-# 21. Completed Retrofit Plan
+# 21. Data Display: Figures, Meters and Containers
+
+Added 2026-08-14 with the Home and Stats redesign. These rules exist because the
+previous versions of those screens had drifted into the generic template look:
+emoji standing in for icons, every element wrapped in an identical card, and a
+donut chart repeating numbers already listed beside it.
+
+## 21.1 A container means the row is actionable
+
+A border and fill signal "you can tap this". Content that is only there to be
+read sits directly on the canvas, grouped by a hairline rule and spacing.
+
+- **Boxed:** the difficulty list on Home, Recent Games, buttons, daily cards.
+- **Unboxed:** every figure and breakdown row on Stats.
+
+Never wrap a read-only statistic in a card just to give it an edge. When
+everything is a card, nothing has hierarchy, and uniform-radius cards on a
+tinted background is the single clearest tell of a generated interface.
+
+## 21.2 Numerals are the identity
+
+Figures use `font-rounded` (`SF Rounded` on iOS, platform sans on Android) with
+`tabular-nums`. This is the one deliberate typographic choice in the system: in
+a number game the digits are on screen at all times, so they carry the brand
+better than any ornament.
+
+Headline figures cap at `maxFontSizeMultiplier={1.4}` and use
+`adjustsFontSizeToFit` with `numberOfLines={1}`, so a wide value such as
+"4h 21m" shrinks instead of wrapping and breaking the row's baselines. Labels
+scale freely.
+
+## 21.3 No icon beside a headline figure
+
+A trophy next to a large numeral competes with it and wins nothing. Stat blocks
+are figure plus label plus optional hint, and nothing else.
+
+## 21.4 Emoji are never iconography
+
+Icons are drawn, from `SimpleIcon` (lucide) or authored SVG, in one consistent
+stroke and weight. Emoji drag in a foreign, multi-coloured palette that fights
+the warm cream and indigo system, and they render differently per platform.
+
+This applies to decorative glyphs too: a `✓` character is not a check icon, it
+is a text glyph in the body font. Use `<SimpleIcon name="check" />`.
+
+## 21.5 Proportion belongs on the row, not in a separate chart
+
+Show share-of-play as a bar inside the row that already carries the exact count,
+rather than as a chart repeating the same values elsewhere. A separate donut
+duplicated every number on the screen and added a second reading of one dataset.
+
+Scale bars to the **section total**, never to the largest category. Peak scaling
+always renders one full-width bar, and a full bar beside "12 done" reads as
+"12 of 12 complete" rather than "most of what you play".
+
+# 22. Completed Retrofit Plan
 
 The 1.0.0 visual retrofit followed these phases. They are complete; keep the
 sequence as historical context for future design changes.
@@ -1676,7 +1731,7 @@ The app feels launch-ready.
 
 ---
 
-# 22. Quality Checklist
+# 23. Quality Checklist
 
 Before shipping design changes, verify:
 
@@ -1728,7 +1783,7 @@ Before shipping design changes, verify:
 
 ---
 
-# 23. Agent Rules
+# 24. Agent Rules
 
 Future agents must follow these rules:
 
@@ -1749,7 +1804,7 @@ Future agents must follow these rules:
 
 ---
 
-# 24. Current Recommended Visual Direction
+# 25. Current Recommended Visual Direction
 
 Use this as the default design direction:
 

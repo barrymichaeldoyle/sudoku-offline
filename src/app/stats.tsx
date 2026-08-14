@@ -3,11 +3,11 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { useWindowDimensions } from "react-native";
 
-import { DifficultyDonut } from "@/components/DifficultyDonut";
 import { NativeAdCard } from "@/components/NativeAdCard";
 import { RecentGamesSection } from "@/components/RecentGamesSection";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Figure, FigureRow, MeterRow, SectionHeading } from "@/components/StatsPrimitives";
 import { getGameById } from "@/data/repositories/gameRepository";
 import {
   getRecentGames,
@@ -22,7 +22,7 @@ import {
   DIFFICULTY_DOT,
   DIFFICULTY_LABELS,
 } from "@/domain/sudoku/difficultyPresentation";
-import { NEW_GAME_DIFFICULTIES, type Difficulty } from "@/domain/sudoku/types";
+import { NEW_GAME_DIFFICULTIES } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
 import { announce } from "@/services/announce";
 import { getGameStats, type GameStats } from "@/services/statsService";
@@ -41,7 +41,6 @@ const DAILY_TRACK_NOTES: Record<DailyTrack, string> = {
   challenge: "Extreme",
 };
 
-const SECTION_LABEL_CLASS = "text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase";
 const RECENT_PAGE_SIZE = 10;
 
 export default function StatsScreen() {
@@ -65,7 +64,6 @@ export default function StatsScreen() {
   const { width, fontScale } = useWindowDimensions();
   const large = width >= 700;
   const largeText = fontScale >= 1.6;
-  const wideLayout = large && !largeText;
   const historyOnly = SCREENSHOT_MODE && view === "history";
 
   useFocusEffect(
@@ -190,131 +188,108 @@ export default function StatsScreen() {
           >
             {/* Normal Puzzles — ordinary play, kept apart from the daily tracks. */}
             {historyOnly ? null : (
-              <View className="gap-3">
-                <Text maxFontSizeMultiplier={1.5} className={SECTION_LABEL_CLASS}>
-                  Normal Puzzles
-                </Text>
+              <View className="gap-5">
+                <SectionHeading>Normal Puzzles</SectionHeading>
 
-                {(() => {
-                  const completed = (
-                    <StatCard
-                      label="Completed"
-                      value={String(stats.normal.totalCompleted)}
-                      icon="🏆"
+                <FigureRow>
+                  <Figure value={String(stats.normal.totalCompleted)} label="Completed" />
+                  {settings.mistakeTrackingEnabled && stats.normal.totalCompleted > 0 ? (
+                    <Figure
+                      value={String(stats.normal.mistakeFreeCompleted)}
+                      label="Mistake-free"
+                      hint={`${Math.round(
+                        (stats.normal.mistakeFreeCompleted / stats.normal.totalCompleted) * 100,
+                      )}% of completed`}
                     />
-                  );
-                  const mistakeFree =
-                    settings.mistakeTrackingEnabled && stats.normal.totalCompleted > 0 ? (
-                      <StatCard
-                        label="Mistake-free"
-                        value={String(stats.normal.mistakeFreeCompleted)}
-                        icon="🎯"
-                        hint={`${Math.round(
-                          (stats.normal.mistakeFreeCompleted / stats.normal.totalCompleted) * 100,
-                        )}% of completed`}
-                      />
-                    ) : null;
-                  const time = settings.timerEnabled ? (
-                    <StatCard
-                      label="Time played"
-                      value={formatPlaytime(stats.normal.totalSeconds)}
-                      icon="⏱️"
-                      fill={wideLayout}
-                    />
-                  ) : null;
-                  // Tablet: all the headline stats sit in one row across the width.
-                  return wideLayout ? (
-                    <View className="flex-row gap-3">
-                      {completed}
-                      {mistakeFree}
-                      {time ? <View className="flex-row">{time}</View> : null}
-                    </View>
-                  ) : (
-                    <>
-                      <View className={clsx("gap-3", !largeText && "flex-row")}>
-                        {completed}
-                        {mistakeFree}
-                      </View>
-                      {time}
-                    </>
-                  );
-                })()}
+                  ) : null}
+                  {settings.timerEnabled ? (
+                    <Figure value={formatPlaytime(stats.normal.totalSeconds)} label="Time played" />
+                  ) : null}
+                </FigureRow>
 
-                <Text maxFontSizeMultiplier={1.5} className={clsx(SECTION_LABEL_CLASS, "mt-1")}>
-                  By Difficulty
-                </Text>
-                {(() => {
-                  // Share of completions at a glance; the rows double as its
-                  // legend and carry the exact counts and times.
-                  const donut = (
-                    <DifficultyDonut
-                      completedByDifficulty={completedCounts(stats)}
-                      size={large ? 180 : 150}
-                    />
-                  );
-                  const rows = NEW_GAME_DIFFICULTIES.map((difficulty) => {
-                    const stat = stats.normal.byDifficulty[difficulty];
-                    return (
-                      <StatRow
-                        key={difficulty}
-                        dot={DIFFICULTY_DOT[difficulty]}
-                        label={DIFFICULTY_LABELS[difficulty]}
-                        completed={stat.completed}
-                        bestSeconds={stat.bestSeconds}
-                        averageSeconds={stat.averageSeconds}
-                        showTime={settings.timerEnabled}
-                      />
+                <View className="gap-0">
+                  <SectionHeading>By Difficulty</SectionHeading>
+                  {(() => {
+                    // Bars show each difficulty's share of all completions —
+                    // the reading the donut used to carry — attached to the row
+                    // that already holds the exact count.
+                    const total = Math.max(
+                      1,
+                      NEW_GAME_DIFFICULTIES.reduce(
+                        (sum, d) => sum + stats.normal.byDifficulty[d].completed,
+                        0,
+                      ),
                     );
-                  });
-                  // Tablet: donut beside the rows; phone: donut above them.
-                  return wideLayout ? (
-                    <View className="flex-row items-center gap-8 px-2">
-                      {donut}
-                      <View className="flex-1 gap-3">{rows}</View>
-                    </View>
-                  ) : (
-                    <>
-                      <View className="items-center py-2">{donut}</View>
-                      {rows}
-                    </>
-                  );
-                })()}
+                    return NEW_GAME_DIFFICULTIES.map((difficulty, index) => {
+                      const stat = stats.normal.byDifficulty[difficulty];
+                      return (
+                        <MeterRow
+                          key={difficulty}
+                          first={index === 0}
+                          label={DIFFICULTY_LABELS[difficulty]}
+                          colorClass={DIFFICULTY_DOT[difficulty]}
+                          count={stat.completed}
+                          countLabel="done"
+                          share={stat.completed / total}
+                          detail={
+                            settings.timerEnabled && stat.bestSeconds != null
+                              ? `best ${formatDuration(stat.bestSeconds)} · avg ${formatDuration(
+                                  stat.averageSeconds ?? 0,
+                                )}`
+                              : undefined
+                          }
+                        />
+                      );
+                    });
+                  })()}
+                </View>
               </View>
             )}
 
             {/* Daily Puzzles: the streak plus each track on its own. */}
             {historyOnly ? null : (
-              <View className="gap-3">
-                <Text maxFontSizeMultiplier={1.5} className={SECTION_LABEL_CLASS}>
-                  Daily Puzzles
-                </Text>
-                <View className={clsx("gap-3", !largeText && "flex-row")}>
-                  <StatCard
-                    label="Current streak"
+              <View className="gap-5">
+                <SectionHeading>Daily Puzzles</SectionHeading>
+
+                <FigureRow>
+                  <Figure
                     value={String(stats.daily.streak.current)}
-                    icon="🔥"
+                    label="Current streak"
+                    tone="primary"
                   />
-                  <StatCard
-                    label="Longest streak"
-                    value={String(stats.daily.streak.longest)}
-                    icon="🏅"
-                  />
+                  <Figure value={String(stats.daily.streak.longest)} label="Longest streak" />
+                </FigureRow>
+
+                <View className="gap-0">
+                  {(() => {
+                    const total = Math.max(
+                      1,
+                      DAILY_TRACKS.reduce((sum, t) => sum + stats.daily.byTrack[t].completed, 0),
+                    );
+                    return DAILY_TRACKS.map((track, index) => {
+                      const stat = stats.daily.byTrack[track];
+                      return (
+                        <MeterRow
+                          key={track}
+                          first={index === 0}
+                          label={DAILY_TRACK_LABELS[track]}
+                          note={DAILY_TRACK_NOTES[track]}
+                          colorClass={DAILY_TRACK_DOT[track]}
+                          count={stat.completed}
+                          countLabel="done"
+                          share={stat.completed / total}
+                          detail={
+                            settings.timerEnabled && stat.bestSeconds != null
+                              ? `best ${formatDuration(stat.bestSeconds)} · avg ${formatDuration(
+                                  stat.averageSeconds ?? 0,
+                                )}`
+                              : undefined
+                          }
+                        />
+                      );
+                    });
+                  })()}
                 </View>
-                {DAILY_TRACKS.map((track) => {
-                  const stat = stats.daily.byTrack[track];
-                  return (
-                    <StatRow
-                      key={track}
-                      dot={DAILY_TRACK_DOT[track]}
-                      label={DAILY_TRACK_LABELS[track]}
-                      note={DAILY_TRACK_NOTES[track]}
-                      completed={stat.completed}
-                      bestSeconds={stat.bestSeconds}
-                      averageSeconds={stat.averageSeconds}
-                      showTime={settings.timerEnabled}
-                    />
-                  );
-                })}
               </View>
             )}
 
@@ -342,81 +317,11 @@ export default function StatsScreen() {
   );
 }
 
-/** Per-difficulty completed counts in the shape the donut takes. */
-function completedCounts(stats: GameStats): Record<Difficulty, number> {
-  const counts = {} as Record<Difficulty, number>;
-  for (const difficulty of Object.keys(stats.normal.byDifficulty) as Difficulty[]) {
-    counts[difficulty] = stats.normal.byDifficulty[difficulty].completed;
-  }
-  return counts;
-}
-
 /** No play at all — neither a normal completion nor a completed daily on any track. */
 function isStatsEmpty(stats: GameStats): boolean {
   return (
     stats.normal.totalCompleted === 0 &&
     DAILY_TRACKS.every((t) => stats.daily.byTrack[t].completed === 0)
-  );
-}
-
-/**
- * A breakdown row used in both the Normal "By Difficulty" list and the Daily
- * track cards: a colour dot, a label (+ optional note), the completed count and
- * — when timing is on — best/avg times.
- */
-function StatRow({
-  dot,
-  label,
-  note,
-  completed,
-  bestSeconds,
-  averageSeconds,
-  showTime,
-}: {
-  dot: string;
-  label: string;
-  note?: string;
-  completed: number;
-  bestSeconds: number | null;
-  averageSeconds: number | null;
-  showTime: boolean;
-}) {
-  const { width, fontScale } = useWindowDimensions();
-  const large = width >= 700;
-  const largeText = fontScale >= 1.6;
-  const empty = completed === 0;
-  return (
-    <View
-      className={clsx(
-        "border-line bg-surface rounded-2xl border",
-        large ? "gap-3 px-5 py-4" : "gap-2.5 px-4 py-3",
-        empty && "opacity-50",
-      )}
-    >
-      <View className={clsx("gap-2", !largeText && "flex-row items-center justify-between")}>
-        <View className="flex-row items-center gap-3">
-          <View className={clsx("rounded-full", large ? "h-3 w-3" : "h-2.5 w-2.5", dot)} />
-          <View>
-            <Text className={clsx("text-ink font-medium", large ? "text-lg" : "text-base")}>
-              {label}
-            </Text>
-            {note ? (
-              <Text className={clsx("text-ink-soft", large ? "text-sm" : "text-xs")}>{note}</Text>
-            ) : null}
-          </View>
-        </View>
-        <View className={largeText ? "items-start pl-6" : "items-end"}>
-          <Text className={clsx("text-ink tabular-nums", large ? "text-lg" : "text-base")}>
-            {completed} done
-          </Text>
-          {showTime && bestSeconds != null ? (
-            <Text className={clsx("text-ink-soft tabular-nums", large ? "text-base" : "text-sm")}>
-              best {formatDuration(bestSeconds)} · avg {formatDuration(averageSeconds ?? 0)}
-            </Text>
-          ) : null}
-        </View>
-      </View>
-    </View>
   );
 }
 
@@ -431,38 +336,4 @@ function formatPlaytime(totalSeconds: number): string {
     return `${minutes}m`;
   }
   return "< 1m";
-}
-
-function StatCard({
-  label,
-  value,
-  icon,
-  hint,
-  fill = true,
-}: {
-  label: string;
-  value: string;
-  icon?: string;
-  hint?: string;
-  fill?: boolean;
-}) {
-  const large = useWindowDimensions().width >= 700;
-  return (
-    <View
-      className={clsx(
-        "border-line bg-surface gap-1 rounded-2xl border",
-        fill && "flex-1",
-        large ? "p-5" : "p-4",
-      )}
-    >
-      <View className="flex-row items-center justify-between">
-        <Text className={clsx("text-ink font-bold tabular-nums", large ? "text-4xl" : "text-3xl")}>
-          {value}
-        </Text>
-        <Text className={large ? "text-2xl" : "text-xl"}>{icon ?? ""}</Text>
-      </View>
-      <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>{label}</Text>
-      {hint ? <Text className="text-ink-dim text-xs">{hint}</Text> : null}
-    </View>
-  );
 }
