@@ -58,28 +58,32 @@ const DEVICES = {
 
 // Each shot reuses the same raw filename across both devices (raw/<device>-<name>.png).
 const SHOTS = [
-  { name: "1-home", caption: "Clean, classic Sudoku", subtitle: "Works offline, no Wi-Fi needed" },
   {
-    name: "2-game",
-    caption: "No ads while you play",
-    subtitle: "Stay focused from start to finish",
+    name: "1-game",
+    caption: "Clean, classic Sudoku",
+    subtitle: "Works offline, with no ads while you play",
   },
   {
-    name: "3-dark",
+    name: "2-dark",
     caption: "Easy on the eyes",
     subtitle: "Dark mode for late-night solving",
   },
+  { name: "3-stats", caption: "Build a daily streak", subtitle: "Track your times and progress" },
   {
-    name: "4-hints",
+    name: "4-home",
+    caption: "Pick up where you left off",
+    subtitle: "Four difficulties, plus a daily puzzle",
+  },
+  {
+    name: "5-hints",
     caption: "A little help when stuck",
     subtitle: "Reveal one correct cell and keep solving",
   },
   {
-    name: "5-history",
+    name: "6-history",
     caption: "Review recent games",
     subtitle: "Filter results and revisit solved boards",
   },
-  { name: "6-stats", caption: "Build a daily streak", subtitle: "Track your times and progress" },
 ];
 
 function escapeXml(s) {

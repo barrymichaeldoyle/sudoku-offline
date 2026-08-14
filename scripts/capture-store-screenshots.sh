@@ -28,12 +28,12 @@ BUILD_DIR="${TMPDIR%/}/sudoku-store-screenshots"
 APP_SRC="$BUILD_DIR/Build/Products/Release-iphonesimulator/Sudoku.app"
 SIM_ARCH=$(uname -m)
 SHOTS=(
-  "1-home:home?theme=light"
-  "2-game:game?theme=light"
-  "3-dark:game?theme=dark"
-  "4-hints:hint?theme=light"
-  "5-history:history?theme=light"
-  "6-stats:stats?theme=light"
+  "1-game:game?theme=light"
+  "2-dark:game?theme=dark"
+  "3-stats:stats?theme=light"
+  "4-home:home?theme=light"
+  "5-hints:hint?theme=light"
+  "6-history:history?theme=light"
 )
 
 # The raw capture sizes the compositor expects (iPhone 1206x2622, iPad

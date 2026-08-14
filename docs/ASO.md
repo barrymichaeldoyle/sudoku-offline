@@ -498,18 +498,44 @@ Sudoku Offline gives you a simple and focused way to play anywhere.
 
 # Screenshot Strategy
 
-The first three screenshots are the most important.
+The first three screenshots are the most important. Apple shows roughly the
+first three portrait shots directly in search results, so treat those as the
+whole listing for most viewers.
+
+Screenshot 1 must show the board. It is the only shot that answers "what is
+this?", and a menu or home screen cannot do that no matter what its caption
+says. Depth signals (streaks, resume state, difficulty choice) answer "how much
+is in here?", which is a second-look question and belongs further down.
 
 The next release listing should communicate:
 
-1. Offline
-2. No ads while playing
-3. Simple hints
-4. Recent game history
-5. Daily habit and stats
-6. Dark mode
+1. Classic Sudoku, offline, no ads while playing
+2. Dark mode
+3. Daily habit and streaks
+4. Difficulty range and resuming
+5. Hints
+6. Recent game history
+
+**Revised 2026-08-14**, superseding the 2026-07-28 ordering. Three changes:
+
+- **Dark mode moves up, deliberately.** It is not a differentiator (every
+  competitor has it), so the old list ranked it last. But it is the only shot
+  whose screen contrasts against the cream frame, so it is the sole visual break
+  in an otherwise uniformly light carousel, and late-night solving is a real use
+  case for this audience. Slot 2 buys variety in the search-results row.
+- **Hints move down.** The 2026-07-28 list ranked hints third because they were
+  *explanatory* at the time, which was a genuine differentiator. Explanations
+  were removed on 2026-07-29, so "reveal one correct cell" is now table stakes,
+  exactly like dark mode. The ranking outlived its premise.
+- **Streaks rank above Recent Games.** Recent Games is a returning-user feature;
+  a prospect browsing the store has no history to review. The streak shot sells
+  the daily habit, which is the retention hook.
 
 ## Screenshot set
+
+Source of truth is `SHOTS` in `scripts/generate-store-screenshots.mjs`, paired
+with the scene list in `scripts/capture-store-screenshots.sh`. The two must stay
+in sync: the shot name selects the raw capture `raw/<device>-<name>.png`.
 
 ### Screenshot 1
 
@@ -522,36 +548,20 @@ Clean, classic Sudoku
 Subheadline:
 
 ```text
-Works offline, no Wi-Fi needed
+Works offline, with no ads while you play
 ```
 
 Visual:
 
-- Home screen with clear play and continue choices
-- Light theme
-- No clutter
-
-### Screenshot 2
-
-Headline:
-
-```text
-No ads while you play
-```
-
-Subheadline:
-
-```text
-Stay focused from start to finish
-```
-
-Visual:
-
-- Active puzzle screen
-- Calm highlight state
+- Active puzzle screen, light theme
+- Highlight state visible, notes visible in one cell
 - No banners
 
-### Screenshot 3
+This slot carries the offline and no-ads promises together, because slot 1 must
+also show the board. Splitting those two claims across the first two shots costs
+the board its place in the search-results row.
+
+### Screenshot 2
 
 Headline:
 
@@ -569,7 +579,45 @@ Visual:
 
 - Dark theme board
 
+### Screenshot 3
+
+Headline:
+
+```text
+Build a daily streak
+```
+
+Subheadline:
+
+```text
+Track your times and progress
+```
+
+Visual:
+
+- Stats screen
+
 ### Screenshot 4
+
+Headline:
+
+```text
+Pick up where you left off
+```
+
+Subheadline:
+
+```text
+Four difficulties, plus a daily puzzle
+```
+
+Visual:
+
+- Home screen with resume state on two difficulties
+- Daily Puzzle and Daily Challenge cards with a live streak
+- Light theme
+
+### Screenshot 5
 
 Headline:
 
@@ -588,7 +636,7 @@ Visual:
 - Active board with a revealed hint selected
 - Normal board controls remain visible
 
-### Screenshot 5
+### Screenshot 6
 
 Headline:
 
@@ -607,24 +655,6 @@ Visual:
 - Recent Games section in Stats
 - Stable filter menu and several retained results
 - Clear solved-board affordances
-
-### Screenshot 6
-
-Headline:
-
-```text
-Build a daily streak
-```
-
-Subheadline:
-
-```text
-Track your times and progress
-```
-
-Visual:
-
-- Stats screen
 
 ## Screenshot rules
 
