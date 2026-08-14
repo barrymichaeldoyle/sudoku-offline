@@ -22,7 +22,7 @@
     "9x9",
     "night"
   ],
-  "releaseNotes": "This update makes hints quicker and adds a way to look back at your games.\n\n• Hints now reveal one correct cell and hand the board straight back to you.\n• Recent Games can be filtered and expanded, and solved boards are kept so you can review them.\n• New Help & About guide.\n• Better VoiceOver, large-text layouts, and Reduce Motion support.\n• Fixed an issue when restarting a completed puzzle.",
+  "releaseNotes": "This update makes hints quicker and adds a way to look back at your games.\n\n• Hints now reveal one correct cell and hand the board straight back to you.\n• Recent Games can be filtered and expanded, and solved boards are kept so you can review them.\n• New Help & About guide.\n• Better VoiceOver and Reduce Motion support.\n• Fixed an issue when restarting a completed puzzle.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"
