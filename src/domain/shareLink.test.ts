@@ -87,7 +87,7 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: 300, mistakes: null },
         { timeSeconds: 282, mistakes: null },
       ),
-    ).toBe("🏅 You beat their time by 00:18!");
+    ).toEqual({ standing: "win", text: "You beat their time by 00:18!" });
   });
 
   it("reports falling short on time", () => {
@@ -96,7 +96,7 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: 272, mistakes: 1 },
         { timeSeconds: 284, mistakes: 0 },
       ),
-    ).toBe("⏱ 00:12 short of their 04:32. Run it back!");
+    ).toEqual({ standing: "loss", text: "00:12 short of their 04:32. Run it back!" });
   });
 
   it("calls a dead heat", () => {
@@ -105,7 +105,7 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: 90, mistakes: null },
         { timeSeconds: 90, mistakes: 5 },
       ),
-    ).toBe("🤝 Dead heat with their 01:30.");
+    ).toEqual({ standing: "tie", text: "Dead heat with their 01:30." });
   });
 
   it("falls back to mistakes when no times are present", () => {
@@ -114,13 +114,13 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: null, mistakes: 2 },
         { timeSeconds: null, mistakes: 0 },
       ),
-    ).toBe("🏅 Fewer mistakes than them. Clean run!");
+    ).toEqual({ standing: "win", text: "Fewer mistakes than them. Clean run!" });
     expect(
       describeChallengeOutcome(
         { timeSeconds: null, mistakes: 1 },
         { timeSeconds: null, mistakes: 3 },
       ),
-    ).toBe("They had 1, you had 3. Run it back!");
+    ).toEqual({ standing: "loss", text: "They had 1, you had 3. Run it back!" });
   });
 
   it("returns null when nothing is comparable", () => {

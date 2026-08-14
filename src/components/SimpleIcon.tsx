@@ -1,18 +1,23 @@
 import type { ComponentProps, ComponentType } from "react";
 
 import {
+  ArrowUpRight,
   ChartColumn,
   Check,
+  CircleX,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Cog,
   Eraser,
   Eye,
+  Flame,
+  Handshake,
   CircleHelp,
   House,
   Keyboard,
   Lightbulb,
+  Medal,
   Pause,
   Play,
   Plus,
@@ -20,6 +25,8 @@ import {
   RotateCcw,
   Share2,
   StickyNote,
+  Target,
+  Timer,
   Trophy,
   Undo2,
   X,
@@ -33,12 +40,17 @@ export type SimpleIconName =
   | "close"
   | "down"
   | "erase"
+  | "external"
   | "eye"
+  | "flame"
   | "forward"
+  | "handshake"
   | "hint"
   | "help"
   | "home"
   | "input"
+  | "medal"
+  | "mistake"
   | "notes"
   | "pause"
   | "play"
@@ -48,12 +60,14 @@ export type SimpleIconName =
   | "settings"
   | "share"
   | "stats"
+  | "target"
+  | "timer"
   | "trophy"
   | "undo";
 
 type SimpleIconProps = {
   name: SimpleIconName;
-  tone?: "ink" | "muted" | "primary" | "onPrimary" | "success";
+  tone?: "ink" | "muted" | "primary" | "onPrimary" | "success" | "warning";
   size?: number;
 };
 
@@ -65,12 +79,17 @@ const ICONS: Record<SimpleIconName, LucideComponent> = {
   close: X,
   down: ChevronDown,
   erase: Eraser,
+  external: ArrowUpRight,
   eye: Eye,
+  flame: Flame,
   forward: ChevronRight,
+  handshake: Handshake,
   hint: Lightbulb,
   help: CircleHelp,
   home: House,
   input: Keyboard,
+  medal: Medal,
+  mistake: CircleX,
   notes: StickyNote,
   pause: Pause,
   play: Play,
@@ -80,6 +99,8 @@ const ICONS: Record<SimpleIconName, LucideComponent> = {
   settings: Cog,
   share: Share2,
   stats: ChartColumn,
+  target: Target,
+  timer: Timer,
   trophy: Trophy,
   undo: Undo2,
 };
@@ -90,6 +111,7 @@ const COLOR_VARIABLES: Record<NonNullable<SimpleIconProps["tone"]>, string> = {
   primary: "--color-primary",
   onPrimary: "--color-on-primary",
   success: "--color-success",
+  warning: "--color-warning",
 };
 
 export function SimpleIcon({ name, tone = "muted", size = 17 }: SimpleIconProps) {

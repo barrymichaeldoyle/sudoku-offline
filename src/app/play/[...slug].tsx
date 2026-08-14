@@ -8,6 +8,7 @@ import { ActivityIndicator, Linking, Platform } from "react-native";
 
 import { AppMark } from "@/components/AppMark";
 import { Screen } from "@/components/Screen";
+import { SimpleIcon, type SimpleIconName } from "@/components/SimpleIcon";
 import { getDailyProgress } from "@/data/repositories/dailyRepository";
 import { getGameById } from "@/data/repositories/gameRepository";
 import { getPuzzleById, getRandomPuzzleByDifficulty } from "@/data/repositories/puzzleRepository";
@@ -166,20 +167,20 @@ const DIFFICULTY_LABELS: Record<string, string> = {
 /** Web fallback for recipients without the app installed. Pure presentation —
  * never touches SQLite (unsupported on web). */
 function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
-  const chips: string[] = [];
+  const chips: { label: string; icon?: SimpleIconName }[] = [];
   if (parsed) {
     if (parsed.kind === "challenge") {
-      chips.push("Daily Challenge");
+      chips.push({ label: "Daily Challenge" });
     } else if (parsed.kind === "daily") {
-      chips.push("Daily Puzzle");
+      chips.push({ label: "Daily Puzzle" });
     } else if (parsed.difficulty) {
-      chips.push(DIFFICULTY_LABELS[parsed.difficulty] ?? parsed.difficulty);
+      chips.push({ label: DIFFICULTY_LABELS[parsed.difficulty] ?? parsed.difficulty });
     }
     if (parsed.target.timeSeconds != null) {
-      chips.push(`⏱ ${formatDuration(parsed.target.timeSeconds)}`);
+      chips.push({ label: formatDuration(parsed.target.timeSeconds), icon: "timer" });
     }
     if (parsed.target.mistakes != null) {
-      chips.push(`❌ ${parsed.target.mistakes}`);
+      chips.push({ label: String(parsed.target.mistakes), icon: "mistake" });
     }
   }
 
@@ -209,10 +210,11 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
           <View className="flex-row flex-wrap items-center justify-center gap-2">
             {chips.map((chip) => (
               <View
-                key={chip}
-                className="border-line bg-surface-muted rounded-full border px-3 py-1.5"
+                key={chip.label}
+                className="border-line bg-surface-muted flex-row items-center gap-1.5 rounded-full border px-3 py-1.5"
               >
-                <Text className="text-ink text-sm font-semibold">{chip}</Text>
+                {chip.icon ? <SimpleIcon name={chip.icon} tone="muted" size={14} /> : null}
+                <Text className="text-ink text-sm font-semibold">{chip.label}</Text>
               </View>
             ))}
           </View>

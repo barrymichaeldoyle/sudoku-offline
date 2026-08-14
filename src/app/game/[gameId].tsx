@@ -52,6 +52,13 @@ import { useGameStore } from "@/state/useGameStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
+/** Marks the completion card's challenge verdict with its standing. */
+const CHALLENGE_STANDING_ICONS: Record<"win" | "tie" | "loss", SimpleIconName> = {
+  win: "medal",
+  tie: "handshake",
+  loss: "timer",
+};
+
 const DIFFICULTY_LABELS: Record<string, string> = {
   easy: "Easy",
   medium: "Medium",
@@ -981,7 +988,9 @@ function CompletionOverlay({
           showsVerticalScrollIndicator
           bounces={false}
         >
-          <Text className="text-center text-4xl">🏆</Text>
+          <View className="items-center pb-1">
+            <SimpleIcon name="trophy" tone="warning" size={40} />
+          </View>
           <OverlayHeading className="text-ink text-center text-2xl font-bold">
             {heading}
           </OverlayHeading>
@@ -989,14 +998,24 @@ function CompletionOverlay({
             {completionSummary(game, settings, daily?.track ?? null)}
           </Text>
           {daily?.streak && daily.streak.current > 0 ? (
-            <Text className="text-warning text-center text-base font-semibold">
-              🔥 {daily.streak.current} day streak
-            </Text>
+            <View className="flex-row items-center justify-center gap-1.5">
+              <SimpleIcon name="flame" tone="warning" size={16} />
+              <Text className="text-warning text-center text-base font-semibold">
+                {daily.streak.current} day streak
+              </Text>
+            </View>
           ) : null}
           {challengeOutcome ? (
-            <Text className="text-primary text-center text-base font-semibold">
-              {challengeOutcome}
-            </Text>
+            <View className="flex-row items-center justify-center gap-1.5">
+              <SimpleIcon
+                name={CHALLENGE_STANDING_ICONS[challengeOutcome.standing]}
+                tone="primary"
+                size={16}
+              />
+              <Text className="text-primary shrink text-base font-semibold">
+                {challengeOutcome.text}
+              </Text>
+            </View>
           ) : null}
 
           {showReminderPrompt ? (
@@ -1102,18 +1121,40 @@ function parseBeatTarget(bt?: string, bm?: string): ChallengeTarget | null {
 /** Slim banner shown while playing a puzzle opened from a shared challenge link,
  * reminding the player what they're racing against. */
 function ChallengeBanner({ target }: { target: ChallengeTarget }) {
-  const parts: string[] = [];
+  // The time and mistake targets read as their own small figures, each with the
+  // same icon the rest of the app uses for that idea.
+  const parts: { icon: SimpleIconName; value: string }[] = [];
   if (target.timeSeconds != null) {
-    parts.push(`⏱ ${formatDuration(target.timeSeconds)}`);
+    parts.push({ icon: "timer", value: formatDuration(target.timeSeconds) });
   }
   if (target.mistakes != null) {
-    parts.push(`❌ ${target.mistakes}`);
+    parts.push({ icon: "mistake", value: String(target.mistakes) });
   }
+  const label = `Beat this run${
+    parts.length > 0 ? `: ${parts.map((p) => p.value).join(", ")}` : ""
+  }`;
+
   return (
-    <View className="border-line bg-surface-muted flex-row items-center justify-center rounded-2xl border px-4 py-2">
-      <Text className="text-ink text-center text-sm font-semibold">
-        🎯 Beat this run{parts.length > 0 ? `: ${parts.join(" · ")}` : ""}
-      </Text>
+    <View
+      accessible
+      accessibilityLabel={label}
+      className="border-line bg-surface-muted flex-row flex-wrap items-center justify-center gap-x-3 gap-y-1 rounded-2xl border px-4 py-2"
+    >
+      <View className="flex-row items-center gap-1.5">
+        <SimpleIcon name="target" tone="ink" size={15} />
+        <Text className="text-ink text-sm font-semibold">Beat this run</Text>
+      </View>
+      {parts.map((part) => (
+        <View key={part.icon} className="flex-row items-center gap-1.5">
+          <SimpleIcon name={part.icon} tone="muted" size={15} />
+          <Text
+            className="text-ink-soft text-sm font-semibold"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {part.value}
+          </Text>
+        </View>
+      ))}
     </View>
   );
 }

@@ -136,6 +136,13 @@ export function parseChallengeRoute(params: {
   };
 }
 
+/** A verdict's standing against the challenge target, so the UI can mark it. */
+export type ChallengeOutcome = {
+  /** "win" beat the target, "tie" matched it, "loss" fell short. */
+  standing: "win" | "tie" | "loss";
+  text: string;
+};
+
 /**
  * One-line, friendly verdict comparing the player's run to the challenge target,
  * shown on the completion screen. Time wins the comparison when both runs have a
@@ -145,25 +152,34 @@ export function parseChallengeRoute(params: {
 export function describeChallengeOutcome(
   target: ChallengeTarget,
   result: ChallengeTarget,
-): string | null {
+): ChallengeOutcome | null {
   if (target.timeSeconds != null && result.timeSeconds != null) {
     const diff = result.timeSeconds - target.timeSeconds;
     if (diff < 0) {
-      return `🏅 You beat their time by ${formatDuration(-diff)}!`;
+      return { standing: "win", text: `You beat their time by ${formatDuration(-diff)}!` };
     }
     if (diff === 0) {
-      return `🤝 Dead heat with their ${formatDuration(target.timeSeconds)}.`;
+      return {
+        standing: "tie",
+        text: `Dead heat with their ${formatDuration(target.timeSeconds)}.`,
+      };
     }
-    return `⏱ ${formatDuration(diff)} short of their ${formatDuration(target.timeSeconds)}. Run it back!`;
+    return {
+      standing: "loss",
+      text: `${formatDuration(diff)} short of their ${formatDuration(target.timeSeconds)}. Run it back!`,
+    };
   }
   if (target.mistakes != null && result.mistakes != null) {
     if (result.mistakes < target.mistakes) {
-      return "🏅 Fewer mistakes than them. Clean run!";
+      return { standing: "win", text: "Fewer mistakes than them. Clean run!" };
     }
     if (result.mistakes === target.mistakes) {
-      return `🤝 Matched their ${target.mistakes} mistakes.`;
+      return { standing: "tie", text: `Matched their ${target.mistakes} mistakes.` };
     }
-    return `They had ${target.mistakes}, you had ${result.mistakes}. Run it back!`;
+    return {
+      standing: "loss",
+      text: `They had ${target.mistakes}, you had ${result.mistakes}. Run it back!`,
+    };
   }
   return null;
 }

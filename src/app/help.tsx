@@ -4,6 +4,7 @@ import { Linking } from "react-native";
 
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { SimpleIcon } from "@/components/SimpleIcon";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
 const SUPPORT_URL = "https://barrymichaeldoyle.github.io/sudoku-offline/support.html";
@@ -122,7 +123,7 @@ function ExternalLink({
         <Text className="text-ink text-base font-medium">{title}</Text>
         <Text className="text-ink-soft text-sm">{hint}</Text>
       </View>
-      <Text className="text-ink-soft text-xl">↗</Text>
+      <SimpleIcon name="external" tone="muted" size={18} />
     </Pressable>
   );
 }

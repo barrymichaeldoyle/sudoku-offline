@@ -49,9 +49,7 @@ function ControlButton({ label, icon, active, checked, disabled, onPress }: Cont
       {/* Absolutely positioned so toggling it never shifts the icon/label. */}
       {checked ? (
         <View className="absolute top-1 right-1.5">
-          <Text className={clsx("text-xs font-bold", active ? "text-on-primary" : "text-primary")}>
-            ✓
-          </Text>
+          <SimpleIcon name="check" tone={active ? "onPrimary" : "primary"} size={13} />
         </View>
       ) : null}
     </Pressable>
