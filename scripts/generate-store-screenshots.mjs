@@ -71,8 +71,8 @@ const SHOTS = [
   },
   {
     name: "4-hints",
-    caption: "Hints that explain",
-    subtitle: "See the candidates and learn why",
+    caption: "A little help when stuck",
+    subtitle: "Reveal one correct cell and keep solving",
   },
   {
     name: "5-history",

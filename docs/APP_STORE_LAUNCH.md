@@ -136,7 +136,7 @@ The upload order is:
 1. Clean, classic Sudoku
 2. No ads while you play
 3. Easy on the eyes
-4. Hints that explain
+4. A little help when stuck
 5. Review recent games
 6. Build a daily streak
 
@@ -146,7 +146,7 @@ generated device folders so an old screenshot cannot be uploaded by mistake,
 and strips alpha channels from the final PNGs for App Store Connect.
 
 The shots route seeds a fixed, photogenic state (stats, a 7-day streak, both
-dailies solved, recent retained boards, a known in-progress game, an explained
+dailies solved, recent retained boards, a known in-progress game, a revealed
 hint, and no ad cards); the seed and route live
 in `src/data/screenshot/seed.ts` and `src/app/shots/[screen].tsx`, and both are
 inert without `EXPO_PUBLIC_SCREENSHOT_MODE=1`. Adding a locale later means a

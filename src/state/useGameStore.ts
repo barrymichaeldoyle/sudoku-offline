@@ -19,7 +19,7 @@ import {
   isValueCorrect,
   parseValuesString,
 } from "@/domain/sudoku/board";
-import { describeHint, findHintCell, HINT_COOLDOWN_MS, type Hint } from "@/domain/sudoku/hints";
+import { findHintCell, HINT_COOLDOWN_MS } from "@/domain/sudoku/hints";
 import {
   addNote,
   cleanupNotesAfterPlacement,
@@ -73,8 +73,6 @@ type GameStore = {
   hintPromptMode: "rewarded" | "confirm" | null;
   /** Epoch ms until which the Hint button is on cooldown, or null when ready. */
   hintCooldownUntil: number | null;
-  /** Teaching context for the most recently revealed hint; session-only UI. */
-  hintExplanation: Hint | null;
 
   /** Timer: in-memory wall-clock anchor; committed seconds live on game. */
   running: boolean;
@@ -114,7 +112,6 @@ type GameStore = {
   /** Watch the rewarded ad and, if granted, reveal one hint. */
   confirmRewardedHint: () => Promise<void>;
   dismissHintPrompt: () => void;
-  dismissHintExplanation: () => void;
   /** Close the "board full but incorrect" modal (keep playing). */
   dismissIncorrectComplete: () => void;
   undo: () => void;
@@ -162,7 +159,7 @@ function commitElapsed(state: Pick<GameStore, "game" | "running" | "lastStartedA
   return { ...game, elapsedSeconds: game.elapsedSeconds + delta };
 }
 
-/** Stop charging solve time while a hint prompt or explanation has focus. */
+/** Stop charging solve time while a hint prompt has focus. */
 function suspendTimerForHint(set: SetFn, get: GetFn): GameState | null {
   const state = get();
   if (!state.game || !getSettings().timerEnabled || !state.running) {
@@ -174,14 +171,11 @@ function suspendTimerForHint(set: SetFn, get: GetFn): GameState | null {
   return committed;
 }
 
-/** Resume only after every hint surface is closed and the game is still active. */
+/** Resume after the hint prompt closes when the game is still active. */
 function resumeTimerAfterHint(set: SetFn, get: GetFn): void {
   const state = get();
   const shouldRun =
-    getSettings().timerEnabled &&
-    state.game?.status === "active" &&
-    !state.hintPromptVisible &&
-    state.hintExplanation == null;
+    getSettings().timerEnabled && state.game?.status === "active" && !state.hintPromptVisible;
   set({
     running: shouldRun,
     lastStartedAt: shouldRun ? Date.now() : null,
@@ -217,7 +211,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
   hintPromptVisible: false,
   hintPromptMode: null,
   hintCooldownUntil: null,
-  hintExplanation: null,
   running: false,
   lastStartedAt: null,
 
@@ -252,7 +245,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hintPromptVisible: false,
       hintPromptMode: null,
       hintCooldownUntil: null,
-      hintExplanation: null,
       ...timerStateForActiveGame(isActive),
     });
   },
@@ -274,7 +266,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hintPromptVisible: false,
       hintPromptMode: null,
       hintCooldownUntil: null,
-      hintExplanation: null,
       ...timerStateForActiveGame(isActive),
     });
   },
@@ -294,7 +285,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hintPromptVisible: false,
       hintPromptMode: null,
       hintCooldownUntil: null,
-      hintExplanation: null,
       running: false,
       lastStartedAt: null,
     });
@@ -340,7 +330,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hintPromptVisible: false,
       hintPromptMode: null,
       hintCooldownUntil: null,
-      hintExplanation: null,
       ...timerStateForActiveGame(true),
     });
     if (saveTimer) {
@@ -530,11 +519,6 @@ export const useGameStore = create<GameStore>((set, get) => ({
     resumeTimerAfterHint(set, get);
   },
 
-  dismissHintExplanation() {
-    set({ hintExplanation: null });
-    resumeTimerAfterHint(set, get);
-  },
-
   dismissIncorrectComplete() {
     set({ incorrectComplete: false });
   },
@@ -630,11 +614,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   resume() {
-    const { game, hintPromptVisible, hintExplanation } = get();
+    const { game, hintPromptVisible } = get();
     if (!game || game.status === "completed") {
       return;
     }
-    if (hintPromptVisible || hintExplanation != null) {
+    if (hintPromptVisible) {
       return;
     }
     if (!getSettings().timerEnabled) {
@@ -671,7 +655,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       return;
     }
 
-    if (game.status === "paused" || state.hintPromptVisible || state.hintExplanation != null) {
+    if (game.status === "paused" || state.hintPromptVisible) {
       set({ running: false, lastStartedAt: null });
       return;
     }
@@ -839,10 +823,8 @@ function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
 }
 
 /**
- * Reveal one correct cell from the solution and bump `hintsUsed`. Prefers a
- * genuine naked single, otherwise the unresolved cell with the narrowest
- * honest candidate set (see `findHintCell`). Closes the hint prompt if it was
- * open. No-op when nothing is left to reveal.
+ * Reveal one correct cell from the solution and bump `hintsUsed`. Closes the
+ * hint prompt if it was open. No-op when nothing is left to reveal.
  */
 function revealHint(set: SetFn, get: GetFn): void {
   const game = suspendTimerForHint(set, get);
@@ -880,8 +862,10 @@ function revealHint(set: SetFn, get: GetFn): void {
     hintedCells: [...game.hintedCells, index],
   };
   haptics.place();
-  void track("hint_used", { difficulty: game.difficulty, strategy: found.strategy });
-  announce(describeHint(found).announcement);
+  void track("hint_used", { difficulty: game.difficulty });
+  const row = Math.floor(index / 9) + 1;
+  const column = (index % 9) + 1;
+  announce(`Hint revealed ${value} in row ${row}, column ${column}`);
   set({
     game: next,
     selectedCell: index,
@@ -889,9 +873,9 @@ function revealHint(set: SetFn, get: GetFn): void {
     hintPromptVisible: false,
     hintPromptMode: null,
     hintCooldownUntil: Date.now() + HINT_COOLDOWN_MS,
-    hintExplanation: found,
   });
   finalizeAfterPlacement(set, get, next, values, isBoardFull(game.values));
+  resumeTimerAfterHint(set, get);
 }
 
 /** Shared completion/persistence path for value placements and hints. */
@@ -915,7 +899,6 @@ function finalizeAfterPlacement(
       justCompleted: true,
       running: false,
       lastStartedAt: null,
-      hintExplanation: null,
     });
     haptics.complete();
     void track("puzzle_completed", {

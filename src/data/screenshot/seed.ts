@@ -66,7 +66,7 @@ export type ScreenshotHintState = {
   hint: Hint;
 };
 
-/** The game state shown behind the explanatory-hint marketing screenshot. */
+/** A deterministic game state with one revealed hint for marketing screenshots. */
 export function buildScreenshotHintState(): ScreenshotHintState {
   const game = buildScreenshotGame();
   const hint = findHintCell(game.values, game.givens, game.solution);

@@ -47,8 +47,7 @@ Players can:
 - play a deterministic Daily Puzzle and extreme Daily Challenge offline;
 - resume an active game with debounced SQLite autosave;
 - use cell-first or number-first input, pencil notes, undo, erase, and hints;
-- receive candidate-based explanations after hints, including honest conflict
-  guidance when a wrong nearby entry affects the board;
+- reveal one correct cell with a hint and continue solving immediately;
 - configure mistake checking, highlighting, note cleanup, timer, haptics, and
   light/dark/system appearance;
 - view aggregate stats, best times, mistake-free totals, daily streaks, and
@@ -143,7 +142,7 @@ details.
 - Only `en-US` exists today.
 - Store screenshots are generated from deterministic seeded app states. See
   [`APP_STORE_LAUNCH.md`](./APP_STORE_LAUNCH.md#generating-store-screenshots).
-- The next release metadata highlights explanatory hints and Recent Games. Its
+- The next release metadata highlights simplified hints and Recent Games. Its
   six-shot iPhone and iPad sets were captured from a Release simulator build,
   visually reviewed, and encoded without alpha channels.
 - `pnpm metadata:check` enforces Apple copy limits, a 100-byte keyword field, and

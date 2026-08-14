@@ -31,7 +31,6 @@ import {
 import { describeChallengeOutcome, type ChallengeTarget } from "@/domain/shareLink";
 import { formatShareText } from "@/domain/shareText";
 import { completionPercent, isGivenCell } from "@/domain/sudoku/board";
-import { describeHint } from "@/domain/sudoku/hints";
 import { NEW_GAME_DIFFICULTIES, type GameState } from "@/domain/sudoku/types";
 import { useAccessibilityFocus } from "@/hooks/useAccessibilityFocus";
 import { track } from "@/services/analyticsService";
@@ -72,7 +71,6 @@ export default function GameScreen() {
   const loading = useGameStore((s) => s.loading);
   const justCompleted = useGameStore((s) => s.justCompleted);
   const hintPromptVisible = useGameStore((s) => s.hintPromptVisible);
-  const hintExplanation = useGameStore((s) => s.hintExplanation);
   const incorrectComplete = useGameStore((s) => s.incorrectComplete);
   const dismissIncorrectComplete = useGameStore((s) => s.dismissIncorrectComplete);
   const loadGame = useGameStore((s) => s.loadGame);
@@ -140,15 +138,10 @@ export default function GameScreen() {
     game.notes.some((n) => n !== 0);
 
   // Hardware-keyboard input is live only while the board itself is editable —
-  // any overlay (pause, reset, hint, wrong-solution, completion) unmounts the
+  // any overlay (pause, reset, hint prompt, wrong-solution, completion) unmounts the
   // capture so keystrokes can't edit the board behind it.
   const keyboardCaptureActive =
-    !completed &&
-    !paused &&
-    !hintPromptVisible &&
-    !hintExplanation &&
-    !showResetConfirm &&
-    !incorrectComplete;
+    !completed && !paused && !hintPromptVisible && !showResetConfirm && !incorrectComplete;
 
   return (
     <Screen className="bg-canvas flex-1">
@@ -164,9 +157,7 @@ export default function GameScreen() {
           />
         </View>
         {beatTarget && game.status !== "completed" ? <ChallengeBanner target={beatTarget} /> : null}
-        {hintExplanation && !paused && !justCompleted ? <HintExplanationCard /> : null}
         <View
-          pointerEvents={hintExplanation ? "none" : "auto"}
           // Bottom-aligned so the grid→actions gap equals the actions→numbers
           // gap (both the column's gap-3); leftover slack sits above the grid.
           className="flex-1 items-center justify-end"
@@ -193,10 +184,7 @@ export default function GameScreen() {
             </View>
           ) : null}
         </View>
-        <View
-          pointerEvents={hintExplanation ? "none" : "auto"}
-          className={clsx("gap-3", hintExplanation && "opacity-40")}
-        >
+        <View className="gap-3">
           <GameControls />
           <NumberPad />
         </View>
@@ -436,9 +424,7 @@ function IncorrectCompleteOverlay({
 function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: () => void }) {
   const game = useGameStore((s) => s.game);
   const running = useGameStore((s) => s.running);
-  const hintInteractionActive = useGameStore(
-    (s) => s.hintPromptVisible || s.hintExplanation != null,
-  );
+  const hintInteractionActive = useGameStore((s) => s.hintPromptVisible);
   const pause = useGameStore((s) => s.pause);
   const resume = useGameStore((s) => s.resume);
   const timerEnabled = useSettingsStore((s) => s.settings.timerEnabled);
@@ -648,48 +634,6 @@ function PausedOverlay({ boardSize }: { boardSize: number }) {
   );
 }
 
-function HintExplanationCard() {
-  const hint = useGameStore((s) => s.hintExplanation);
-  const dismiss = useGameStore((s) => s.dismissHintExplanation);
-  if (!hint) {
-    return null;
-  }
-  const explanation = describeHint(hint);
-
-  return (
-    <View
-      accessibilityViewIsModal
-      onAccessibilityEscape={dismiss}
-      className="border-line bg-surface z-30 w-full max-w-[560px] self-center overflow-hidden rounded-2xl border"
-    >
-      <ScrollView
-        bounces={false}
-        style={{ maxHeight: 190 }}
-        contentContainerClassName="gap-3 p-4"
-        showsVerticalScrollIndicator
-      >
-        <View className="flex-row items-start gap-3">
-          <SimpleIcon name="hint" tone="primary" size={24} />
-          <View className="flex-1 gap-1">
-            <OverlayHeading className="text-ink text-xl font-bold">
-              {explanation.title}
-            </OverlayHeading>
-            <Text className="text-ink-soft text-sm">{explanation.body}</Text>
-          </View>
-        </View>
-        <Pressable
-          onPress={dismiss}
-          accessibilityRole="button"
-          accessibilityLabel="Close hint explanation and resume the timer"
-          className="bg-primary w-full items-center rounded-xl py-2.5 active:opacity-80"
-        >
-          <Text className="text-on-primary text-base font-semibold">Got it</Text>
-        </Pressable>
-      </ScrollView>
-    </View>
-  );
-}
-
 function HintPromptOverlay() {
   const hintPromptMode = useGameStore((s) => s.hintPromptMode);
   const confirmHint = useGameStore((s) => s.confirmHint);
@@ -709,9 +653,7 @@ function HintPromptOverlay() {
           <OverlayHeading className="text-ink text-center text-2xl font-bold">
             Need a hint?
           </OverlayHeading>
-          <Text className="text-ink-soft text-center">
-            This reveals one correct cell and explains the candidates around it.
-          </Text>
+          <Text className="text-ink-soft text-center">This reveals one correct cell.</Text>
 
           <Pressable
             onPress={confirmHint}
@@ -778,7 +720,7 @@ function HintPromptOverlay() {
           Need a hint?
         </OverlayHeading>
         <Text className="text-ink-soft text-center">
-          Watch a short ad to reveal one hint and see why it fits.
+          Watch a short ad to reveal one correct cell.
         </Text>
 
         {/* Icon pinned left, label centered in the remaining space. */}
@@ -786,7 +728,7 @@ function HintPromptOverlay() {
           onPress={onWatch}
           disabled={busy}
           accessibilityRole="button"
-          accessibilityLabel="Watch ad to reveal and explain a hint"
+          accessibilityLabel="Watch ad to reveal a hint"
           className={clsx(
             "mt-4 flex-row items-center rounded-2xl bg-primary px-5 py-4 active:opacity-80",
             busy && "opacity-50",

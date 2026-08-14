@@ -66,7 +66,6 @@ export default function DevTools() {
       hintPromptVisible: false,
       hintPromptMode: null,
       hintCooldownUntil: null,
-      hintExplanation: null,
       running: false,
       lastStartedAt: null,
       loading: false,

@@ -58,9 +58,6 @@ export default function Shots() {
           useGameStore.getState().setGame(game);
           useGameStore.setState({
             selectedCell: hint.index,
-            hintExplanation: hint,
-            running: false,
-            lastStartedAt: null,
           });
         } else {
           useGameStore.getState().setGame(buildScreenshotGame());

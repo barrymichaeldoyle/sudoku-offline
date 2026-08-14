@@ -9,8 +9,7 @@ There is **no free-hint allowance**. The model is:
 - **Premium** (`remove_ads`): unlimited hints and no ads. A confirmation
   prevents accidental reveals unless the player enables **Instant hints**.
 - **Free user, online** (a rewarded ad is loaded) — watch the rewarded ad to
-  reveal and explain the hint. The prompt is also the app's premium upsell
-  surface.
+  reveal the hint. The prompt is also the app's premium upsell surface.
 - **Free user, offline** (no ad loaded) — reveal the hint **for free**, the
   same premium experience, after confirmation. This keeps the offline-first promise
   that hints always work without a connection, and an ad is never shown when
@@ -19,32 +18,20 @@ There is **no free-hint allowance**. The model is:
 Consistent with the rest of the app: **no forced ads** (the rewarded ad is
 opt-in, for a clear benefit), and ads never appear on the board itself.
 
-## What a hint reveals and explains
+## What a hint reveals
 
-One correct value from the solution, followed by a teaching card:
+One correct value from the solution. The revealed cell is selected, announced
+to VoiceOver, and locked against editing. No explanation or follow-up surface
+interrupts play.
 
-1. Prefer a genuine naked single whose only candidate is the solution value.
-2. Otherwise choose the unresolved cell with the fewest currently valid
-   candidates that still includes its solution value, and list those candidates.
-3. If a wrong nearby entry has excluded the solution value, reveal the correct
-   value but explicitly tell the player to check the highlighted row, column,
-   or box for a conflict.
-
-The selected cell and its peers remain highlighted on a fully visible board.
-The compact teaching card sits above the board instead of covering it, and the
-board and input controls stay inactive until the player dismisses the card.
-The explanation never claims that a value was logically forced when multiple
-candidates remain. This is intentionally a lightweight candidate layer, not a
-full human-strategy solver; see [`DECISIONS.md`](./DECISIONS.md).
-
-Solve time is suspended while the confirmation, rewarded ad, or teaching card
-has focus. Dismissing the prompt or explanation resumes timing only when the
+Solve time is suspended while the confirmation or rewarded ad has focus. It
+resumes as soon as the hint is revealed or the prompt is dismissed, when the
 timer is enabled and the game is still active.
 
 Logic is in [`domain/sudoku/hints.ts`](../src/domain/sudoku/hints.ts); the flow
 is orchestrated in
 [`state/useGameStore.ts`](../src/state/useGameStore.ts) (`requestHint`,
-`confirmHint`, `confirmRewardedHint`, and the two dismiss actions).
+`confirmHint`, `confirmRewardedHint`, and `dismissHintPrompt`).
 
 ## Pressing Hint (`requestHint`)
 
@@ -59,7 +46,7 @@ is orchestrated in
    (`hintPromptVisible = true`, `hintPromptMode = "rewarded"`).
 
 Nothing is counted until a value is actually revealed. Every successful reveal
-sets `hintsUsed += 1` and opens the post-reveal explanation.
+sets `hintsUsed += 1`.
 
 `hintsUsed` (persisted on the game, shown on the completion screen) counts every
 revealed hint — premium, free-offline, or rewarded.
@@ -81,11 +68,11 @@ is actually loaded, the overlay always offers the ad — there is no offline
 branch in the UI (offline players never reach it; they get a free hint).
 
 > Need a hint?
-> Watch a short ad to reveal one hint and see why it fits.
+> Watch a short ad to reveal one correct cell.
 
 **Watch Ad** → `confirmRewardedHint` → `adService.showRewardedHintAd()`. On
-reward, reveal and explain one hint. If the reward does not fire, the prompt
-stays so the player can retry or dismiss.
+reward, reveal one hint. If the reward does not fire, the prompt stays so the
+player can retry or dismiss.
 
 The prompt also carries the **Remove ads · Unlimited hints** upsell button
 (`purchaseRemoveAds`). On a successful purchase the prompt closes and the
@@ -102,8 +89,7 @@ offers the free confirmation and reveal.
 
 ## Analytics
 
-- `hint_used`: every actual reveal, with `difficulty` and explanation
-  `strategy`.
+- `hint_used`: every actual reveal, with `difficulty`.
 - `rewarded_hint_offered` — the prompt opened (non-premium press).
 - `rewarded_hint_watched` — the rewarded ad granted and a hint was revealed.
 - `premium_upgrade_tapped` — the upsell button tapped (`source: "hint_prompt"`).

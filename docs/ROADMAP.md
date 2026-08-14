@@ -117,9 +117,9 @@ measured, isolated changes.
 
 **Implementation note (2026-07-28):** The next release package now includes a
 100-byte keyword field, revised promotional text, description and release
-notes, plus deterministic hint and Recent Games screenshot scenes. Keep the
-title and subtitle stable for this release. Final screenshots remain gated by
-native QA.
+notes, plus deterministic revealed-hint and Recent Games screenshot scenes.
+Keep the title and subtitle stable for this release. Final screenshots remain
+gated by native QA.
 
 Official references:
 
@@ -229,7 +229,7 @@ adaptive width and scrolling, and respects the haptics setting when a selection
 changes. Empty filtered results offer a “Show all games” action. No schema
 migration is required.
 
-### BF-104: Explanatory hints and accessibility hardening
+### BF-104: Accessibility hardening
 
 **Priority:** P2
 
@@ -238,16 +238,13 @@ migration is required.
 **Target:** Next iOS release
 
 **Dependency:** None
-**Status:** Implemented locally; native accessibility QA remains.
+**Status:** Accessibility work implemented locally; explanatory hints were
+removed after TestFlight feedback.
 
-**Goal:** make hints more useful than a bare reveal and keep the game usable
-with assistive settings.
+**Goal:** keep the game usable with assistive settings.
 
 **Scope:**
 
-- Explain genuine naked singles, narrowed candidate sets, and conflicting
-  nearby entries without overstating the available logic.
-- Keep the revealed cell and peers visible while the explanation is open.
 - Improve spoken board/control state and modal behavior.
 - Respect Reduce Motion and protect fixed board/keypad geometry under Dynamic
   Type.
@@ -255,10 +252,7 @@ with assistive settings.
 
 **Acceptance criteria:**
 
-- Candidate choice and explanation copy are unit-tested.
-- A reveal never presents a false “only candidate” claim.
 - The board and keypad remain readable at supported text sizes.
-- Hint overlays remain dismissible and scrollable on phone and iPad.
 - Reduce Motion suppresses nonessential celebration motion.
 
 **Implementation note (2026-07-28):** Home, Stats, and Settings now reflow

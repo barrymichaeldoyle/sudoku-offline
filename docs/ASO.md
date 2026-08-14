@@ -498,7 +498,7 @@ The next release listing should communicate:
 
 1. Offline
 2. No ads while playing
-3. Hints that teach
+3. Simple hints
 4. Recent game history
 5. Daily habit and stats
 6. Dark mode
@@ -568,20 +568,19 @@ Visual:
 Headline:
 
 ```text
-Hints that explain
+A little help when stuck
 ```
 
 Subheadline:
 
 ```text
-See the candidates and learn why
+Reveal one correct cell and keep solving
 ```
 
 Visual:
 
 - Active board with a revealed hint selected
-- Candidate explanation shown without covering the board
-- Highlighted row, column, and box visible
+- Normal board controls remain visible
 
 ### Screenshot 5
 
@@ -1053,8 +1052,8 @@ Prepared on 2026-07-28 for the first release after 1.1.3.
 - Keep the app name and subtitle unchanged so the release does not alter every
   discovery field at once.
 - Use the full 100-byte keyword field documented above.
-- Lead promotional text with explanatory hints and Recent Games.
-- Update the description with candidate explanations, history filters, solved
+- Lead promotional text with simplified hints and Recent Games.
+- Update the description with simple hints, history filters, solved
   board review, Help & About, VoiceOver, and Reduce Motion.
 - Use release notes that describe only user-visible changes.
 - Replace the four-image screenshot set with the six-image sequence above after

@@ -68,17 +68,4 @@ describe("buildScreenshotHintState", () => {
     expect(game.hintedCells).toEqual([hint.index]);
     expect(game.hintsUsed).toBe(1);
   });
-
-  it("keeps the explanation honest for the seeded board", () => {
-    const { hint } = buildScreenshotHintState();
-
-    if (hint.strategy === "naked_single") {
-      expect(hint.candidates).toEqual([hint.value]);
-    } else if (hint.strategy === "candidate_choice") {
-      expect(hint.candidates).toContain(hint.value);
-      expect(hint.candidates.length).toBeGreaterThan(1);
-    } else {
-      expect(hint.candidates).not.toContain(hint.value);
-    }
-  });
 });

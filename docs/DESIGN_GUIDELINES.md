@@ -1492,14 +1492,14 @@ Hints have no free allowance, but they always work offline. Premium
 confirmation prevents accidental taps. A free user online watches a short
 rewarded ad per hint; a free user **offline** (no ad loaded) confirms a free
 reveal, matching the premium experience, so a missing connection never blocks a hint
-and an ad is never shown when one can't load. Every reveal is followed by an
-honest candidate-based explanation. See [`HINT_FLOW.md`](./HINT_FLOW.md).
+and an ad is never shown when one can't load. The hint reveals one correct cell
+and immediately returns the player to the board. See [`HINT_FLOW.md`](./HINT_FLOW.md).
 
 The rewarded-hint prompt (only shown when an ad is loaded) should be clear:
 
 ```text
 Need a hint?
-Watch a short ad to reveal one hint and see why it fits.
+Watch a short ad to reveal one correct cell.
 ```
 
 Always offer the calm premium upgrade alongside the ad ("Remove ads · Unlimited

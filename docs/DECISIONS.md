@@ -3,6 +3,19 @@
 Decisions that are easy to lose when looking only at the implementation. New
 entries should explain the trade-off, not repeat the code.
 
+## 2026-07-29: Hints reveal a cell without an explanation
+
+**Decision:** A hint reveals and selects one correct cell, then immediately
+returns control to the player. There is no candidate explanation card, forced
+peer highlighting, or post-reveal timer pause. Confirmation and rewarded-ad
+gating remain unchanged.
+
+**Why:** TestFlight feedback showed that the explanation interrupted solving
+and was confusing when candidate elimination did not prove the revealed value.
+A direct reveal is easier to understand and keeps the player in flow.
+
+This supersedes the two hint-explanation decisions from 2026-07-28 below.
+
 ## 2026-07-28: Large text changes composition, not just font size
 
 **Decision:** Home, Stats, and Settings switch compact horizontal groups to
@@ -161,6 +174,9 @@ then reinstall and run the full CI check.
 **Decision:** Keep the current App Store name and subtitle for the first release
 after 1.1.3. Update the keyword field, promotional text, description, release
 notes, and screenshots to reflect explanatory hints and Recent Games.
+
+**Superseded for hints on 2026-07-29:** Store copy and screenshots now present
+simple one-cell hints without explanation claims.
 
 The keyword field uses all 100 bytes without exact title or subtitle duplicates.
 The screenshot sequence keeps the established offline and no-ads promises first,

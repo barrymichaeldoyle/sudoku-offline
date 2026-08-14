@@ -564,26 +564,17 @@ describe("useGameStore reducers", () => {
       expect(state.hintPromptVisible).toBe(false);
       const placed = state.game!.values.findIndex((v) => v != null);
       expect(state.game!.values[placed]).toBe(Number(SOLUTION[placed]));
-      expect(state.hintExplanation).toMatchObject({
-        index: placed,
-        value: Number(SOLUTION[placed]),
-      });
-      useGameStore.getState().dismissHintExplanation();
-      expect(useGameStore.getState().hintExplanation).toBeNull();
+      expect(state.selectedCell).toBe(placed);
     });
 
-    it("keeps solve time suspended while the player reads the explanation", async () => {
+    it("resumes solve time immediately after revealing the hint", async () => {
       mockIsRewardedHintAvailable.mockResolvedValue(false);
       await useGameStore.getState().requestHint();
       useGameStore.getState().confirmHint();
 
-      const explaining = useGameStore.getState();
-      expect(explaining.hintExplanation).not.toBeNull();
-      expect(explaining.running).toBe(false);
-      expect(explaining.lastStartedAt).toBeNull();
-
-      explaining.dismissHintExplanation();
-      expect(useGameStore.getState().running).toBe(true);
+      const revealed = useGameStore.getState();
+      expect(revealed.running).toBe(true);
+      expect(revealed.lastStartedAt).not.toBeNull();
     });
 
     it("opens a confirm prompt for premium instead of revealing instantly", async () => {
