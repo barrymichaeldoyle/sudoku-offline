@@ -1,6 +1,6 @@
 # App Store Optimization Strategy
 
-Last reviewed: 2026-07-28
+Last reviewed: 2026-08-14
 
 Submitted product name: **Offline Sudoku**
 
@@ -228,12 +228,18 @@ Rules:
 Current Apple keyword field for `Offline Sudoku`:
 
 ```text
-logic,brain,notes,hints,wifi,relaxing,grid,pencil,beginner,expert,easy,hard,training,focus,game,mind
+logic,brain,notes,hints,wifi,relaxing,grid,pencil,expert,easy,hard,game,free,dark,travel,9x9,night
 ```
 
-This uses all 100 bytes. It avoids exact words already present in the title and
-subtitle, while supporting honest combinations around hints, pencil notes,
-difficulty, focus, and offline play.
+This uses 98 of 100 bytes. It avoids exact words already present in the title
+and subtitle, while supporting honest combinations around hints, pencil notes,
+difficulty, dark mode, and offline play.
+
+**Revised 2026-08-14.** Dropped `beginner` (duplicates `easy` at twice the byte
+cost), `training` (only useful in "brain training", a stretch for sudoku
+intent), and `focus` and `mind` (brand tone, not queries). Added `free`, `dark`,
+`night`, `travel`, and `9x9`: real search intent, and neither `dark` nor `night`
+was indexed anywhere despite dark mode being a listed secondary theme.
 
 ## Google Play keyword principles
 
@@ -1051,16 +1057,32 @@ Prepared on 2026-07-28 for the first release after 1.1.3.
 
 - Keep the app name and subtitle unchanged so the release does not alter every
   discovery field at once.
-- Use the full 100-byte keyword field documented above.
-- Lead promotional text with simplified hints and Recent Games.
+- Use the 98-byte keyword field documented above.
+- Lead promotional text with the evergreen promise, not the changelog. Apple
+  never indexes promotional text, and most readers have never used the app, so
+  the new-in-this-version note belongs in the second sentence. It is also the
+  only field that can change without a new build, so keep it evergreen.
 - Update the description with simple hints, history filters, solved
   board review, Help & About, VoiceOver, and Reduce Motion.
+- Do not use the bare claim "No ads during gameplay". Rewarded hint ads play
+  mid-puzzle once the player opts in, so pair "No forced ads, and none while you
+  solve" with "Ads only if you choose to watch one". Strictly stronger and
+  unambiguously true.
 - Use release notes that describe only user-visible changes.
 - Replace the four-image screenshot set with the six-image sequence above after
   native QA and deterministic capture.
 - Do not run a Product Page Optimization test until baseline traffic is large
   enough to interpret. The first future test should isolate the opening
   screenshot message.
+
+**Audit note (2026-08-14):** the app name uses 14 of its 30 characters, and the
+title carries more keyword weight than any other field. The unused space is the
+single largest remaining ASO lever. It is deliberately not being spent in this
+release so the listing keeps one stable baseline. The strongest candidates
+promote a term up from the keyword field rather than repeating the subtitle,
+which already owns classic, daily, number, and puzzles: `Offline Sudoku: Brain
+Game` (26) or `Offline Sudoku: Logic Puzzle` (28). Queue this as a Product Page
+Optimization test once the screenshot test has resolved.
 
 ---
 
