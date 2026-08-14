@@ -45,8 +45,20 @@ export const View = (props: ViewProps) => {
 View.displayName = "CSS(View)";
 
 // Text
+//
+// Dynamic Type is honored up to 1.5x app-wide. Past that the board, control
+// row, and number pad stop fitting together on a phone, so the cap is the
+// default rather than something each screen has to remember. Call sites opt
+// out or up by passing their own `maxFontSizeMultiplier` (Home's hero uses 2)
+// or `allowFontScaling={false}` (board digits, which scale with the grid).
 export const Text = (props: ComponentProps<typeof RNText> & { className?: string }) => {
-  return useCssElement(RNText as AnyComponent, props, { className: "style" });
+  return useCssElement(
+    RNText as AnyComponent,
+    { maxFontSizeMultiplier: 1.5, ...props },
+    {
+      className: "style",
+    },
+  );
 };
 Text.displayName = "CSS(Text)";
 

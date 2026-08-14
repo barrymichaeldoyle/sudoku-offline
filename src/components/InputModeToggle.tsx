@@ -18,7 +18,12 @@ export function InputModeToggle() {
       className="bg-surface-muted w-[120px] flex-row items-center gap-2 rounded-full px-3 py-1.5 active:opacity-70"
     >
       <SimpleIcon name="input" tone="muted" size={16} />
-      <Text className="text-ink flex-1 text-center text-xs font-semibold">
+      <Text
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        minimumFontScale={0.7}
+        className="text-ink flex-1 text-center text-xs font-semibold"
+      >
         {inputMode === "cell" ? "Cell-first" : "Number-first"}
       </Text>
     </Pressable>

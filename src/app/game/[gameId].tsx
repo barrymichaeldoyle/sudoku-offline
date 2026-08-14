@@ -79,7 +79,15 @@ export default function GameScreen() {
   const syncTimerFromSettings = useGameStore((s) => s.syncTimerFromSettings);
   const timerEnabled = useSettingsStore((s) => s.settings.timerEnabled);
   const progressBarEnabled = useSettingsStore((s) => s.settings.progressBarEnabled);
-  const [boardSize, setBoardSize] = useState(0);
+  const { fontScale } = useWindowDimensions();
+  const [boardArea, setBoardArea] = useState({ width: 0, height: 0 });
+  // Reserve room for the input-mode toggle row above the grid, plus the progress
+  // bar when it's shown, so the grid never gets clipped. Both rows are
+  // text-driven, so the reservation grows with Dynamic Type up to the same 1.5x
+  // ceiling the tw Text default caps at. Derived during render rather than in
+  // onLayout so a text-size change resizes the board without a relayout.
+  const reserved = Math.round((44 + (progressBarEnabled ? 40 : 0)) * Math.min(fontScale, 1.5));
+  const boardSize = Math.floor(Math.min(boardArea.width, boardArea.height - reserved));
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   useEffect(() => {
@@ -163,11 +171,9 @@ export default function GameScreen() {
           className="flex-1 items-center justify-end"
           onLayout={(e) => {
             const { width, height } = e.nativeEvent.layout;
-            // Reserve room for the input-mode toggle row above the grid, plus the
-            // progress bar when it's shown, so the grid never gets clipped.
-            const reserved = 44 + (progressBarEnabled ? 40 : 0);
-            const nextSize = Math.floor(Math.min(width, height - reserved));
-            setBoardSize((current) => (current === nextSize ? current : nextSize));
+            setBoardArea((current) =>
+              current.width === width && current.height === height ? current : { width, height },
+            );
           }}
         >
           {boardSize > 0 ? (
@@ -256,60 +262,50 @@ function ResetConfirmOverlay({
   const [keepTime, setKeepTime] = useState(false);
 
   return (
-    <View
-      accessibilityViewIsModal
-      onAccessibilityEscape={onCancel}
-      className="absolute inset-0 items-center justify-center bg-black/50 p-8"
-    >
-      <View className="border-line bg-surface w-full gap-2 rounded-3xl border p-6">
-        <OverlayHeading className="text-ink text-center text-2xl font-bold">
-          {completed ? "Restart this puzzle?" : "Restart puzzle?"}
-        </OverlayHeading>
-        <Text className="text-ink-soft text-center">
-          {completed
-            ? "This clears your finished result and starts the puzzle over from scratch. This can't be undone."
-            : "This clears every number, note, and mistake for this puzzle and starts it over. This can't be undone."}
-        </Text>
+    <OverlayScrim onEscape={onCancel}>
+      <OverlayHeading className="text-ink text-center text-2xl font-bold">
+        {completed ? "Restart this puzzle?" : "Restart puzzle?"}
+      </OverlayHeading>
+      <Text className="text-ink-soft text-center">
+        {completed
+          ? "This clears your finished result and starts the puzzle over from scratch. This can't be undone."
+          : "This clears every number, note, and mistake for this puzzle and starts it over. This can't be undone."}
+      </Text>
 
-        {/* A finished run always restarts from a fresh clock, so the keep-time
+      {/* A finished run always restarts from a fresh clock, so the keep-time
             option only makes sense mid-game. */}
-        {timerEnabled && !completed ? (
-          <View className="border-line bg-canvas mt-4 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
-            <View className="flex-1 gap-0.5">
-              <Text className="text-ink text-base font-medium">Keep my time</Text>
-              <Text className="text-ink-soft text-sm">
-                Carry over the time you've already spent instead of resetting to 0:00.
-              </Text>
-            </View>
-            <Switch
-              value={keepTime}
-              onValueChange={setKeepTime}
-              accessibilityLabel="Keep my time"
-            />
+      {timerEnabled && !completed ? (
+        <View className="border-line bg-canvas mt-4 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
+          <View className="flex-1 gap-0.5">
+            <Text className="text-ink text-base font-medium">Keep my time</Text>
+            <Text className="text-ink-soft text-sm">
+              Carry over the time you've already spent instead of resetting to 0:00.
+            </Text>
           </View>
-        ) : null}
+          <Switch value={keepTime} onValueChange={setKeepTime} accessibilityLabel="Keep my time" />
+        </View>
+      ) : null}
 
-        <Pressable
-          onPress={() => onConfirm(keepTime)}
-          accessibilityRole="button"
-          accessibilityLabel="Restart this puzzle"
-          className="bg-danger mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
-        >
-          <SimpleIcon name="restart" tone="onPrimary" />
-          <Text className="text-on-primary text-lg font-semibold">Restart</Text>
-        </Pressable>
+      <Pressable
+        onPress={() => onConfirm(keepTime)}
+        accessibilityRole="button"
+        accessibilityLabel="Restart this puzzle"
+        className="bg-danger mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
+      >
+        <SimpleIcon name="restart" tone="onPrimary" />
+        <Text className="text-on-primary text-lg font-semibold">Restart</Text>
+      </Pressable>
 
-        <Pressable
-          onPress={onCancel}
-          accessibilityRole="button"
-          accessibilityLabel="Keep playing"
-          className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
-        >
-          <SimpleIcon name="close" tone="muted" />
-          <Text className="text-ink-soft text-base font-medium">Cancel</Text>
-        </Pressable>
-      </View>
-    </View>
+      <Pressable
+        onPress={onCancel}
+        accessibilityRole="button"
+        accessibilityLabel="Keep playing"
+        className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
+      >
+        <SimpleIcon name="close" tone="muted" />
+        <Text className="text-ink-soft text-base font-medium">Cancel</Text>
+      </Pressable>
+    </OverlayScrim>
   );
 }
 
@@ -337,87 +333,81 @@ function IncorrectCompleteOverlay({
   };
 
   return (
-    <View
-      accessibilityViewIsModal
-      onAccessibilityEscape={onKeepTrying}
-      className="absolute inset-0 items-center justify-center bg-black/50 p-8"
-    >
-      <View className="border-line bg-surface w-full gap-2 rounded-3xl border p-6">
-        <OverlayHeading className="text-ink text-center text-2xl font-bold">
-          Not quite right
-        </OverlayHeading>
-        <Text className="text-ink-soft text-center">
-          {mistakeChecking
-            ? "The board's full, but some cells don't match the solution. They're highlighted in red."
-            : "The board's full, but it doesn't match the solution yet."}
-        </Text>
+    <OverlayScrim onEscape={onKeepTrying}>
+      <OverlayHeading className="text-ink text-center text-2xl font-bold">
+        Not quite right
+      </OverlayHeading>
+      <Text className="text-ink-soft text-center">
+        {mistakeChecking
+          ? "The board's full, but some cells don't match the solution. They're highlighted in red."
+          : "The board's full, but it doesn't match the solution yet."}
+      </Text>
 
-        {mistakeChecking ? null : (
-          <>
-            <Pressable
-              onPress={onEnableChecking}
-              accessibilityRole="button"
-              accessibilityLabel="Turn on mistake checking to highlight wrong cells"
-              className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
-            >
-              <SimpleIcon name="eye" tone="onPrimary" />
-              <Text className="text-on-primary text-lg font-semibold">Show my mistakes</Text>
-            </Pressable>
-            <Text className="text-ink-soft text-center text-sm">
-              Turns on mistake checking. You can turn it off again in Settings.
-            </Text>
-          </>
+      {mistakeChecking ? null : (
+        <>
+          <Pressable
+            onPress={onEnableChecking}
+            accessibilityRole="button"
+            accessibilityLabel="Turn on mistake checking to highlight wrong cells"
+            className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
+          >
+            <SimpleIcon name="eye" tone="onPrimary" />
+            <Text className="text-on-primary text-lg font-semibold">Show my mistakes</Text>
+          </Pressable>
+          <Text className="text-ink-soft text-center text-sm">
+            Turns on mistake checking. You can turn it off again in Settings.
+          </Text>
+        </>
+      )}
+
+      <Pressable
+        onPress={onKeepTrying}
+        accessibilityRole="button"
+        accessibilityLabel="Keep trying"
+        className={clsx(
+          "flex-row items-center justify-center gap-2 rounded-2xl active:opacity-80",
+          mistakeChecking
+            ? "bg-primary mt-4 py-4"
+            : "border-line bg-surface-muted mt-2 border py-3",
         )}
-
-        <Pressable
-          onPress={onKeepTrying}
-          accessibilityRole="button"
-          accessibilityLabel="Keep trying"
+      >
+        <SimpleIcon name="undo" tone={mistakeChecking ? "onPrimary" : "muted"} />
+        <Text
           className={clsx(
-            "flex-row items-center justify-center gap-2 rounded-2xl active:opacity-80",
-            mistakeChecking
-              ? "bg-primary mt-4 py-4"
-              : "border-line bg-surface-muted mt-2 border py-3",
+            "font-semibold",
+            mistakeChecking ? "text-on-primary text-lg" : "text-ink text-base",
           )}
         >
-          <SimpleIcon name="undo" tone={mistakeChecking ? "onPrimary" : "muted"} />
-          <Text
-            className={clsx(
-              "font-semibold",
-              mistakeChecking ? "text-on-primary text-lg" : "text-ink text-base",
-            )}
-          >
-            Keep trying
-          </Text>
-        </Pressable>
+          Keep trying
+        </Text>
+      </Pressable>
 
-        {timerEnabled ? (
-          <View className="border-line bg-canvas mt-2 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
-            <View className="flex-1 gap-0.5">
-              <Text className="text-ink text-base font-medium">Keep my time on restart</Text>
-              <Text className="text-ink-soft text-sm">
-                Carry over the time you've already spent instead of resetting to 0:00.
-              </Text>
-            </View>
-            <Switch
-              value={keepTime}
-              onValueChange={setKeepTime}
-              accessibilityLabel="Keep my time on restart"
-            />
+      {timerEnabled ? (
+        <View className="border-line bg-canvas mt-2 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
+          <View className="flex-1 gap-0.5">
+            <Text className="text-ink text-base font-medium">Keep my time on restart</Text>
+            <Text className="text-ink-soft text-sm">
+              Carry over the time you've already spent instead of resetting to 0:00.
+            </Text>
           </View>
-        ) : null}
+          <Switch
+            value={keepTime}
+            onValueChange={setKeepTime}
+            accessibilityLabel="Keep my time on restart"
+          />
+        </View>
+      ) : null}
 
-        <Pressable
-          onPress={() => onRestart(keepTime)}
-          accessibilityRole="button"
-          accessibilityLabel="Restart this puzzle"
-          className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
-        >
-          <SimpleIcon name="restart" tone="muted" />
-          <Text className="text-ink-soft text-base font-medium">Restart</Text>
-        </Pressable>
-      </View>
-    </View>
+      <Pressable
+        onPress={() => onRestart(keepTime)}
+        accessibilityRole="button"
+        accessibilityLabel="Restart this puzzle"
+        className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
+      >
+        <SimpleIcon name="restart" tone="muted" />
+        <Text className="text-ink-soft text-base font-medium">Restart</Text>
+      </Pressable>
+    </OverlayScrim>
   );
 }
 
@@ -489,7 +479,15 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           timer/mistakes from shifting. */}
       <View className="flex-row">
         <StatItem label={dailyTrack ? "Daily" : "Difficulty"}>
-          <Text className={clsx("text-ink text-center font-bold", large ? "text-3xl" : "text-xl")}>
+          {/* The longest value here ("Challenge") has a third of the width to
+              live in, so at large text sizes it shrinks rather than wrapping
+              the whole stats row taller. */}
+          <Text
+            adjustsFontSizeToFit
+            numberOfLines={1}
+            minimumFontScale={0.7}
+            className={clsx("text-ink text-center font-bold", large ? "text-3xl" : "text-xl")}
+          >
             {difficultyLabel}
           </Text>
         </StatItem>
@@ -497,6 +495,9 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           <StatItem label="Time">
             <View className="flex-row items-center gap-2">
               <Text
+                adjustsFontSizeToFit
+                numberOfLines={1}
+                minimumFontScale={0.7}
                 className={clsx("text-ink font-bold", large ? "text-3xl" : "text-xl")}
                 style={{ fontVariant: ["tabular-nums"] }}
               >
@@ -589,6 +590,9 @@ function StatItem({ label, children }: PropsWithChildren<{ label: string }>) {
   return (
     <View className="flex-1 items-center gap-0.5">
       <Text
+        adjustsFontSizeToFit
+        numberOfLines={1}
+        minimumFontScale={0.7}
         className={clsx(
           "text-ink-soft font-semibold tracking-widest uppercase",
           large ? "text-sm" : "text-xs",
@@ -644,38 +648,32 @@ function HintPromptOverlay() {
 
   if (hintPromptMode === "confirm") {
     return (
-      <View
-        accessibilityViewIsModal
-        onAccessibilityEscape={dismissHintPrompt}
-        className="absolute inset-0 items-center justify-center bg-black/50 p-8"
-      >
-        <View className="border-line bg-surface w-full max-w-[560px] gap-2 rounded-3xl border p-6">
-          <OverlayHeading className="text-ink text-center text-2xl font-bold">
-            Need a hint?
-          </OverlayHeading>
-          <Text className="text-ink-soft text-center">This reveals one correct cell.</Text>
+      <OverlayScrim onEscape={dismissHintPrompt}>
+        <OverlayHeading className="text-ink text-center text-2xl font-bold">
+          Need a hint?
+        </OverlayHeading>
+        <Text className="text-ink-soft text-center">This reveals one correct cell.</Text>
 
-          <Pressable
-            onPress={confirmHint}
-            accessibilityRole="button"
-            accessibilityLabel="Reveal a hint"
-            className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
-          >
-            <SimpleIcon name="hint" tone="onPrimary" />
-            <Text className="text-on-primary text-lg font-semibold">Reveal hint</Text>
-          </Pressable>
+        <Pressable
+          onPress={confirmHint}
+          accessibilityRole="button"
+          accessibilityLabel="Reveal a hint"
+          className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
+        >
+          <SimpleIcon name="hint" tone="onPrimary" />
+          <Text className="text-on-primary text-lg font-semibold">Reveal hint</Text>
+        </Pressable>
 
-          <Pressable
-            onPress={dismissHintPrompt}
-            accessibilityRole="button"
-            accessibilityLabel="Close hint prompt"
-            className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
-          >
-            <SimpleIcon name="close" tone="muted" />
-            <Text className="text-ink-soft text-base font-medium">Not now</Text>
-          </Pressable>
-        </View>
-      </View>
+        <Pressable
+          onPress={dismissHintPrompt}
+          accessibilityRole="button"
+          accessibilityLabel="Close hint prompt"
+          className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
+        >
+          <SimpleIcon name="close" tone="muted" />
+          <Text className="text-ink-soft text-base font-medium">Not now</Text>
+        </Pressable>
+      </OverlayScrim>
     );
   }
 
@@ -710,62 +708,73 @@ function HintPromptOverlay() {
   };
 
   return (
+    <OverlayScrim onEscape={dismissHintPrompt}>
+      <OverlayHeading className="text-ink text-center text-2xl font-bold">
+        Need a hint?
+      </OverlayHeading>
+      <Text className="text-ink-soft text-center">
+        Watch a short ad to reveal one correct cell.
+      </Text>
+
+      {/* Icon pinned left, label centered in the remaining space. */}
+      <Pressable
+        onPress={onWatch}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel="Watch ad to reveal a hint"
+        className={clsx(
+          "mt-4 flex-row items-center rounded-2xl bg-primary px-5 py-4 active:opacity-80",
+          busy && "opacity-50",
+        )}
+      >
+        <SimpleIcon name="play" tone="onPrimary" />
+        <Text className="text-on-primary flex-1 text-center text-lg font-semibold">
+          {busy ? "Loading…" : "Watch Ad"}
+        </Text>
+      </Pressable>
+
+      {/* Premium upsell — skip hint ads when online. */}
+      <Pressable
+        onPress={onUpgrade}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel="Remove ads and skip hint prompts"
+        className={clsx(
+          "mt-2 flex-row items-center rounded-2xl border border-primary px-5 py-4 active:opacity-80",
+          busy && "opacity-50",
+        )}
+      >
+        <SimpleIcon name="plus" tone="primary" />
+        <Text className="text-primary flex-1 text-center text-base font-semibold">Remove Ads</Text>
+      </Pressable>
+
+      <Pressable
+        onPress={dismissHintPrompt}
+        accessibilityRole="button"
+        accessibilityLabel="Close hint prompt"
+        className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
+      >
+        <SimpleIcon name="close" tone="muted" />
+        <Text className="text-ink-soft text-base font-medium">Not now</Text>
+      </Pressable>
+    </OverlayScrim>
+  );
+}
+
+/** Scrim plus the centered card the game's modal prompts share. The card
+ * scrolls and is bounded by the screen, so a tall prompt at large Dynamic Type
+ * stays reachable instead of running off both ends. */
+function OverlayScrim({ onEscape, children }: PropsWithChildren<{ onEscape: () => void }>) {
+  return (
     <View
       accessibilityViewIsModal
-      onAccessibilityEscape={dismissHintPrompt}
+      onAccessibilityEscape={onEscape}
       className="absolute inset-0 items-center justify-center bg-black/50 p-8"
     >
-      <View className="border-line bg-surface w-full max-w-[560px] gap-2 rounded-3xl border p-6">
-        <OverlayHeading className="text-ink text-center text-2xl font-bold">
-          Need a hint?
-        </OverlayHeading>
-        <Text className="text-ink-soft text-center">
-          Watch a short ad to reveal one correct cell.
-        </Text>
-
-        {/* Icon pinned left, label centered in the remaining space. */}
-        <Pressable
-          onPress={onWatch}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel="Watch ad to reveal a hint"
-          className={clsx(
-            "mt-4 flex-row items-center rounded-2xl bg-primary px-5 py-4 active:opacity-80",
-            busy && "opacity-50",
-          )}
-        >
-          <SimpleIcon name="play" tone="onPrimary" />
-          <Text className="text-on-primary flex-1 text-center text-lg font-semibold">
-            {busy ? "Loading…" : "Watch Ad"}
-          </Text>
-        </Pressable>
-
-        {/* Premium upsell — skip hint ads when online. */}
-        <Pressable
-          onPress={onUpgrade}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel="Remove ads and skip hint prompts"
-          className={clsx(
-            "mt-2 flex-row items-center rounded-2xl border border-primary px-5 py-4 active:opacity-80",
-            busy && "opacity-50",
-          )}
-        >
-          <SimpleIcon name="plus" tone="primary" />
-          <Text className="text-primary flex-1 text-center text-base font-semibold">
-            Remove Ads
-          </Text>
-        </Pressable>
-
-        <Pressable
-          onPress={dismissHintPrompt}
-          accessibilityRole="button"
-          accessibilityLabel="Close hint prompt"
-          className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
-        >
-          <SimpleIcon name="close" tone="muted" />
-          <Text className="text-ink-soft text-base font-medium">Not now</Text>
-        </Pressable>
+      <View className="border-line bg-surface max-h-full w-full max-w-[560px] shrink overflow-hidden rounded-3xl border">
+        <ScrollView contentContainerClassName="gap-2 p-6" bounces={false}>
+          {children}
+        </ScrollView>
       </View>
     </View>
   );
