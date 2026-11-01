@@ -435,6 +435,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const gameId = game?.id;
   useEffect(() => {
     if (!gameId) {
+      // oxlint-disable-next-line react/set-state-in-effect -- clears the async-loaded track when the game changes; the value only ever arrives from a promise
       setDailyTrack(null);
       return;
     }

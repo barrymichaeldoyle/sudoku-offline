@@ -20,6 +20,7 @@ export function useElapsedSeconds(): number {
   }, [running]);
 
   if (running && lastStartedAt != null) {
+    // oxlint-disable-next-line react/purity -- a live stopwatch must read the clock during render
     return committed + Math.floor((Date.now() - lastStartedAt) / 1000);
   }
   return committed;

@@ -1,5 +1,5 @@
 import type { RecentGame, RecentGameFilter } from "@/data/repositories/statsRepository";
-import type { View as NativeView } from "react-native";
+import type { ViewInstance } from "react-native";
 
 import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
@@ -70,7 +70,7 @@ type FilterAnchor = {
   height: number;
 };
 
-function focusForScreenReader(node: NativeView | null): void {
+function focusForScreenReader(node: ViewInstance | null): void {
   if (node == null) {
     return;
   }
@@ -103,8 +103,8 @@ export function RecentGamesSection({
   onRetry,
   onOpen,
 }: RecentGamesSectionProps) {
-  const triggerRef = useRef<NativeView>(null);
-  const optionRefs = useRef<Partial<Record<RecentGameFilter, NativeView | null>>>({});
+  const triggerRef = useRef<ViewInstance>(null);
+  const optionRefs = useRef<Partial<Record<RecentGameFilter, ViewInstance | null>>>({});
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [filterAnchor, setFilterAnchor] = useState<FilterAnchor | null>(null);
@@ -113,6 +113,7 @@ export function RecentGamesSection({
     FILTERS.find((item) => item.value === filter)?.label ?? FILTERS[0].label;
 
   useEffect(() => {
+    // oxlint-disable-next-line react/immutability -- assigning `.value` is Reanimated's documented API for driving a shared value
     contentOpacity.value = withTiming(loading ? 0.55 : 1, {
       duration: loading ? 100 : 160,
       reduceMotion: ReduceMotion.System,

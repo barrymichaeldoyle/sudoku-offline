@@ -40,6 +40,7 @@ export function NativeAdCard({
     // hands off ownership (we destroy it on unmount) and warms a replacement.
     const prefetched = adService.takeNativeAd(unitId);
     if (prefetched) {
+      // oxlint-disable-next-line react/set-state-in-effect -- taking ownership of the boot-prefetched ad is a side effect, not derivable during render
       setNativeAd(prefetched);
       return;
     }

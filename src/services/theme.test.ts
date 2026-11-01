@@ -1,8 +1,8 @@
 import { colorSchemeForPreference } from "./theme";
 
 describe("colorSchemeForPreference", () => {
-  it("maps system to 'unspecified' (follow the OS)", () => {
-    expect(colorSchemeForPreference("system")).toBe("unspecified");
+  it("maps system to 'auto' (follow the OS)", () => {
+    expect(colorSchemeForPreference("system")).toBe("auto");
   });
 
   it("maps explicit preferences through unchanged", () => {

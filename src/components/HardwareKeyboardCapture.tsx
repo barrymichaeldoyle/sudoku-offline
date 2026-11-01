@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Platform,
   TextInput,
+  type TextInputInstance,
   type TextInputKeyPressEvent,
   type TextInputSelectionChangeEvent,
 } from "react-native";
@@ -64,7 +65,7 @@ function arrowFromOffset(offset: number): [number, number] | null {
 }
 
 export function HardwareKeyboardCapture() {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   // Distinguishes our own deliberate blur (screen lost focus) from focus being
   // stolen by something else, which we recover from by refocusing.
   const holdFocus = useRef(false);
@@ -119,6 +120,7 @@ export function HardwareKeyboardCapture() {
   useEffect(() => {
     if (probe.text !== BUFFER) {
       nativeText.current = BUFFER;
+      // oxlint-disable-next-line react/set-state-in-effect -- the snap-back is a deliberate second render; see the comment above
       setProbe((p) => ({ text: BUFFER, gen: p.gen + 1 }));
     }
   }, [probe.text]);

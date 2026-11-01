@@ -1,4 +1,4 @@
-import type { View } from "react-native";
+import type { ViewInstance } from "react-native";
 
 import { useEffect, useRef } from "react";
 import { AccessibilityInfo, findNodeHandle } from "react-native";
@@ -8,7 +8,7 @@ import { AccessibilityInfo, findNodeHandle } from "react-native";
  * should be a small accessible element, normally the surface heading.
  */
 export function useAccessibilityFocus(active = true) {
-  const ref = useRef<View>(null);
+  const ref = useRef<ViewInstance>(null);
 
   useEffect(() => {
     if (!active) {

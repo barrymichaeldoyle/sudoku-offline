@@ -110,6 +110,9 @@ function SudokuCellComponent(props: SudokuCellProps) {
   useEffect(() => {
     hasMounted.current = true;
   }, []);
+  // Read once per render so the ref is not touched from inside nested JSX callbacks.
+  // oxlint-disable-next-line react/refs -- intentional: a first-mount read that must not trigger a re-render
+  const animateEntry = hasMounted.current;
 
   // Same side-to-side "no" shake as the pad button, driven imperatively so it
   // can't disturb the value's keyed enter/exit animations with a remount.
@@ -120,6 +123,7 @@ function SudokuCellComponent(props: SudokuCellProps) {
     }
     const step = (toValue: number) =>
       withTiming(toValue, { duration: 56, reduceMotion: ReduceMotion.System });
+    // oxlint-disable-next-line react/immutability -- assigning `.value` is Reanimated's documented API for driving a shared value
     shakeX.value = withSequence(step(-5), step(5), step(-4), step(2), step(0));
   }, [props.flashNonce, shakeX]);
   const shakeStyle = useAnimatedStyle(() => ({
@@ -158,7 +162,7 @@ function SudokuCellComponent(props: SudokuCellProps) {
       {value != null ? (
         <Animated.View
           key={value}
-          entering={hasMounted.current ? VALUE_ENTER : undefined}
+          entering={animateEntry ? VALUE_ENTER : undefined}
           exiting={VALUE_EXIT}
           className="items-center justify-center"
         >
@@ -182,13 +186,11 @@ function SudokuCellComponent(props: SudokuCellProps) {
         </Animated.View>
       ) : notes ? (
         <View className="h-full w-full flex-row flex-wrap p-[1px]">
+          {/* oxlint-disable-next-line react/refs -- reads `animateEntry`, the once-per-render first-mount flag */}
           {NOTE_NUMBERS.map((n) => (
             <View key={n} className="h-1/3 w-1/3 items-center justify-center">
               {hasNote(notes, n) ? (
-                <Animated.View
-                  entering={hasMounted.current ? NOTE_ENTER : undefined}
-                  exiting={NOTE_EXIT}
-                >
+                <Animated.View entering={animateEntry ? NOTE_ENTER : undefined} exiting={NOTE_EXIT}>
                   <Text
                     allowFontScaling={false}
                     style={noteFontSize != null ? { fontSize: noteFontSize } : undefined}

@@ -18,6 +18,7 @@ export function useHintCooldownRemaining(): number {
   const [remaining, setRemaining] = useState(() => secondsUntil(until));
 
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- resync the clock-derived value when the deadline changes; it cannot be derived during render (impure Date.now)
     setRemaining(secondsUntil(until));
     if (until == null) {
       return;
