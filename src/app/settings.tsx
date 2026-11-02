@@ -1,6 +1,6 @@
-import type { InputMode, NoteCleanupScope, Settings, ThemePreference } from "@/domain/settings";
+import type { InputMode, Settings, ThemePreference } from "@/domain/settings";
 
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { lazy, Suspense, useState } from "react";
 import { Alert, Platform, Switch, useWindowDimensions } from "react-native";
 
@@ -132,21 +132,20 @@ const TOGGLE_GROUPS: { title: string; toggles: ToggleDef[] }[] = [
   },
 ];
 
-const CLEANUP_SCOPE_OPTIONS: { value: NoteCleanupScope; label: string; hint: string }[] = [
-  {
-    value: "all",
-    label: "Row, column & box",
-    hint: "Clear every cell the number rules out (standard)",
-  },
-  { value: "box", label: "Box only", hint: "Clear notes only within the same 3x3 box" },
-];
-
 // A few sensible reminder times (minutes after local midnight). Kept to presets
 // so we don't need a native time-picker dependency for v1.
 const REMINDER_TIMES = [8 * 60, 9 * 60, 12 * 60, 18 * 60, 20 * 60];
 
 export default function SettingsScreen() {
   const router = useRouter();
+  // Set when opened from a game. Only an in-progress game of that id offers its
+  // solution, so a stale game left in the store never shows up here.
+  const { gameId } = useLocalSearchParams<{ gameId?: string }>();
+  const openGame = useGameStore((s) =>
+    gameId && s.game?.id === gameId && (s.game.status === "active" || s.game.status === "paused")
+      ? s.game
+      : null,
+  );
   const settings = useSettingsStore((s) => s.settings);
   const setSetting = useSettingsStore((s) => s.setSetting);
   // Routed through the game store so the live board's selection state is cleared
@@ -245,38 +244,6 @@ export default function SettingsScreen() {
           accessibilityLabel={t.label}
         />
       </View>
-      {t.key === "autoNoteCleanup" && settings.autoNoteCleanup ? (
-        <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-          {CLEANUP_SCOPE_OPTIONS.map((opt) => {
-            const active = settings.autoNoteCleanupScope === opt.value;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => setSetting("autoNoteCleanupScope", opt.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Auto-clear scope: ${opt.label}`}
-                accessibilityHint={opt.hint}
-                className={
-                  active
-                    ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
-                    : "border-line bg-canvas flex-1 rounded-xl border px-3 py-2.5"
-                }
-              >
-                <Text
-                  className={
-                    active
-                      ? "text-on-primary text-center text-sm font-semibold"
-                      : "text-ink text-center text-sm font-medium"
-                  }
-                >
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
     </View>
   );
 
@@ -286,6 +253,33 @@ export default function SettingsScreen() {
 
       <ScrollView contentContainerClassName="p-6">
         <View className="w-full max-w-[640px] gap-6 self-center">
+          {openGame ? (
+            <View className="gap-3">
+              <Text
+                maxFontSizeMultiplier={1.5}
+                className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
+              >
+                Current game
+              </Text>
+              <Pressable
+                onPress={() => router.push({ pathname: "/solution", params: { gameId } })}
+                accessibilityRole="button"
+                accessibilityLabel="Show solution"
+                accessibilityHint="Opens a read-only view of this puzzle's solution"
+                className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
+              >
+                <SimpleIcon name="eye" size={22} />
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-ink text-base font-medium">Show solution</Text>
+                  <Text className="text-ink-soft text-sm">
+                    Read-only. Your board and stats stay as they are
+                  </Text>
+                </View>
+                <SimpleIcon name="forward" tone="muted" size={20} />
+              </Pressable>
+            </View>
+          ) : null}
+
           <View className="gap-3">
             <Text
               maxFontSizeMultiplier={1.5}

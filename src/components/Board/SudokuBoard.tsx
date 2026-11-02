@@ -17,7 +17,7 @@ const ROWS = Array.from({ length: BOARD_SIZE }, (_, i) => i);
 const BOX_FRACTIONS = [1 / 3, 2 / 3];
 const MAJOR_LINE = 2;
 
-function MajorGridLines() {
+export function MajorGridLines() {
   return (
     <View pointerEvents="none" className="absolute inset-0">
       {BOX_FRACTIONS.map((fraction) => (

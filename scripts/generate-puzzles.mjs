@@ -12,17 +12,24 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { solveLogically } from "../src/domain/sudoku/grading.ts";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = resolve(__dirname, "../assets/puzzles");
 
 const SEED = Number(process.env.PUZZLE_SEED ?? 0x5eed1234);
 
 // Approximate difficulty by number of clues (givens). Lower clues => harder.
+// `maxRating` and `minRating` (see src/domain/sudoku/grading.ts) bound the
+// hardest and easiest human technique a puzzle may need. With `maxRating` set,
+// every puzzle must be solvable by logic alone (no guessing) within that rating.
+// `minRating` stops a tier from being mostly singles-only puzzles. Packs without
+// `maxRating` only need a unique solution.
 const CONFIG = {
   easy: { count: 200, minClues: 40, maxClues: 45 },
-  medium: { count: 200, minClues: 33, maxClues: 38 },
-  hard: { count: 200, minClues: 28, maxClues: 32 },
-  expert: { count: 200, minClues: 24, maxClues: 27, symmetric: false },
+  medium: { count: 200, minClues: 33, maxClues: 38, maxRating: 3 },
+  hard: { count: 200, minClues: 28, maxClues: 32, maxRating: 3, minRating: 2 },
+  expert: { count: 200, minClues: 24, maxClues: 27, symmetric: false, maxRating: 4, minRating: 2 },
 };
 // Daily pool: a single rotating set selected by date index in the app.
 const DAILY = { count: 365, difficulty: "medium", minClues: 33, maxClues: 38 };
@@ -156,7 +163,7 @@ function generateSolution(rng) {
 // symmetry (remove cell + its mirror together) gives a cleaner look but can't
 // reach very low clue counts; the extreme/challenge pool digs asymmetrically
 // (`symmetric: false`) so it can strip down to genuinely hard puzzles.
-function digPuzzle(solution, minClues, maxClues, rng, symmetric = true) {
+function digPuzzle(solution, minClues, maxClues, rng, symmetric = true, maxRating = null) {
   const puzzle = Uint8Array.from(solution);
   const targetClues = minClues + Math.floor(rng() * (maxClues - minClues + 1));
   let clues = 81;
@@ -176,7 +183,7 @@ function digPuzzle(solution, minClues, maxClues, rng, symmetric = true) {
     const removed = cells.map((c) => puzzle[c]);
     for (const c of cells) puzzle[c] = 0;
 
-    if (countSolutions(Uint8Array.from(puzzle), 2) === 1) {
+    if (isAcceptable(puzzle, maxRating)) {
       clues -= cells.length;
     } else {
       cells.forEach((c, i) => {
@@ -186,6 +193,15 @@ function digPuzzle(solution, minClues, maxClues, rng, symmetric = true) {
   }
 
   return puzzle;
+}
+
+// A dug puzzle is kept only if it is still uniquely solvable, and, for packs with
+// a rating cap, if it is still solvable by logic alone within that cap.
+function isAcceptable(puzzle, maxRating) {
+  if (maxRating === null) {
+    return countSolutions(Uint8Array.from(puzzle), 2) === 1;
+  }
+  return solveLogically(gridToString(puzzle), maxRating).solved;
 }
 
 function gridToString(grid) {
@@ -231,7 +247,19 @@ function pad(n) {
   return String(n).padStart(6, "0");
 }
 
-function buildPack({ difficulty, count, minClues, maxClues, idPrefix, symmetric = true }, rng) {
+function buildPack(
+  {
+    difficulty,
+    count,
+    minClues,
+    maxClues,
+    idPrefix,
+    symmetric = true,
+    maxRating = null,
+    minRating = 0,
+  },
+  rng,
+) {
   const puzzles = [];
   const seen = new Set();
   let attempts = 0;
@@ -241,7 +269,7 @@ function buildPack({ difficulty, count, minClues, maxClues, idPrefix, symmetric 
       throw new Error(`Could not generate ${count} ${idPrefix} puzzles (got ${puzzles.length})`);
     }
     const solution = generateSolution(rng);
-    const puzzle = digPuzzle(solution, minClues, maxClues, rng, symmetric);
+    const puzzle = digPuzzle(solution, minClues, maxClues, rng, symmetric, maxRating);
     const givens = gridToString(puzzle);
     const clueCount = givens.replace(/0/g, "").length;
     if (clueCount < minClues || clueCount > maxClues) continue;
@@ -250,6 +278,10 @@ function buildPack({ difficulty, count, minClues, maxClues, idPrefix, symmetric 
     const solutionStr = gridToString(solution);
     const error = validate(givens, solutionStr);
     if (error) continue;
+    if (maxRating !== null) {
+      const grade = solveLogically(givens, maxRating);
+      if (!grade.solved || grade.rating < minRating) continue;
+    }
 
     seen.add(givens);
     puzzles.push({
@@ -292,9 +324,12 @@ async function main() {
     return { pack, puzzles, min, max, elapsedMs: Date.now() - t0 };
   });
 
+  // 2-space indent so the written files already match what oxfmt enforces for
+  // JSON; emitting minified JSON here leaves `pnpm format:check` failing right
+  // after a regeneration.
   await Promise.all(
     results.map(({ pack, puzzles }) =>
-      writeFile(resolve(OUT_DIR, pack.file), `${JSON.stringify(puzzles, null, 0)}\n`, "utf8"),
+      writeFile(resolve(OUT_DIR, pack.file), `${JSON.stringify(puzzles, null, 2)}\n`, "utf8"),
     ),
   );
 

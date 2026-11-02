@@ -168,7 +168,7 @@ export default function GameScreen() {
         <View className="z-20">
           <GameHeader
             onBack={() => (game.status === "completed" ? router.replace("/") : router.back())}
-            onSettings={() => router.push("/settings")}
+            onSettings={() => router.push({ pathname: "/settings", params: { gameId: game.id } })}
           />
         </View>
         {beatTarget && game.status !== "completed" ? <ChallengeBanner target={beatTarget} /> : null}
@@ -615,6 +615,7 @@ function StatItem({ label, children }: PropsWithChildren<{ label: string }>) {
 
 function PausedOverlay({ boardSize }: { boardSize: number }) {
   const router = useRouter();
+  const game = useGameStore((s) => s.game);
   const resume = useGameStore((s) => s.resume);
   const inset = Math.round(boardSize * 0.04);
 
@@ -638,7 +639,7 @@ function PausedOverlay({ boardSize }: { boardSize: number }) {
         <OverlayButton
           icon="settings"
           label="Settings"
-          onPress={() => router.push("/settings")}
+          onPress={() => router.push({ pathname: "/settings", params: { gameId: game?.id ?? "" } })}
           accessibilityLabel="Open settings"
         />
       </View>

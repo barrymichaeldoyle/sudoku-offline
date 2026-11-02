@@ -5,9 +5,8 @@ describe("settings presets", () => {
     expect(DEFAULT_SETTINGS.autoNoteCleanup).toBe(false);
   });
 
-  it("keeps box-only note cleanup in the minimal preset", () => {
+  it("keeps auto-clear notes on in the minimal preset", () => {
     expect(MINIMAL_SETTINGS.autoNoteCleanup).toBe(true);
-    expect(MINIMAL_SETTINGS.autoNoteCleanupScope).toBe("box");
   });
 
   it.each([DEFAULT_SETTINGS, MINIMAL_SETTINGS])(

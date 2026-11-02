@@ -68,31 +68,6 @@ export function areAlignedBoxPeers(a: number, b: number): boolean {
   );
 }
 
-// Box-only peers: the eight other cells in the same 3x3 box. Cached like above.
-const BOX_PEER_CACHE: number[][] = (() => {
-  const cache: number[][] = [];
-  for (let cellIndex = 0; cellIndex < CELL_COUNT; cellIndex++) {
-    const boxRowStart = Math.floor(getRowIndex(cellIndex) / BOX_SIZE) * BOX_SIZE;
-    const boxColStart = Math.floor(getColIndex(cellIndex) / BOX_SIZE) * BOX_SIZE;
-    const peers: number[] = [];
-    for (let r = 0; r < BOX_SIZE; r++) {
-      for (let c = 0; c < BOX_SIZE; c++) {
-        const peer = (boxRowStart + r) * BOARD_SIZE + (boxColStart + c);
-        if (peer !== cellIndex) {
-          peers.push(peer);
-        }
-      }
-    }
-    cache.push(peers);
-  }
-  return cache;
-})();
-
-/** The eight other cells sharing the same 3x3 box as `cellIndex` (excluding itself). */
-export function getBoxPeerIndices(cellIndex: number): number[] {
-  return BOX_PEER_CACHE[cellIndex];
-}
-
 /**
  * A digit is "completed" once it appears nine times with no two copies sharing
  * a row, column, or box — a structurally valid full set. Raw counts alone
