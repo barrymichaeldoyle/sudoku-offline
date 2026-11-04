@@ -1,3 +1,6 @@
+// Must load before any plural is resolved. Imports run before this module's
+// body, where i18next is initialised, so its place in the list is safe.
+import "./polyfills";
 import { getCalendars, getLocales, type Locale } from "expo-localization";
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
