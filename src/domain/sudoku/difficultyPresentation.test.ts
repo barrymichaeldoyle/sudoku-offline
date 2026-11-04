@@ -1,3 +1,5 @@
+import i18n from "@/i18n";
+
 import {
   dailyTrackCompleteHeading,
   dailyTrackName,
@@ -21,5 +23,21 @@ describe("difficulty and daily track labels", () => {
     expect(dailyTrackStatValue("challenge")).toBe("Challenge");
     expect(dailyTrackName("challenge")).toBe("Daily Challenge");
     expect(dailyTrackCompleteHeading("challenge")).toBe("Daily Challenge complete");
+  });
+});
+
+describe("labels follow the current language", () => {
+  afterEach(async () => {
+    await i18n.changeLanguage("en");
+  });
+
+  it("reads each label at call time rather than freezing the launch language", async () => {
+    await i18n.changeLanguage("de");
+    expect(difficultyLabel("hard")).toBe("Schwer");
+    expect(dailyTrackName("daily")).toBe("Tagesrätsel");
+
+    await i18n.changeLanguage("ja");
+    expect(difficultyLabel("hard")).toBe("上級");
+    expect(dailyTrackName("challenge")).toBe("デイリーチャレンジ");
   });
 });

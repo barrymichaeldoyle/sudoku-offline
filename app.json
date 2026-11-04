@@ -124,7 +124,7 @@
         "expo-localization",
         {
           "supportsRTL": false,
-          "supportedLocales": ["en"]
+          "supportedLocales": ["en", "de", "fr", "es", "ja"]
         }
       ]
     ],

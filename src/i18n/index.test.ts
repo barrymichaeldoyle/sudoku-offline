@@ -26,6 +26,24 @@ describe("resolveLocale", () => {
     });
   });
 
+  it("picks a later preference over English when it has a catalog", () => {
+    // Italian first, Austrian German second: German text, Austrian formats.
+    expect(resolveLocale([device("it-IT"), device("de-AT")], true)).toEqual({
+      language: "de",
+      formatTag: "de-AT",
+      uses24HourClock: true,
+    });
+  });
+
+  it("matches every shipped language by its language code", () => {
+    for (const tag of ["de-CH", "fr-CA", "es-MX", "ja-JP"]) {
+      expect(resolveLocale([device(tag)], null)).toMatchObject({
+        language: tag.slice(0, 2),
+        formatTag: tag,
+      });
+    }
+  });
+
   it("falls back to English text with the device's region when nothing matches", () => {
     // English words, Italian conventions: better than forcing US formats on them.
     expect(resolveLocale([device("it-IT")], null)).toEqual({
