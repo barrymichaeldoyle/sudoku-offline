@@ -1,6 +1,7 @@
 import { clsx } from "clsx";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useWindowDimensions } from "react-native";
 
 import { NativeAdCard } from "@/components/NativeAdCard";
@@ -18,28 +19,44 @@ import { NATIVE_AD_UNIT_IDS } from "@/domain/adUnits";
 import { DAILY_TRACKS, type DailyTrack } from "@/domain/daily";
 import { SCREENSHOT_MODE } from "@/domain/screenshotMode";
 import {
+  DAILY_TRACK_DIFFICULTY,
   DAILY_TRACK_DOT,
+  dailyTrackName,
   DIFFICULTY_DOT,
   difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
+import i18n from "@/i18n";
+import { formatNumber, formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { announce } from "@/services/announce";
 import { getGameStats, type GameStats } from "@/services/statsService";
 import { useGameStore } from "@/state/useGameStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
-// The two daily tracks, shown as their own cards so normal and daily never blend.
-const DAILY_TRACK_LABELS: Record<DailyTrack, string> = {
-  daily: "Daily",
-  challenge: "Challenge",
-};
+/**
+ * The note beside each daily track's name. Only the Daily Puzzle builds the
+ * streak, so only it says so. Evaluated on render to follow the language.
+ */
+function dailyTrackNote(track: DailyTrack): string {
+  const difficulty = difficultyLabel(DAILY_TRACK_DIFFICULTY[track]);
+  return track === "daily" ? i18n.t("stats.trackNoteDaily", { difficulty }) : difficulty;
+}
 
-const DAILY_TRACK_NOTES: Record<DailyTrack, string> = {
-  daily: "Medium · feeds your streak",
-  challenge: "Extreme",
-};
+/** "best 03:10 · avg 04:05" on screen, and in words for screen readers. */
+function bestAndAverage(bestSeconds: number, averageSeconds: number) {
+  return {
+    visible: i18n.t("stats.bestAverage", {
+      best: formatDuration(bestSeconds),
+      average: formatDuration(averageSeconds),
+    }),
+    spoken: i18n.t("stats.bestAverageSpoken", {
+      best: formatSpokenDuration(bestSeconds),
+      average: formatSpokenDuration(averageSeconds),
+    }),
+  };
+}
 
 const RECENT_PAGE_SIZE = 10;
 
@@ -48,6 +65,7 @@ export default function StatsScreen() {
   const { view } = useLocalSearchParams<{ view?: string }>();
   const settings = useSettingsStore((s) => s.settings);
   const setGame = useGameStore((s) => s.setGame);
+  const { t } = useTranslation();
   const [stats, setStats] = useState<GameStats | null>(null);
   const [recentGames, setRecentGames] = useState<RecentGame[]>([]);
   const [recentFilter, setRecentFilter] = useState<RecentGameFilter>("all");
@@ -97,9 +115,11 @@ export default function StatsScreen() {
             setRecentGames(rows.slice(0, recentLimit));
             if (announceFilterResults.current) {
               const visibleCount = Math.min(rows.length, recentLimit);
-              const qualifier = rows.length > recentLimit ? " or more" : "";
+              // The count is what is on screen; "more available" says the list goes on.
               announce(
-                `${visibleCount}${qualifier} ${visibleCount === 1 ? "game" : "games"} shown`,
+                rows.length > recentLimit
+                  ? t("stats.gamesShownMore", { count: visibleCount })
+                  : t("stats.gamesShown", { count: visibleCount }),
               );
               announceFilterResults.current = false;
             }
@@ -119,7 +139,7 @@ export default function StatsScreen() {
       return () => {
         cancelled = true;
       };
-    }, [recentFilter, recentLimit, recentReloadKey]),
+    }, [recentFilter, recentLimit, recentReloadKey, t]),
   );
 
   const changeRecentFilter = useCallback((filter: RecentGameFilter) => {
@@ -145,34 +165,32 @@ export default function StatsScreen() {
 
   return (
     <Screen className="bg-canvas flex-1">
-      <ScreenHeader title="Stats" onBack={() => router.back()} />
+      <ScreenHeader title={t("stats.title")} onBack={() => router.back()} />
 
       {stats == null && statsError ? (
         <View className="flex-1 items-center justify-center gap-3 p-8">
           <Text accessibilityLiveRegion="polite" className="text-ink text-center font-medium">
-            Couldn’t load your stats
+            {t("stats.loadError")}
           </Text>
           <Pressable
             onPress={() => setStatsReloadKey((key) => key + 1)}
             accessibilityRole="button"
             className="bg-primary rounded-xl px-5 py-3 active:opacity-80"
           >
-            <Text className="text-on-primary font-semibold">Retry</Text>
+            <Text className="text-on-primary font-semibold">{t("common.retry")}</Text>
           </Pressable>
         </View>
       ) : stats == null ? (
         <View accessibilityState={{ busy: true }} className="flex-1 items-center justify-center">
           <Text accessibilityLiveRegion="polite" className="text-ink-soft">
-            Loading…
+            {t("common.loading")}
           </Text>
         </View>
       ) : isStatsEmpty(stats) ? (
         <View className="flex-1 items-center justify-center gap-2 p-8">
-          <Text className="text-ink text-center text-lg font-medium">No completed puzzles yet</Text>
+          <Text className="text-ink text-center text-lg font-medium">{t("stats.emptyTitle")}</Text>
           <Text className="text-ink-soft text-center">
-            {settings.timerEnabled
-              ? "Finish a puzzle to start tracking your times. Finish the Daily Puzzle each day to build a streak."
-              : "Finish the Daily Puzzle each day to build a streak."}
+            {settings.timerEnabled ? t("stats.emptyWithTimer") : t("stats.emptyNoTimer")}
           </Text>
         </View>
       ) : (
@@ -186,29 +204,38 @@ export default function StatsScreen() {
           <View
             className={clsx("w-full gap-8 self-center", large ? "max-w-[820px]" : "max-w-[640px]")}
           >
-            {/* Normal Puzzles — ordinary play, kept apart from the daily tracks. */}
+            {/* Puzzles: ordinary play, kept apart from the daily tracks. */}
             {historyOnly ? null : (
               <View className="gap-5">
-                <SectionHeading>Normal Puzzles</SectionHeading>
+                <SectionHeading>{t("stats.puzzlesHeading")}</SectionHeading>
 
                 <FigureRow>
-                  <Figure value={String(stats.normal.totalCompleted)} label="Completed" />
+                  <Figure
+                    value={formatNumber(stats.normal.totalCompleted)}
+                    label={t("stats.completed")}
+                  />
                   {settings.mistakeTrackingEnabled && stats.normal.totalCompleted > 0 ? (
                     <Figure
-                      value={String(stats.normal.mistakeFreeCompleted)}
-                      label="Mistake-free"
-                      hint={`${Math.round(
-                        (stats.normal.mistakeFreeCompleted / stats.normal.totalCompleted) * 100,
-                      )}% of completed`}
+                      value={formatNumber(stats.normal.mistakeFreeCompleted)}
+                      label={t("stats.mistakeFree")}
+                      hint={t("stats.mistakeFreeShare", {
+                        percent: formatPercent(
+                          (stats.normal.mistakeFreeCompleted / stats.normal.totalCompleted) * 100,
+                        ),
+                      })}
                     />
                   ) : null}
                   {settings.timerEnabled ? (
-                    <Figure value={formatPlaytime(stats.normal.totalSeconds)} label="Time played" />
+                    <Figure
+                      value={formatPlaytime(stats.normal.totalSeconds)}
+                      spokenValue={formatSpokenPlaytime(stats.normal.totalSeconds)}
+                      label={t("stats.timePlayed")}
+                    />
                   ) : null}
                 </FigureRow>
 
                 <View className="gap-0">
-                  <SectionHeading>By Difficulty</SectionHeading>
+                  <SectionHeading>{t("stats.byDifficulty")}</SectionHeading>
                   {(() => {
                     // Bars show each difficulty's share of all completions —
                     // the reading the donut used to carry — attached to the row
@@ -222,22 +249,28 @@ export default function StatsScreen() {
                     );
                     return NEW_GAME_DIFFICULTIES.map((difficulty, index) => {
                       const stat = stats.normal.byDifficulty[difficulty];
+                      const label = difficultyLabel(difficulty);
+                      const times =
+                        settings.timerEnabled && stat.bestSeconds != null
+                          ? bestAndAverage(stat.bestSeconds, stat.averageSeconds ?? 0)
+                          : null;
                       return (
                         <MeterRow
                           key={difficulty}
                           first={index === 0}
-                          label={difficultyLabel(difficulty)}
+                          label={label}
+                          spoken={[
+                            label,
+                            t("stats.doneCount", { count: stat.completed }),
+                            times?.spoken,
+                          ]
+                            .filter(Boolean)
+                            .join(t("listSeparator"))}
                           colorClass={DIFFICULTY_DOT[difficulty]}
                           count={stat.completed}
-                          countLabel="done"
+                          countLabel={t("stats.done", { count: stat.completed })}
                           share={stat.completed / total}
-                          detail={
-                            settings.timerEnabled && stat.bestSeconds != null
-                              ? `best ${formatDuration(stat.bestSeconds)} · avg ${formatDuration(
-                                  stat.averageSeconds ?? 0,
-                                )}`
-                              : undefined
-                          }
+                          detail={times?.visible}
                         />
                       );
                     });
@@ -249,42 +282,53 @@ export default function StatsScreen() {
             {/* Daily Puzzles: the streak plus each track on its own. */}
             {historyOnly ? null : (
               <View className="gap-5">
-                <SectionHeading>Daily Puzzles</SectionHeading>
+                <SectionHeading>{t("stats.dailyHeading")}</SectionHeading>
 
                 <FigureRow>
                   <Figure
-                    value={String(stats.daily.streak.current)}
-                    label="Current streak"
+                    value={formatNumber(stats.daily.streak.current)}
+                    label={t("stats.currentStreak")}
                     tone="primary"
                   />
-                  <Figure value={String(stats.daily.streak.longest)} label="Longest streak" />
+                  <Figure
+                    value={formatNumber(stats.daily.streak.longest)}
+                    label={t("stats.longestStreak")}
+                  />
                 </FigureRow>
 
                 <View className="gap-0">
                   {(() => {
                     const total = Math.max(
                       1,
-                      DAILY_TRACKS.reduce((sum, t) => sum + stats.daily.byTrack[t].completed, 0),
+                      DAILY_TRACKS.reduce((sum, tr) => sum + stats.daily.byTrack[tr].completed, 0),
                     );
                     return DAILY_TRACKS.map((track, index) => {
                       const stat = stats.daily.byTrack[track];
+                      const label = dailyTrackName(track);
+                      const note = dailyTrackNote(track);
+                      const times =
+                        settings.timerEnabled && stat.bestSeconds != null
+                          ? bestAndAverage(stat.bestSeconds, stat.averageSeconds ?? 0)
+                          : null;
                       return (
                         <MeterRow
                           key={track}
                           first={index === 0}
-                          label={DAILY_TRACK_LABELS[track]}
-                          note={DAILY_TRACK_NOTES[track]}
+                          label={label}
+                          note={note}
+                          spoken={[
+                            label,
+                            note,
+                            t("stats.doneCount", { count: stat.completed }),
+                            times?.spoken,
+                          ]
+                            .filter(Boolean)
+                            .join(t("listSeparator"))}
                           colorClass={DAILY_TRACK_DOT[track]}
                           count={stat.completed}
-                          countLabel="done"
+                          countLabel={t("stats.done", { count: stat.completed })}
                           share={stat.completed / total}
-                          detail={
-                            settings.timerEnabled && stat.bestSeconds != null
-                              ? `best ${formatDuration(stat.bestSeconds)} · avg ${formatDuration(
-                                  stat.averageSeconds ?? 0,
-                                )}`
-                              : undefined
-                          }
+                          detail={times?.visible}
                         />
                       );
                     });
@@ -325,15 +369,23 @@ function isStatsEmpty(stats: GameStats): boolean {
   );
 }
 
-/** Human total playtime, e.g. "2h 14m" / "37m" / "< 1m". */
+/** Compact total playtime, e.g. "2h 14m" / "37m" / "< 1m". */
 function formatPlaytime(totalSeconds: number): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   if (hours > 0) {
-    return `${hours}h ${minutes}m`;
+    return i18n.t("stats.playtimeHoursMinutes", { hours, minutes });
   }
   if (minutes > 0) {
-    return `${minutes}m`;
+    return i18n.t("stats.playtimeMinutes", { minutes });
   }
-  return "< 1m";
+  return i18n.t("stats.playtimeUnderMinute");
+}
+
+/** The same playtime in words, to the minute: "2 hours 14 minutes". */
+function formatSpokenPlaytime(totalSeconds: number): string {
+  if (totalSeconds < 60) {
+    return i18n.t("stats.playtimeUnderMinuteSpoken");
+  }
+  return formatSpokenDuration(Math.floor(totalSeconds / 60) * 60);
 }

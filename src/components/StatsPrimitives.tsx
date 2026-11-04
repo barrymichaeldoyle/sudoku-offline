@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import { useTranslation } from "react-i18next";
 import { useWindowDimensions } from "react-native";
 
 import { Text, View } from "@/tw";
@@ -22,6 +23,7 @@ export function SectionHeading({ children }: { children: string }) {
   return (
     <View className="border-line/70 border-b pb-2">
       <Text
+        accessibilityRole="header"
         maxFontSizeMultiplier={1.5}
         className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
       >
@@ -41,18 +43,31 @@ export function SectionHeading({ children }: { children: string }) {
  */
 export function Figure({
   value,
+  spokenValue,
   label,
   hint,
   tone = "ink",
 }: {
   value: string;
+  /** How a screen reader should say `value` when it differs ("2h 14m"). */
+  spokenValue?: string;
   label: string;
   hint?: string;
   tone?: "ink" | "primary";
 }) {
   const large = useWindowDimensions().width >= 700;
+  const { t } = useTranslation();
+  const spoken = { label, value: spokenValue ?? value };
   return (
-    <View className="flex-1 gap-0.5">
+    // One element for screen readers, label first: otherwise the number, its
+    // label and the hint are three separate stops, and the number comes first.
+    <View
+      accessible
+      accessibilityLabel={
+        hint ? t("stats.figureWithHint", { ...spoken, hint }) : t("stats.figure", spoken)
+      }
+      className="flex-1 gap-0.5"
+    >
       <Text
         maxFontSizeMultiplier={1.4}
         numberOfLines={1}
@@ -97,6 +112,7 @@ export function MeterRow({
   countLabel,
   share,
   detail,
+  spoken,
   first = false,
 }: {
   label: string;
@@ -109,6 +125,8 @@ export function MeterRow({
    * "12 of 12 complete" rather than "most of what you play". */
   share: number;
   detail?: string;
+  /** The whole row as one spoken summary, read in place of its parts. */
+  spoken?: string;
   first?: boolean;
 }) {
   const { width, fontScale } = useWindowDimensions();
@@ -120,6 +138,8 @@ export function MeterRow({
 
   return (
     <View
+      accessible={spoken != null}
+      accessibilityLabel={spoken}
       className={clsx("gap-2 py-3", !first && "border-line/60 border-t", empty && "opacity-45")}
     >
       <View
