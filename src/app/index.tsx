@@ -3,6 +3,7 @@ import type { DailyTrack } from "@/domain/daily";
 import { clsx } from "clsx";
 import { Redirect, useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, useWindowDimensions } from "react-native";
 
 import { AppMark } from "@/components/AppMark";
@@ -20,6 +21,7 @@ import { computeStreak } from "@/domain/streak";
 import { completionPercent } from "@/domain/sudoku/board";
 import {
   DAILY_TRACK_DOT,
+  dailyTrackName,
   DIFFICULTY_DOT,
   difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
@@ -30,20 +32,14 @@ import {
   type Puzzle,
 } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
+import i18n from "@/i18n";
+import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { getDailyPuzzle, getLocalDateKey } from "@/services/dailyService";
 import { launchPuzzle } from "@/services/gameLauncher";
 import { useGameStore } from "@/state/useGameStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
-
-const DIFFICULTY_HINTS: Record<Difficulty, string> = {
-  easy: "Many clues, simple steps",
-  medium: "Fewer clues, simple steps",
-  hard: "Needs more than simple steps",
-  expert: "Fewer clues than Hard",
-  extreme: "The fewest clues",
-};
 
 type DailyCardState = {
   game: GameState | null;
@@ -52,6 +48,7 @@ type DailyCardState = {
 
 export default function Home() {
   const router = useRouter();
+  const { t } = useTranslation();
   // Short screens (e.g. iPhone SE, 667pt) tighten spacing so the home screen
   // fits without scrolling; taller phones keep the roomier layout. Wide screens
   // (iPad, ≥700pt) scale the brand mark and title up so they don't look small
@@ -146,7 +143,7 @@ export default function Home() {
           openGame(game);
         }
       } catch {
-        Alert.alert("Couldn’t open puzzle", "Please try again.");
+        Alert.alert(i18n.t("home.openError"), i18n.t("common.tryAgain"));
       } finally {
         setBusy(false);
       }
@@ -173,18 +170,18 @@ export default function Home() {
             openGame(game);
           }
         } catch {
-          Alert.alert("Couldn’t start puzzle", "Please try again.");
+          Alert.alert(i18n.t("home.startError"), i18n.t("common.tryAgain"));
         } finally {
           setBusy(false);
         }
       };
       if (existing) {
         Alert.alert(
-          "Start a new game?",
-          `Your current ${difficultyLabel(difficulty)} game will be abandoned. This won't affect your stats.`,
+          i18n.t("home.newGameTitle"),
+          i18n.t("home.newGameBody", { difficulty: difficultyLabel(difficulty) }),
           [
-            { text: "Cancel", style: "cancel" },
-            { text: "Start new", style: "destructive", onPress: () => void start() },
+            { text: i18n.t("common.cancel"), style: "cancel" },
+            { text: i18n.t("home.startNew"), style: "destructive", onPress: () => void start() },
           ],
         );
         return;
@@ -257,7 +254,7 @@ export default function Home() {
                   compact ? "text-3xl" : large ? "text-5xl" : "text-4xl",
                 )}
               >
-                Sudoku
+                {t("home.title")}
               </Text>
               <Text
                 maxFontSizeMultiplier={2}
@@ -266,7 +263,7 @@ export default function Home() {
                   large ? "text-lg" : "text-sm",
                 )}
               >
-                Classic puzzles · Works offline
+                {t("home.tagline")}
               </Text>
             </View>
           </View>
@@ -276,29 +273,28 @@ export default function Home() {
               accessibilityLiveRegion="polite"
               className="border-danger/40 bg-surface items-center gap-2 rounded-2xl border px-4 py-3"
             >
-              <Text className="text-ink text-center font-medium">
-                Couldn’t load your saved games
-              </Text>
+              <Text className="text-ink text-center font-medium">{t("home.loadError")}</Text>
               <Pressable
                 onPress={() => setHomeReloadKey((key) => key + 1)}
                 accessibilityRole="button"
-                accessibilityLabel="Retry loading saved games"
+                accessibilityLabel={t("common.retry")}
+                accessibilityHint={t("home.retryHint")}
                 className="px-4 py-1 active:opacity-70"
               >
-                <Text className="text-primary font-semibold">Retry</Text>
+                <Text className="text-primary font-semibold">{t("common.retry")}</Text>
               </Pressable>
             </View>
           ) : homeLoading && !homeLoaded ? (
             <Text accessibilityLiveRegion="polite" className="text-ink-soft text-center text-sm">
-              Loading your games…
+              {t("home.loadingGames")}
             </Text>
           ) : null}
 
           <View className={clsx("gap-3", !largeText && "flex-row")}>
             <DailyCard
               track="daily"
-              title="Daily Puzzle"
-              subtitle="Today's puzzle"
+              title={dailyTrackName("daily")}
+              subtitle={t("home.dailySubtitle")}
               progress={dailyCards.daily}
               streak={streak}
               settings={settings}
@@ -311,8 +307,8 @@ export default function Home() {
             />
             <DailyCard
               track="challenge"
-              title="Daily Challenge"
-              subtitle="A tougher grid"
+              title={dailyTrackName("challenge")}
+              subtitle={t("home.challengeSubtitle")}
               progress={dailyCards.challenge}
               settings={settings}
               disabled={(!homeLoaded && homeLoading) || homeError || busy}
@@ -329,7 +325,7 @@ export default function Home() {
           </View>
 
           <View className="gap-3">
-            <SectionHeading>Puzzles</SectionHeading>
+            <SectionHeading>{t("home.puzzlesHeading")}</SectionHeading>
             {large ? (
               // Tablet: a 2x2 card grid that fills the wider canvas, instead of
               // a thin single-column list floating in the middle.
@@ -367,8 +363,16 @@ export default function Home() {
           </View>
 
           <View className={clsx("gap-3", !largeText && "flex-row")}>
-            <MiniButton label="Stats" icon="stats" onPress={() => router.push("/stats")} />
-            <MiniButton label="Settings" icon="settings" onPress={() => router.push("/settings")} />
+            <MiniButton
+              label={t("home.stats")}
+              icon="stats"
+              onPress={() => router.push("/stats")}
+            />
+            <MiniButton
+              label={t("home.settings")}
+              icon="settings"
+              onPress={() => router.push("/settings")}
+            />
           </View>
         </View>
       </ScrollView>
@@ -411,21 +415,28 @@ function DifficultyRow({
   onNewGame: () => void;
 }) {
   const label = difficultyLabel(difficulty);
+  const { t } = useTranslation();
+  const description = t(`home.difficultyHint.${difficulty}`);
+  const percent = game ? formatPercent(completionPercent(game.values, game.givens)) : null;
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={
-        game
-          ? `${label}, resume game, ${completionPercent(game.values, game.givens)} percent complete`
-          : label
-      }
+      // What the row is goes in the label, what tapping does in the hint. The
+      // description is read too: this label replaces the visible text.
+      accessibilityLabel={[
+        label,
+        percent ? t("home.percentComplete", { percent }) : description,
+      ].join(t("listSeparator"))}
+      accessibilityHint={game ? t("home.resumeHint") : t("home.startHint")}
       accessibilityState={{ disabled }}
       // The row is one accessibility element, which hides the nested New
       // pressable from screen readers; expose it as a custom action instead.
       accessibilityActions={
-        game ? [{ name: "newGame", label: `Start a new ${label} game` }] : undefined
+        game
+          ? [{ name: "newGame", label: t("home.newGameLabel", { difficulty: label }) }]
+          : undefined
       }
       onAccessibilityAction={(e) => {
         if (!disabled && e.nativeEvent.actionName === "newGame") {
@@ -453,7 +464,7 @@ function DifficultyRow({
           {label}
         </Text>
         <Text className="text-ink-soft text-sm">
-          {game ? `Resume · ${progressDetail(game, settings)}` : DIFFICULTY_HINTS[difficulty]}
+          {game ? t("home.resume", { detail: progressDetail(game, settings) }) : description}
         </Text>
         {game ? (
           <View className="bg-surface-muted mt-0.5 h-1 overflow-hidden rounded-full">
@@ -470,13 +481,13 @@ function DifficultyRow({
           disabled={disabled}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel={`Start a new ${label} game`}
+          accessibilityLabel={t("home.newGameLabel", { difficulty: label })}
           className={clsx(
             "border-line bg-surface-muted rounded-full border px-3 py-1.5",
             disabled ? "opacity-50" : "active:opacity-70",
           )}
         >
-          <Text className="text-ink text-xs font-semibold">New</Text>
+          <Text className="text-ink text-xs font-semibold">{t("home.newButton")}</Text>
         </Pressable>
       ) : (
         <SimpleIcon name="forward" tone="muted" size={20} />
@@ -492,6 +503,7 @@ function DifficultyRow({
  */
 function StreakChip({ count }: { count: number }) {
   const large = useWindowDimensions().width >= 700;
+  const { t } = useTranslation();
   return (
     <View className="bg-warning/25 flex-row items-baseline gap-1 rounded-full px-2.5 py-0.5">
       <Text
@@ -507,7 +519,7 @@ function StreakChip({ count }: { count: number }) {
         maxFontSizeMultiplier={1.5}
         className="text-ink-soft text-[10px] font-semibold tracking-wider uppercase"
       >
-        {count === 1 ? "day" : "days"}
+        {t("home.streakUnit", { count })}
       </Text>
     </View>
   );
@@ -527,7 +539,7 @@ function ExtremeChip() {
         maxFontSizeMultiplier={1.5}
         className={clsx("text-ink font-bold", large ? "text-sm" : "text-xs")}
       >
-        Extreme
+        {difficultyLabel("extreme")}
       </Text>
     </View>
   );
@@ -554,15 +566,19 @@ function DailyCard({
   onPress: () => void;
 }) {
   const large = useWindowDimensions().width >= 700;
+  const { t } = useTranslation();
   const accent = DAILY_TRACK_DOT[track];
   const completed = progress.completed;
   const inProgress = progress.game != null;
-  const streakLabel = streak > 0 ? `, ${streak} day streak` : "";
+  // Screen readers hear the card as a list of whole facts. Each one is its own
+  // message, so translations never have to glue fragments together.
+  const listSeparator = t("listSeparator");
+  const identity = track === "challenge" ? [title, t("home.extremeDifficulty")] : [title];
+  const streakFact = streak > 0 ? t("home.streak", { count: streak }) : null;
   // Each card's identity badge: the daily wears its live streak, the challenge
   // its difficulty. Rendered in the same header slot in every state.
   const chip =
     track === "challenge" ? <ExtremeChip /> : streak > 0 ? <StreakChip count={streak} /> : null;
-  const a11yTitle = track === "challenge" ? `${title}, extreme difficulty` : title;
 
   // A finished daily gets its own celebratory, success-tinted treatment so it
   // reads as an accomplishment rather than an unfinished task. It stays tappable
@@ -573,19 +589,22 @@ function DailyCard({
       settings.timerEnabled && progress.game
         ? formatDuration((progress.game as GameState).elapsedSeconds)
         : null;
-    const tail = canViewResult ? "View result" : "Done for today";
-    const footer = solveTime ? `${solveTime} · ${tail}` : tail;
+    const status = canViewResult ? t("home.viewResult") : t("home.doneForToday");
+    const footer = solveTime ? t("home.footerWithTime", { time: solveTime, status }) : status;
+    const spokenTime =
+      settings.timerEnabled && progress.game
+        ? formatSpokenDuration((progress.game as GameState).elapsedSeconds)
+        : null;
     return (
       <Pressable
         onPress={onPress}
         disabled={disabled || !canViewResult}
         accessibilityRole="button"
         accessibilityState={{ disabled: disabled || !canViewResult, busy: disabled }}
-        accessibilityLabel={
-          canViewResult
-            ? `${a11yTitle}, completed today${streakLabel}, view result`
-            : `${a11yTitle}, completed today${streakLabel}`
-        }
+        accessibilityLabel={[...identity, t("home.completedToday"), spokenTime, streakFact]
+          .filter(Boolean)
+          .join(listSeparator)}
+        accessibilityHint={canViewResult ? t("home.viewResultHint") : undefined}
         className={clsx(
           "border-success/30 bg-success/10 flex-1 justify-between gap-3 rounded-2xl border",
           large ? "p-5" : "p-4",
@@ -600,7 +619,7 @@ function DailyCard({
               maxFontSizeMultiplier={1.5}
               className="text-success text-xs font-bold tracking-widest uppercase"
             >
-              Solved
+              {t("home.solved")}
             </Text>
           </View>
           {chip}
@@ -620,10 +639,13 @@ function DailyCard({
   // Not started with a streak on the line: swap the generic subtitle for a
   // nudge, since skipping today resets the run to zero.
   const meta = inProgress
-    ? `Resume · ${progressDetail(progress.game as GameState, settings)}`
+    ? t("home.resume", { detail: progressDetail(progress.game as GameState, settings) })
     : streak > 0
-      ? "Keep your streak going"
+      ? t("home.keepStreak")
       : subtitle;
+  const percent = inProgress
+    ? formatPercent(completionPercent(progress.game!.values, progress.game!.givens))
+    : null;
 
   return (
     <Pressable
@@ -631,11 +653,14 @@ function DailyCard({
       disabled={disabled}
       accessibilityRole="button"
       accessibilityState={{ disabled, busy: disabled }}
-      accessibilityLabel={`${a11yTitle}, ${
-        inProgress
-          ? `${completionPercent(progress.game!.values, progress.game!.givens)} percent complete, resume`
-          : "not started"
-      }${streakLabel}`}
+      accessibilityLabel={[
+        ...identity,
+        percent ? t("home.percentComplete", { percent }) : t("home.notStarted"),
+        streakFact,
+      ]
+        .filter(Boolean)
+        .join(listSeparator)}
+      accessibilityHint={inProgress ? t("home.dailyResumeHint") : t("home.dailyStartHint")}
       className={clsx(
         "bg-surface flex-1 gap-2 rounded-2xl border active:opacity-80",
         // A violet-tinted frame sets the extreme track apart from the habit one.
@@ -701,12 +726,12 @@ function progressDetail(
   game: GameState,
   settings: { timerEnabled: boolean; mistakeTrackingEnabled: boolean },
 ): string {
-  const parts = [`${completionPercent(game.values, game.givens)}%`];
+  const parts = [formatPercent(completionPercent(game.values, game.givens))];
   if (settings.timerEnabled) {
     parts.push(formatDuration(game.elapsedSeconds));
   }
   if (settings.mistakeTrackingEnabled && game.mistakes > 0) {
-    parts.push(`${game.mistakes} mistake${game.mistakes > 1 ? "s" : ""}`);
+    parts.push(i18n.t("home.mistakes", { count: game.mistakes }));
   }
-  return parts.join(" · ");
+  return parts.join(i18n.t("home.detailSeparator"));
 }
