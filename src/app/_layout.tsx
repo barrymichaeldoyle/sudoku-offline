@@ -1,4 +1,7 @@
 import "@/global.css";
+// Initialise translations before any screen renders, so the first frame is
+// already in the player's language.
+import "@/i18n";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, AppState, Platform } from "react-native";
@@ -6,6 +9,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { initializeApp } from "@/data/init";
 import { useDailyReminderObserver } from "@/hooks/useDailyReminderObserver";
+import { refreshLocale } from "@/i18n";
 import { syncDailyReminderSchedule } from "@/services/notificationService";
 import { getSettings } from "@/state/useSettingsStore";
 import { Text, View } from "@/tw";
@@ -19,6 +23,17 @@ const SKIP_DB_BOOT = Platform.OS === "web";
 export default function RootLayout() {
   const [ready, setReady] = useState(SKIP_DB_BOOT);
   const [error, setError] = useState<string | null>(null);
+
+  // iOS restarts the app when the system language changes; Android does not, so
+  // re-read the device locale whenever the app comes back to the foreground.
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        refreshLocale();
+      }
+    });
+    return () => subscription.remove();
+  }, []);
 
   useEffect(() => {
     if (SKIP_DB_BOOT) {

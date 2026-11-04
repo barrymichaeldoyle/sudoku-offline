@@ -1,13 +1,30 @@
 import type { DailyTrack } from "@/domain/daily";
 import type { Difficulty } from "@/domain/sudoku/types";
 
-export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
-  expert: "Expert",
-  extreme: "Extreme",
-};
+import i18n from "@/i18n";
+
+// Labels are functions, not constant maps: a map built at import time would be
+// frozen in whatever language the app happened to start in.
+
+/** The translated name of a difficulty: "Hard", "Schwer", "Difficile". */
+export function difficultyLabel(difficulty: Difficulty): string {
+  return i18n.t(`difficulty.${difficulty}`);
+}
+
+/** The full product name of a daily track: "Daily Puzzle", "Daily Challenge". */
+export function dailyTrackName(track: DailyTrack): string {
+  return i18n.t(`dailyTrack.name.${track}`);
+}
+
+/** Short value shown under the "Daily" stat label during play. */
+export function dailyTrackStatValue(track: DailyTrack): string {
+  return i18n.t(`dailyTrack.statValue.${track}`);
+}
+
+/** Completion overlay heading for a finished daily track game. */
+export function dailyTrackCompleteHeading(track: DailyTrack): string {
+  return i18n.t(`dailyTrack.complete.${track}`);
+}
 
 /**
  * Colour cue per difficulty — an evenly-spaced hue ramp

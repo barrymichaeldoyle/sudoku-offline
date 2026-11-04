@@ -2,15 +2,8 @@ import type { DailyTrack } from "@/domain/daily";
 import type { Difficulty } from "@/domain/sudoku/types";
 
 import { buildShareLink } from "@/domain/shareLink";
+import { difficultyLabel } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
-
-const DIFFICULTY_LABELS: Record<Difficulty, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
-  expert: "Expert",
-  extreme: "Extreme",
-};
 
 export type ShareResultInput = {
   difficulty: Difficulty;
@@ -59,7 +52,7 @@ export function formatShareText(input: ShareResultInput): string {
   } else if (daily) {
     heading = `Sudoku Daily Puzzle · ${daily.dateKey}`;
   } else {
-    heading = `Sudoku · ${DIFFICULTY_LABELS[difficulty]}`;
+    heading = `Sudoku · ${difficultyLabel(difficulty)}`;
   }
 
   const statParts: string[] = [];

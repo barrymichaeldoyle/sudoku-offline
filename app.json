@@ -119,7 +119,14 @@
           ]
         }
       ],
-      "expo-iap"
+      "expo-iap",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false,
+          "supportedLocales": ["en"]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

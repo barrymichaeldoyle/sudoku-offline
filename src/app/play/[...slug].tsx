@@ -13,6 +13,7 @@ import { getDailyProgress } from "@/data/repositories/dailyRepository";
 import { getGameById } from "@/data/repositories/gameRepository";
 import { getPuzzleById, getRandomPuzzleByDifficulty } from "@/data/repositories/puzzleRepository";
 import { APP_SCHEME, parseChallengeRoute, STORE_URLS } from "@/domain/shareLink";
+import { dailyTrackName, difficultyLabel } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
 import { track } from "@/services/analyticsService";
 import { getDailyPuzzle } from "@/services/dailyService";
@@ -156,25 +157,17 @@ function ChallengeLauncher({ params }: { params: PlayParams }) {
   );
 }
 
-const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
-  expert: "Expert",
-  extreme: "Extreme",
-};
-
 /** Web fallback for recipients without the app installed. Pure presentation —
  * never touches SQLite (unsupported on web). */
 function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
   const chips: { label: string; icon?: SimpleIconName }[] = [];
   if (parsed) {
     if (parsed.kind === "challenge") {
-      chips.push({ label: "Daily Challenge" });
+      chips.push({ label: dailyTrackName("challenge") });
     } else if (parsed.kind === "daily") {
-      chips.push({ label: "Daily Puzzle" });
+      chips.push({ label: dailyTrackName("daily") });
     } else if (parsed.difficulty) {
-      chips.push({ label: DIFFICULTY_LABELS[parsed.difficulty] ?? parsed.difficulty });
+      chips.push({ label: difficultyLabel(parsed.difficulty) });
     }
     if (parsed.target.timeSeconds != null) {
       chips.push({ label: formatDuration(parsed.target.timeSeconds), icon: "timer" });

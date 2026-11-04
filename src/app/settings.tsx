@@ -10,7 +10,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SimpleIcon } from "@/components/SimpleIcon";
 import { resetStats } from "@/data/repositories/statsRepository";
 import { ENTITLEMENT_REMOVE_ADS, IAP_ENABLED } from "@/domain/entitlements";
-import { formatReminderTime } from "@/domain/reminder";
+import { formatClockTime } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { requestDailyReminderPermission } from "@/services/notificationService";
 import { useEntitlementStore } from "@/state/useEntitlementStore";
@@ -446,7 +446,7 @@ export default function SettingsScreen() {
                   <View className="flex-row flex-wrap gap-2">
                     {REMINDER_TIMES.map((minutes) => {
                       const active = settings.dailyReminderTimeMinutes === minutes;
-                      const label = formatReminderTime(minutes);
+                      const label = formatClockTime(minutes);
                       return (
                         <Pressable
                           key={minutes}

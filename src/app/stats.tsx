@@ -20,7 +20,7 @@ import { SCREENSHOT_MODE } from "@/domain/screenshotMode";
 import {
   DAILY_TRACK_DOT,
   DIFFICULTY_DOT,
-  DIFFICULTY_LABELS,
+  difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
@@ -226,7 +226,7 @@ export default function StatsScreen() {
                         <MeterRow
                           key={difficulty}
                           first={index === 0}
-                          label={DIFFICULTY_LABELS[difficulty]}
+                          label={difficultyLabel(difficulty)}
                           colorClass={DIFFICULTY_DOT[difficulty]}
                           count={stat.completed}
                           countLabel="done"

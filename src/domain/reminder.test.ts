@@ -1,5 +1,4 @@
 import {
-  formatReminderTime,
   nextReminderDate,
   nextStreakSaveDate,
   reminderHourMinute,
@@ -16,15 +15,6 @@ describe("reminderHourMinute", () => {
   it("wraps out-of-range values", () => {
     expect(reminderHourMinute(1440)).toEqual([0, 0]);
     expect(reminderHourMinute(-60)).toEqual([23, 0]);
-  });
-});
-
-describe("formatReminderTime", () => {
-  it("formats as a 12-hour label", () => {
-    expect(formatReminderTime(540)).toBe("9:00 AM");
-    expect(formatReminderTime(0)).toBe("12:00 AM");
-    expect(formatReminderTime(12 * 60)).toBe("12:00 PM");
-    expect(formatReminderTime(20 * 60 + 30)).toBe("8:30 PM");
   });
 });
 

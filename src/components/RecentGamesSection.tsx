@@ -23,9 +23,12 @@ import {
 } from "react-native-reanimated";
 
 import { SimpleIcon } from "@/components/SimpleIcon";
-import { dailyTrackSummaryLabel } from "@/domain/daily";
 import { formatHistoryDate } from "@/domain/history";
-import { DIFFICULTY_DOT, DIFFICULTY_LABELS } from "@/domain/sudoku/difficultyPresentation";
+import {
+  dailyTrackName,
+  DIFFICULTY_DOT,
+  difficultyLabel,
+} from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
 import { haptics } from "@/services/haptics";
 import { Pressable, Text, View } from "@/tw";
@@ -364,8 +367,8 @@ function RecentGameRow({
   onPress: () => void;
 }) {
   const title = game.dailyTrack
-    ? dailyTrackSummaryLabel(game.dailyTrack)
-    : DIFFICULTY_LABELS[game.difficulty];
+    ? dailyTrackName(game.dailyTrack)
+    : difficultyLabel(game.difficulty);
   const details = [
     game.dateKey
       ? formatHistoryDate(`${game.dateKey}T12:00:00`)

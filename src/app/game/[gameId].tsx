@@ -1,3 +1,4 @@
+import type { DailyTrack } from "@/domain/daily";
 import type { PropsWithChildren } from "react";
 
 import { clsx } from "clsx";
@@ -22,15 +23,15 @@ import {
   loadReminderPromptSeen,
   setReminderPromptSeen,
 } from "@/data/repositories/settingsRepository";
-import {
-  dailyTrackCompletionHeading,
-  dailyTrackStatValue,
-  dailyTrackSummaryLabel,
-  type DailyTrack,
-} from "@/domain/daily";
 import { describeChallengeOutcome, type ChallengeTarget } from "@/domain/shareLink";
 import { formatShareText } from "@/domain/shareText";
 import { completionPercent, isGivenCell } from "@/domain/sudoku/board";
+import {
+  dailyTrackCompleteHeading,
+  dailyTrackName,
+  dailyTrackStatValue,
+  difficultyLabel,
+} from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES, type GameState } from "@/domain/sudoku/types";
 import { useAccessibilityFocus } from "@/hooks/useAccessibilityFocus";
 import { track } from "@/services/analyticsService";
@@ -57,14 +58,6 @@ const CHALLENGE_STANDING_ICONS: Record<"win" | "tie" | "loss", SimpleIconName> =
   win: "medal",
   tie: "handshake",
   loss: "timer",
-};
-
-const DIFFICULTY_LABELS: Record<string, string> = {
-  easy: "Easy",
-  medium: "Medium",
-  hard: "Hard",
-  expert: "Expert",
-  extreme: "Extreme",
 };
 
 export default function GameScreen() {
@@ -456,10 +449,8 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
 
   // Daily games show "Daily" as the label with "Puzzle"/"Challenge" as the value
   // (single words, so they never wrap); regular games show their difficulty.
-  const difficultyLabel =
-    dailyTrack != null
-      ? dailyTrackStatValue(dailyTrack)
-      : (DIFFICULTY_LABELS[game.difficulty] ?? game.difficulty);
+  const levelValue =
+    dailyTrack != null ? dailyTrackStatValue(dailyTrack) : difficultyLabel(game.difficulty);
 
   return (
     <View className="gap-4">
@@ -496,7 +487,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
             minimumFontScale={0.7}
             className={clsx("text-ink text-center font-bold", large ? "text-3xl" : "text-xl")}
           >
-            {difficultyLabel}
+            {levelValue}
           </Text>
         </StatItem>
         {timerEnabled ? (
@@ -943,7 +934,7 @@ function CompletionOverlay({
     }
   };
 
-  const heading = daily ? dailyTrackCompletionHeading(daily.track) : "Puzzle Complete";
+  const heading = daily ? dailyTrackCompleteHeading(daily.track) : "Puzzle Complete";
   // "New Game" replays the same difficulty — only meaningful for the ordinary
   // difficulty-pool games (daily/challenge have no such pool to draw from).
   const canReplay = !daily && NEW_GAME_DIFFICULTIES.includes(game.difficulty);
@@ -1052,12 +1043,12 @@ function CompletionOverlay({
           {nextUp ? (
             <OverlayButton
               icon="play"
-              label={`Continue ${DIFFICULTY_LABELS[nextUp.difficulty]} · ${completionPercent(nextUp.values, nextUp.givens)}%`}
+              label={`Continue ${difficultyLabel(nextUp.difficulty)} · ${completionPercent(nextUp.values, nextUp.givens)}%`}
               onPress={() => {
                 setGame(nextUp);
                 router.replace({ pathname: "/game/[gameId]", params: { gameId: nextUp.id } });
               }}
-              accessibilityLabel={`Continue your ${DIFFICULTY_LABELS[nextUp.difficulty]} game, ${completionPercent(nextUp.values, nextUp.givens)} percent complete`}
+              accessibilityLabel={`Continue your ${difficultyLabel(nextUp.difficulty)} game, ${completionPercent(nextUp.values, nextUp.givens)} percent complete`}
             />
           ) : null}
           <OverlayButton
@@ -1167,9 +1158,7 @@ function completionSummary(
   dailyTrack: DailyTrack | null,
 ): string {
   const parts = [
-    dailyTrack != null
-      ? dailyTrackSummaryLabel(dailyTrack)
-      : (DIFFICULTY_LABELS[game.difficulty] ?? game.difficulty),
+    dailyTrack != null ? dailyTrackName(dailyTrack) : difficultyLabel(game.difficulty),
   ];
   if (settings.timerEnabled) {
     parts.push(formatDuration(game.elapsedSeconds));

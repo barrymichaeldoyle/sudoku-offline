@@ -11,14 +11,6 @@ export function reminderHourMinute(timeMinutes: number): [hour: number, minute: 
   return [Math.floor(safe / 60), safe % 60];
 }
 
-/** Friendly 12-hour label for a reminder time, e.g. 540 → "9:00 AM". */
-export function formatReminderTime(timeMinutes: number): string {
-  const [hour, minute] = reminderHourMinute(timeMinutes);
-  const period = hour < 12 ? "AM" : "PM";
-  const h12 = hour % 12 === 0 ? 12 : hour % 12;
-  return `${h12}:${String(minute).padStart(2, "0")} ${period}`;
-}
-
 /**
  * The next moment a daily reminder should fire, given the current time, the
  * user's chosen reminder time, and whether today's Daily Puzzle is already done.

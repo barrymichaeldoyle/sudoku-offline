@@ -21,7 +21,7 @@ import { completionPercent } from "@/domain/sudoku/board";
 import {
   DAILY_TRACK_DOT,
   DIFFICULTY_DOT,
-  DIFFICULTY_LABELS,
+  difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
 import {
   NEW_GAME_DIFFICULTIES,
@@ -181,7 +181,7 @@ export default function Home() {
       if (existing) {
         Alert.alert(
           "Start a new game?",
-          `Your current ${DIFFICULTY_LABELS[difficulty]} game will be abandoned. This won't affect your stats.`,
+          `Your current ${difficultyLabel(difficulty)} game will be abandoned. This won't affect your stats.`,
           [
             { text: "Cancel", style: "cancel" },
             { text: "Start new", style: "destructive", onPress: () => void start() },
@@ -410,7 +410,7 @@ function DifficultyRow({
   onPress: () => void;
   onNewGame: () => void;
 }) {
-  const label = DIFFICULTY_LABELS[difficulty];
+  const label = difficultyLabel(difficulty);
   return (
     <Pressable
       onPress={onPress}
