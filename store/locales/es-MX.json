@@ -1,11 +1,9 @@
 {
-  "title": "Sudoku sin conexión",
-  "subtitle": "Números clásicos sin wifi",
+  "title": "Sudoku clásico sin conexión",
+  "subtitle": "Juego de lógica sin internet",
   "promoText": "Cada sudoku se resuelve con lógica, sin adivinar. Ahora en español, y puedes ver la solución de un sudoku desde Ajustes.",
   "description": "Sudoku clásico de 9x9 que funciona en cualquier sitio, sin wifi y sin anuncios mientras juegas. Cada sudoku se resuelve solo con lógica, así que nunca tienes que adivinar.\n\nJuega el Sudoku del día para hacer tu racha, acepta el Desafío del día o elige un nivel de Fácil a Experto.\n\nSudokus que se resuelven con lógica\n- Cada sudoku se clasifica según las técnicas que necesita y se comprueba que tenga una única solución a la que llegas sin adivinar\n- Fácil y Medio se resuelven con pasos sencillos; Difícil y Experto requieren algo más\n- El Desafío del día tiene la menor cantidad de números iniciales y aun así se resuelve con lógica\n\nPensado para resolver\n- Notas a lápiz, con borrado automático opcional en la fila, la columna y el cuadro\n- Entrada con casilla primero o número primero\n- Pistas que rellenan una casilla cuando te atascas\n- Una vista de la solución de solo lectura, que no toca tu tablero ni tus estadísticas\n- Deshacer, rehacer y borrar\n- Resaltado de casillas relacionadas y de números iguales\n- Comprobación de errores y contador de errores, opcionales\n- El progreso se guarda automáticamente\n\nJuega cada día\n- Sudoku del día y Desafío del día\n- Rachas diarias, con un recordatorio opcional\n- Mejores tiempos y tiempos medios por nivel\n- Seguimiento de partidas sin errores\n- Partidas recientes con filtros y tableros resueltos para volver a ver\n- Comparte un resultado y reta a un amigo con el mismo sudoku\n\nFunciona sin conexión\n- Empieza, continúa y termina sudokus sin internet\n- Estadísticas, ajustes y partidas recientes funcionan sin conexión\n\nAnuncios\n- Sin anuncios mientras juegas\n- Una tarjeta patrocinada al terminar un sudoku y en la pantalla de estadísticas\n- Anuncios en vídeo solo si eliges ver uno para conseguir una pista\n- Una compra única elimina todos los anuncios\n\nCómodo de usar\n- Modo claro y modo oscuro\n- En español, inglés, alemán, francés y japonés\n- Compatible con VoiceOver, con tiempos leídos en voz alta y descripciones completas de las casillas\n- Compatible con Reducir movimiento\n- Compatible con teclados físicos en iPad\n- Cronómetro y vibración que puedes desactivar",
   "keywords": [
-    "lógica",
-    "internet",
     "mente",
     "cerebro",
     "notas",
@@ -16,7 +14,9 @@
     "extremo",
     "oscuro",
     "diario",
-    "juego"
+    "wifi",
+    "números",
+    "pasatiempo"
   ],
   "releaseNotes": "Ahora cada sudoku se resuelve solo con lógica, y la app habla cuatro idiomas más.\n\n• Cada sudoku se clasifica según su técnica de resolución, así que ninguno requiere adivinar.\n• Ahora en español, alemán, francés y japonés.\n• Ve la solución de un sudoku desde Ajustes, sin afectar a tus estadísticas.\n• El borrado automático de notas ahora limpia la fila, la columna y el cuadro. «Solo cuadro» sigue disponible.\n• Mejor compatibilidad con VoiceOver, incluidos los tiempos leídos en voz alta.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
