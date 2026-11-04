@@ -2,7 +2,9 @@ import type { Catalog } from "./en";
 
 /**
  * Japanese. Polite です/ます for sentences, terse noun phrases for labels, and
- * full-width punctuation. Glossary: clue = 初期数字, hint = ヒント, cell = マス,
+ * full-width punctuation. The puzzle is ナンプレ, the generic Japanese term:
+ * 数独 is a registered trademark of Nikoli in Japan, and Apple's guideline
+ * 2.3.7 rejects trademarked terms in store metadata. Glossary: clue = 初期数字, hint = ヒント, cell = マス,
  * box = ブロック, notes = メモ, mistake = ミス, streak = 連続記録,
  * Daily Puzzle = デイリーパズル, Daily Challenge = デイリーチャレンジ.
  * Difficulty runs 初級, 中級, 上級, 超上級, 最上級.
@@ -99,7 +101,7 @@ export const ja: Catalog = {
     rowHint: "この結果を開きます",
   },
   home: {
-    title: "数独",
+    title: "ナンプレ",
     tagline: "定番パズル・オフラインで遊べる",
     loadError: "保存したゲームを読み込めませんでした",
     retryHint: "保存したゲームをもう一度読み込みます",
@@ -365,7 +367,7 @@ export const ja: Catalog = {
     resetDescription: "すべての記録、ゲーム履歴、連続記録を消去します",
     notificationsOffTitle: "通知がオフになっています",
     notificationsOffBody:
-      "毎日のリマインダーを受け取るには、デバイスの設定で数独の通知をオンにしてください。",
+      "毎日のリマインダーを受け取るには、デバイスの設定でSudokuの通知をオンにしてください。",
     reminderError: "リマインダーをオンにできませんでした",
     resetTitle: "記録をリセットしますか？",
     resetBody: "クリアしたゲーム、デイリーの進行状況、連続記録が完全に消去されます。",
@@ -378,7 +380,7 @@ export const ja: Catalog = {
     restoreError: "購入を復元できませんでした",
   },
   onboarding: {
-    welcome: "数独へようこそ",
+    welcome: "ナンプレへようこそ",
     question: "どのように遊びますか？",
     changeLater: "あとから設定ですべて変更できます。",
     minimalTitle: "シンプル",
@@ -413,15 +415,15 @@ export const ja: Catalog = {
     privacyTitle: "プライバシーポリシー",
     privacyDescription: "アプリが保存するデータとその使い方",
     linkHint: "{{description}}。ブラウザで開きます。",
-    appName: "オフライン数独",
+    appName: "オフラインナンプレ",
     aboutBody: "パズルと進行状況はインターネットに接続しなくても使えます。アカウントは不要です。",
     version: "バージョン {{version}}",
     versionUnknown: "不明",
   },
   landing: {
     loading: "パズルを読み込み中…",
-    heading: "数独の挑戦状が届きました",
-    body: "オフライン数独で同じパズルを解いて、相手の記録に挑戦しましょう。",
+    heading: "ナンプレの挑戦状が届きました",
+    body: "オフラインナンプレで同じパズルを解いて、相手の記録に挑戦しましょう。",
     getApp: "App Storeで入手",
     openApp: "アプリをお持ちの方はこちら",
   },
@@ -430,9 +432,9 @@ export const ja: Catalog = {
     removeAds: "広告を削除",
   },
   share: {
-    headingPuzzle: "数独・{{difficulty}}",
-    headingDaily: "数独 デイリーパズル・{{date}}",
-    headingChallenge: "数独 デイリーチャレンジ・{{date}}",
+    headingPuzzle: "ナンプレ・{{difficulty}}",
+    headingDaily: "ナンプレ デイリーパズル・{{date}}",
+    headingChallenge: "ナンプレ デイリーチャレンジ・{{date}}",
     mistakes_one: "ミス{{count}}回",
     mistakes_other: "ミス{{count}}回",
     hints_one: "ヒント{{count}}回",
@@ -441,7 +443,7 @@ export const ja: Catalog = {
     streak_other: "{{count}}日連続",
     ctaBeat: "記録を破れるかな？同じパズルはこちら：",
     ctaPlay: "このパズルはこちら：",
-    sheetTitle: "数独の結果",
+    sheetTitle: "ナンプレの結果",
     dialogTitle: "結果をシェア",
   },
   challenge: {
