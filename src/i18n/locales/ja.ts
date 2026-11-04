@@ -478,5 +478,7 @@ export const ja: Catalog = {
   board: {
     digitLocked: "{{digit}}はロックされています。9個すべて置かれました",
     hintRevealed: "ヒント：{{row}}行{{column}}列に{{value}}",
+    notesOn: "メモ オン",
+    notesOff: "メモ オフ",
   },
 };

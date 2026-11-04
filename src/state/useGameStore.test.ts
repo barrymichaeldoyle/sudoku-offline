@@ -731,3 +731,65 @@ describe("keyboard navigation announcements", () => {
     expect(mockAnnounce).toHaveBeenLastCalledWith("Row 5, column 5, notes 1, 2");
   });
 });
+
+describe("announcing edits to screen readers", () => {
+  const mockAnnounce = announce as jest.Mock;
+  const lastAnnouncement = () => mockAnnounce.mock.calls.at(-1)?.[0];
+
+  beforeEach(() => {
+    useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS, mistakeCheckingEnabled: true } });
+    load();
+    useGameStore.getState().setInputMode("cell");
+    mockAnnounce.mockClear();
+  });
+
+  // Each of these used to be silent: a touch player placed a number and heard
+  // nothing, not even whether it turned red.
+
+  it("says where a number landed", () => {
+    const s = useGameStore.getState();
+    s.pressCell(0);
+    s.pressNumber(5); // SOLUTION[0] === 5
+    expect(lastAnnouncement()).toBe("Row 1, column 1, 5");
+  });
+
+  it("says when a placed number is in conflict", () => {
+    const s = useGameStore.getState();
+    s.pressCell(0);
+    s.pressNumber(3); // wrong: SOLUTION[0] === 5
+    expect(lastAnnouncement()).toBe("Row 1, column 1, 3, conflict");
+  });
+
+  it("says nothing about conflicts when mistake checking is off", () => {
+    // The board shows no red then, so the announcement must not reveal it either.
+    useSettingsStore.setState({ settings: { ...DEFAULT_SETTINGS, mistakeCheckingEnabled: false } });
+    const s = useGameStore.getState();
+    s.pressCell(0);
+    s.pressNumber(3);
+    expect(lastAnnouncement()).toBe("Row 1, column 1, 3");
+  });
+
+  it("announces erase, undo and redo", () => {
+    const s = useGameStore.getState();
+    s.pressCell(0);
+    s.pressNumber(5);
+    useGameStore.getState().erase();
+    expect(lastAnnouncement()).toBe("Row 1, column 1, empty");
+    useGameStore.getState().undo();
+    expect(lastAnnouncement()).toBe("Row 1, column 1, 5");
+    useGameStore.getState().redo();
+    expect(lastAnnouncement()).toBe("Row 1, column 1, empty");
+  });
+
+  it("announces notes as they are pencilled in", () => {
+    const s = useGameStore.getState();
+    s.toggleNotesMode();
+    expect(lastAnnouncement()).toBe("Notes on");
+    s.pressCell(0);
+    useGameStore.getState().pressNumber(2);
+    useGameStore.getState().pressNumber(7);
+    expect(lastAnnouncement()).toBe("Row 1, column 1, notes 2, 7");
+    useGameStore.getState().toggleNotesMode();
+    expect(lastAnnouncement()).toBe("Notes off");
+  });
+});

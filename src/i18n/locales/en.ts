@@ -511,6 +511,8 @@ export const en = {
   board: {
     digitLocked: "{{digit}} is locked, all nine are placed",
     hintRevealed: "Hint revealed {{value}} in row {{row}}, column {{column}}",
+    notesOn: "Notes on",
+    notesOff: "Notes off",
   },
 } as const;
 

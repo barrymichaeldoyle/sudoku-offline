@@ -194,6 +194,7 @@ export function RecentGamesSection({
           {/* The trigger's own label already says "Filter", so this is visual only. */}
           <Text
             accessible={false}
+            accessibilityElementsHidden
             importantForAccessibility="no"
             maxFontSizeMultiplier={1.5}
             className="text-ink-soft text-sm"

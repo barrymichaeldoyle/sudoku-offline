@@ -481,5 +481,7 @@ export const es: Catalog = {
   board: {
     digitLocked: "El {{digit}} está bloqueado, ya están los nueve",
     hintRevealed: "Pista: {{value}} en la fila {{row}}, columna {{column}}",
+    notesOn: "Notas activadas",
+    notesOff: "Notas desactivadas",
   },
 };

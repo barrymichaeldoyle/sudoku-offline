@@ -570,17 +570,18 @@ function GameProgressBar() {
   const percent = completionPercent(game.values, game.givens);
   return (
     <View className="gap-1.5 px-2">
-      <View className="flex-row items-center justify-between">
+      <View
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+        className="flex-row items-center justify-between"
+      >
         {/* Visual only: the bar below carries the same facts for screen readers,
-            so the label and percent are not read twice. */}
-        <Text
-          accessible={false}
-          className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
-        >
+            so the label and percent are not read twice. The row is hidden as a
+            View, because accessible={false} on a Text does not hide it on iOS. */}
+        <Text className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
           {t("game.progress")}
         </Text>
         <Text
-          accessible={false}
           className="text-ink-soft text-xs font-semibold"
           style={{ fontVariant: ["tabular-nums"] }}
         >

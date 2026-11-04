@@ -483,5 +483,7 @@ export const de: Catalog = {
   board: {
     digitLocked: "{{digit}} ist gesperrt, alle neun sind gesetzt",
     hintRevealed: "Tipp hat {{value}} in Zeile {{row}}, Spalte {{column}} aufgedeckt",
+    notesOn: "Notizen an",
+    notesOff: "Notizen aus",
   },
 };

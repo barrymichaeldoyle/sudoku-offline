@@ -486,5 +486,7 @@ export const fr: Catalog = {
   board: {
     digitLocked: "Le {{digit}} est bloqué, les neuf sont placés",
     hintRevealed: "Indice : {{value}} ligne {{row}}, colonne {{column}}",
+    notesOn: "Notes activées",
+    notesOff: "Notes désactivées",
   },
 };

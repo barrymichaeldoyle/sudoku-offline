@@ -357,7 +357,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
       return;
     }
     haptics.toggle();
-    set((state) => ({ notesMode: !state.notesMode, carryNoteDigit: null }));
+    const notesMode = !get().notesMode;
+    set({ notesMode, carryNoteDigit: null });
+    // Activating the button does not speak its new selected state, so say it.
+    announce(i18n.t(notesMode ? "board.notesOn" : "board.notesOff"));
   },
 
   pressCell(index) {
@@ -558,6 +561,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       redoStack: [...redoStack, action],
       carryNoteDigit: null,
     });
+    announceCell(next, action.cellIndex);
     scheduleSave(next);
   },
 
@@ -596,6 +600,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       redoStack: redoStack.slice(0, -1),
       carryNoteDigit: null,
     });
+    announceCell(next, action.cellIndex);
     // A redo can re-fill the final cell, so run the same completion check as a
     // fresh placement (no-op for notes/erase or an unfinished board).
     finalizeAfterPlacement(set, get, next, values, isBoardFull(game.values));
@@ -692,6 +697,7 @@ function eraseCellAt(set: SetFn, get: GetFn, index: number): void {
   const action: GameAction = { type: "erase", cellIndex: index, previousValue, previousNotes };
   haptics.place();
   set({ game: next, undoStack: [...undoStack, action], redoStack: [], carryNoteDigit: null });
+  announceCell(next, index);
   scheduleSave(next);
 }
 
@@ -731,12 +737,14 @@ function carryNoteToCell(set: SetFn, get: GetFn, index: number, num: number): vo
     selectedCell: index,
     carryNoteDigit: null,
   });
+  announceCell(next, index);
   scheduleSave(next);
 }
 
-// The cell's own accessibilityLabel uses the same describeCell, so keyboard
-// navigation and touch exploration describe a cell identically. This used to
-// claim that while dropping clues, notes and conflicts.
+// Speaks a cell after it is selected by keyboard or changed by any edit, so a
+// screen-reader player always hears the result: placing, erasing and undoing
+// were silent before. The cell's own accessibilityLabel uses the same
+// describeCell, so every route describes a cell identically.
 function announceCell(game: GameState, index: number): void {
   const conflicts = computeConflicts(
     game.values,
@@ -783,6 +791,7 @@ function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
           ? null
           : get().carryNoteDigit;
     set({ game: next, undoStack: [...undoStack, action], redoStack: [], carryNoteDigit });
+    announceCell(next, index);
     scheduleSave(next);
     return;
   }
@@ -837,6 +846,8 @@ function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
   };
   const next: GameState = { ...game, values, notes, mistakes };
   set({ game: next, undoStack: [...undoStack, action], redoStack: [], carryNoteDigit: null });
+  // A touch player hears the number land, and "conflict" if it turned red.
+  announceCell(next, index);
   finalizeAfterPlacement(set, get, next, values, isBoardFull(game.values));
 }
 
