@@ -55,11 +55,11 @@ export function formatShareText(input: ShareResultInput): string {
 
   let heading: string;
   if (daily?.kind === "challenge") {
-    heading = `Sudoku Daily Challenge — ${daily.dateKey}`;
+    heading = `Sudoku Daily Challenge · ${daily.dateKey}`;
   } else if (daily) {
-    heading = `Sudoku Daily — ${daily.dateKey}`;
+    heading = `Sudoku Daily Puzzle · ${daily.dateKey}`;
   } else {
-    heading = `Sudoku — ${DIFFICULTY_LABELS[difficulty]}`;
+    heading = `Sudoku · ${DIFFICULTY_LABELS[difficulty]}`;
   }
 
   const statParts: string[] = [];

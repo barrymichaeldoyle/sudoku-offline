@@ -38,11 +38,11 @@ import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
 const DIFFICULTY_HINTS: Record<Difficulty, string> = {
-  easy: "Relaxed solving",
-  medium: "A steady challenge",
-  hard: "For regular players",
-  expert: "Few givens, real focus",
-  extreme: "The toughest grids",
+  easy: "Many clues, simple steps",
+  medium: "Fewer clues, simple steps",
+  hard: "Needs more than simple steps",
+  expert: "Fewer clues than Hard",
+  extreme: "The fewest clues",
 };
 
 type DailyCardState = {

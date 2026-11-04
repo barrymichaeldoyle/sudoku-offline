@@ -114,13 +114,29 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: null, mistakes: 2 },
         { timeSeconds: null, mistakes: 0 },
       ),
-    ).toEqual({ standing: "win", text: "Fewer mistakes than them. Clean run!" });
+    ).toEqual({ standing: "win", text: "Fewer mistakes than them." });
     expect(
       describeChallengeOutcome(
         { timeSeconds: null, mistakes: 1 },
         { timeSeconds: null, mistakes: 3 },
       ),
     ).toEqual({ standing: "loss", text: "They had 1, you had 3. Run it back!" });
+  });
+
+  it("matches the noun to the count when mistakes tie", () => {
+    // Was "Matched their 1 mistakes." whenever both runs had exactly one.
+    expect(
+      describeChallengeOutcome(
+        { timeSeconds: null, mistakes: 1 },
+        { timeSeconds: null, mistakes: 1 },
+      ),
+    ).toEqual({ standing: "tie", text: "Matched their 1 mistake." });
+    expect(
+      describeChallengeOutcome(
+        { timeSeconds: null, mistakes: 2 },
+        { timeSeconds: null, mistakes: 2 },
+      ),
+    ).toEqual({ standing: "tie", text: "Matched their 2 mistakes." });
   });
 
   it("returns null when nothing is comparable", () => {

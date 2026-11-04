@@ -171,8 +171,8 @@ export default function StatsScreen() {
           <Text className="text-ink text-center text-lg font-medium">No completed puzzles yet</Text>
           <Text className="text-ink-soft text-center">
             {settings.timerEnabled
-              ? "Finish a puzzle to start tracking your times and streak."
-              : "Finish a puzzle to start building your streak."}
+              ? "Finish a puzzle to start tracking your times. Finish the Daily Puzzle each day to build a streak."
+              : "Finish the Daily Puzzle each day to build a streak."}
           </Text>
         </View>
       ) : (

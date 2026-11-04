@@ -19,7 +19,7 @@ describe("formatShareText", () => {
         hintsUsed: 0,
       }),
     ).toBe(
-      withLink("Sudoku — Hard\n⏱ 04:32 · ❌ 1 mistake · 💡 0 hints", BEAT_CTA, {
+      withLink("Sudoku · Hard\n⏱ 04:32 · ❌ 1 mistake · 💡 0 hints", BEAT_CTA, {
         kind: "puzzle",
         ref: "hard_0007",
         difficulty: "hard",
@@ -39,7 +39,7 @@ describe("formatShareText", () => {
         hintsUsed: 3,
       }),
     ).toBe(
-      withLink("Sudoku — Easy\n⏱ 01:05 · ❌ 2 mistakes · 💡 3 hints", BEAT_CTA, {
+      withLink("Sudoku · Easy\n⏱ 01:05 · ❌ 2 mistakes · 💡 3 hints", BEAT_CTA, {
         kind: "puzzle",
         ref: "easy_0001",
         difficulty: "easy",
@@ -61,7 +61,7 @@ describe("formatShareText", () => {
       }),
     ).toBe(
       withLink(
-        "Sudoku Daily — 2026-06-19\n⏱ 10:00 · ❌ 0 mistakes · 💡 1 hint\n🔥 5 day streak",
+        "Sudoku Daily Puzzle · 2026-06-19\n⏱ 10:00 · ❌ 0 mistakes · 💡 1 hint\n🔥 5 day streak",
         BEAT_CTA,
         { kind: "daily", ref: "2026-06-19", timeSeconds: 600, mistakes: 0 },
       ),
@@ -79,7 +79,7 @@ describe("formatShareText", () => {
         daily: { kind: "daily", dateKey: "2026-06-19", streak: 0 },
       }),
     ).toBe(
-      withLink("Sudoku Daily — 2026-06-19\n⏱ 00:00 · ❌ 0 mistakes · 💡 0 hints", BEAT_CTA, {
+      withLink("Sudoku Daily Puzzle · 2026-06-19\n⏱ 00:00 · ❌ 0 mistakes · 💡 0 hints", BEAT_CTA, {
         kind: "daily",
         ref: "2026-06-19",
         timeSeconds: 0,
@@ -100,7 +100,7 @@ describe("formatShareText", () => {
       }),
     ).toBe(
       withLink(
-        "Sudoku Daily Challenge — 2026-06-19\n⏱ 15:05 · ❌ 3 mistakes · 💡 4 hints",
+        "Sudoku Daily Challenge · 2026-06-19\n⏱ 15:05 · ❌ 3 mistakes · 💡 4 hints",
         BEAT_CTA,
         {
           kind: "challenge",
@@ -123,7 +123,7 @@ describe("formatShareText", () => {
         showTimer: false,
       }),
     ).toBe(
-      withLink("Sudoku — Medium\n❌ 1 mistake · 💡 0 hints", BEAT_CTA, {
+      withLink("Sudoku · Medium\n❌ 1 mistake · 💡 0 hints", BEAT_CTA, {
         kind: "puzzle",
         ref: "medium_0005",
         difficulty: "medium",
@@ -144,7 +144,7 @@ describe("formatShareText", () => {
         showMistakes: false,
       }),
     ).toBe(
-      withLink("Sudoku — Hard\n⏱ 02:00 · 💡 1 hint", BEAT_CTA, {
+      withLink("Sudoku · Hard\n⏱ 02:00 · 💡 1 hint", BEAT_CTA, {
         kind: "puzzle",
         ref: "hard_0009",
         difficulty: "hard",
@@ -165,7 +165,7 @@ describe("formatShareText", () => {
       showMistakes: false,
     });
     expect(text).toBe(
-      withLink("Sudoku — Easy\n💡 0 hints", PLAIN_CTA, {
+      withLink("Sudoku · Easy\n💡 0 hints", PLAIN_CTA, {
         kind: "puzzle",
         ref: "easy_0010",
         difficulty: "easy",

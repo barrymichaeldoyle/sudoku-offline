@@ -40,12 +40,12 @@ export default function OnboardingScreen() {
           <View className="gap-3">
             <ChoiceCard
               title="Minimal"
-              description="Just you and the grid. No timer, mistake checking, or highlights."
+              description="No timer, mistake checking, or highlights."
               onPress={() => choose(true)}
             />
             <ChoiceCard
-              title="Full experience"
-              description="Timer, mistake checking, and helpful highlights all switched on."
+              title="Everything on"
+              description="Timer, mistake checking, and highlights are on."
               onPress={() => choose(false)}
               primary
             />

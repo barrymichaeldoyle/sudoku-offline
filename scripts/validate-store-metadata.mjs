@@ -10,9 +10,14 @@ const LIMITS = {
   keywords: 100,
 };
 
+// Unicode-aware, so a German "Rätsel" is one token rather than "r" and "tsel".
 function words(value) {
-  return new Set(value.toLowerCase().match(/[a-z0-9]+/g) ?? []);
+  return new Set(value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []);
 }
+
+// Chinese and Japanese text has no spaces between words, so a keyword can sit
+// inside a longer title token. Those scripts are checked by substring instead.
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 
 function assert(condition, message, errors) {
   if (!condition) {
@@ -47,16 +52,23 @@ async function validateLocale(file) {
   );
   assert(new Set(keywords).size === keywords.length, "keywords contain duplicates", errors);
   for (const keyword of keywords) {
+    // Three characters screens out filler Latin words, but a two-character CJK
+    // keyword is a whole word: 数独 is "sudoku" itself.
+    const minLength = typeof keyword === "string" && CJK.test(keyword) ? 2 : 3;
     assert(
-      typeof keyword === "string" && keyword.length > 2,
-      `keyword "${String(keyword)}" must contain at least three characters`,
+      typeof keyword === "string" && [...keyword].length >= minLength,
+      `keyword "${String(keyword)}" must contain at least ${minLength} characters`,
       errors,
     );
     assert(!/\s/.test(keyword), `keyword "${keyword}" contains whitespace`, errors);
   }
 
   const indexedVisibleWords = new Set([...words(copy.title), ...words(copy.subtitle)]);
-  const repeated = keywords.filter((keyword) => indexedVisibleWords.has(keyword.toLowerCase()));
+  const visibleText = `${copy.title} ${copy.subtitle}`.toLowerCase();
+  const repeated = keywords.filter((keyword) => {
+    const lower = keyword.toLowerCase();
+    return CJK.test(keyword) ? visibleText.includes(lower) : indexedVisibleWords.has(lower);
+  });
   assert(
     repeated.length === 0,
     `keywords repeat title or subtitle words: ${repeated.join(", ")}`,
@@ -67,6 +79,9 @@ async function validateLocale(file) {
     const value = copy[field];
     if (typeof value === "string") {
       assert(!value.includes("\u2014"), `${field} contains an em dash`, errors);
+      // A spaced en dash is an em dash in disguise. An unspaced one is a range
+      // ("1\u20139") and is fine.
+      assert(!/\s\u2013\s/.test(value), `${field} uses an en dash as an em dash`, errors);
     }
   }
 

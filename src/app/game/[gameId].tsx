@@ -275,8 +275,8 @@ function ResetConfirmOverlay({
       </OverlayHeading>
       <Text className="text-ink-soft text-center">
         {completed
-          ? "This clears your finished result and starts the puzzle over from scratch. This can't be undone."
-          : "This clears every number, note, and mistake for this puzzle and starts it over. This can't be undone."}
+          ? "This starts the puzzle over. Your result stays in your stats, but you won't be able to view this solved board again."
+          : "This clears your numbers, notes, and mistakes, and starts the puzzle over. This can't be undone."}
       </Text>
 
       {/* A finished run always restarts from a fresh clock, so the keep-time
@@ -747,7 +747,7 @@ function HintPromptOverlay() {
         onPress={onUpgrade}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Remove ads and skip hint prompts"
+        accessibilityLabel="Remove ads"
         className={clsx(
           "mt-2 flex-row items-center rounded-2xl border border-primary px-5 py-4 active:opacity-80",
           busy && "opacity-50",
@@ -1082,7 +1082,7 @@ function ReminderPrompt({ onEnable, onDismiss }: { onEnable: () => void; onDismi
       <View className="gap-1">
         <Text className="text-ink text-center text-base font-semibold">Want a daily reminder?</Text>
         <Text className="text-ink-soft text-center text-sm">
-          A gentle nudge to finish each day's puzzle and keep your streak going.
+          Get a reminder to finish the Daily Puzzle each day and keep your streak going.
         </Text>
       </View>
       <Pressable

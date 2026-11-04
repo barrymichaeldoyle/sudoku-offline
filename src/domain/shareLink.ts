@@ -171,10 +171,16 @@ export function describeChallengeOutcome(
   }
   if (target.mistakes != null && result.mistakes != null) {
     if (result.mistakes < target.mistakes) {
-      return { standing: "win", text: "Fewer mistakes than them. Clean run!" };
+      return { standing: "win", text: "Fewer mistakes than them." };
     }
     if (result.mistakes === target.mistakes) {
-      return { standing: "tie", text: `Matched their ${target.mistakes} mistakes.` };
+      return {
+        standing: "tie",
+        text:
+          target.mistakes === 1
+            ? "Matched their 1 mistake."
+            : `Matched their ${target.mistakes} mistakes.`,
+      };
     }
     return {
       standing: "loss",

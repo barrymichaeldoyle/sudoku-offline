@@ -51,7 +51,7 @@ export function RemoveAdsButton({
         onPress={onPress}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Remove ads and skip hint prompts"
+        accessibilityLabel="Remove ads"
         className={clsx("items-center py-1 active:opacity-60", busy && "opacity-50")}
       >
         <Text className="text-ink-soft text-sm font-medium underline">
@@ -66,7 +66,7 @@ export function RemoveAdsButton({
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
-      accessibilityLabel="Remove ads and skip hint prompts"
+      accessibilityLabel="Remove ads"
       className={clsx(
         "flex-row items-center justify-center gap-2 rounded-2xl border border-primary py-4 active:opacity-80",
         busy && "opacity-50",

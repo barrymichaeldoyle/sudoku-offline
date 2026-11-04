@@ -136,7 +136,7 @@ const CLEANUP_SCOPE_OPTIONS: { value: NoteCleanupScope; label: string; hint: str
   {
     value: "all",
     label: "Row, column & box",
-    hint: "Clear every cell the number rules out (standard)",
+    hint: "Clear that number from notes in the same row, column, and box",
   },
   { value: "box", label: "Box only", hint: "Clear notes only within the same 3x3 box" },
 ];
@@ -428,8 +428,8 @@ export default function SettingsScreen() {
                 <View className="flex-1 gap-0.5">
                   <Text className="text-ink text-base font-medium">Daily puzzle reminder</Text>
                   <Text className="text-ink-soft text-sm">
-                    A nudge to finish today's Daily Puzzle, plus a last call in the evening when
-                    your streak is at risk
+                    A reminder to finish today's Daily Puzzle, and another in the evening if your
+                    streak is at risk
                   </Text>
                 </View>
                 <Switch
@@ -489,8 +489,7 @@ export default function SettingsScreen() {
                   <View className="border-line bg-surface gap-0.5 rounded-2xl border px-4 py-3">
                     <Text className="text-ink text-base font-medium">Premium active</Text>
                     <Text className="text-ink-soft text-sm">
-                      No ads. Unlimited hints, with optional instant reveal. Thanks for your
-                      support.
+                      No ads, and hints no longer need an ad. Thanks for your support.
                     </Text>
                   </View>
                   <View className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
@@ -511,8 +510,7 @@ export default function SettingsScreen() {
                 <>
                   <RemoveAdsButton source="settings" />
                   <Text className="text-ink-soft text-sm">
-                    One-time purchase. Skip rewarded-ad prompts for hints. No ads ever appear while
-                    you play.
+                    One-time purchase. Removes all ads, and hints no longer need an ad.
                   </Text>
                 </>
               )}
@@ -582,7 +580,7 @@ export default function SettingsScreen() {
                 {resetBusy ? "Resetting…" : "Reset Stats"}
               </Text>
               <Text className="text-ink-soft text-center text-sm">
-                Clears recent game history and your daily streak
+                Clears all your stats, game history, and daily streak
               </Text>
             </Pressable>
           </View>
