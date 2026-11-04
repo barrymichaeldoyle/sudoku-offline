@@ -1,7 +1,8 @@
-import type { InputMode, NoteCleanupScope, Settings, ThemePreference } from "@/domain/settings";
+import type { InputMode, NoteCleanupScope, ThemePreference } from "@/domain/settings";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { lazy, Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Alert, Platform, Switch, useWindowDimensions } from "react-native";
 
 import { RemoveAdsButton } from "@/components/RemoveAdsButton";
@@ -10,6 +11,7 @@ import { ScreenHeader } from "@/components/ScreenHeader";
 import { SimpleIcon } from "@/components/SimpleIcon";
 import { resetStats } from "@/data/repositories/statsRepository";
 import { ENTITLEMENT_REMOVE_ADS, IAP_ENABLED } from "@/domain/entitlements";
+import i18n from "@/i18n";
 import { formatClockTime } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { requestDailyReminderPermission } from "@/services/notificationService";
@@ -21,125 +23,31 @@ import { Pressable, ScrollView, Text, View } from "@/tw";
 // Dev-only tools, lazily loaded so they stay out of release bundles' hot path.
 const DevTools = __DEV__ ? lazy(() => import("@/components/DevTools")) : null;
 
-const THEME_OPTIONS: { value: ThemePreference; label: string }[] = [
-  { value: "system", label: "System" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
-];
+// Option lists hold keys only; every label is read from the catalog on render so
+// it follows the current language. (Text in a module-level table would freeze in
+// whatever language the app launched in.)
+const THEME_OPTIONS: readonly ThemePreference[] = ["system", "light", "dark"];
 
-const INPUT_MODE_OPTIONS: { value: InputMode; label: string }[] = [
-  { value: "cell", label: "Cell-first" },
-  { value: "number", label: "Number-first" },
-];
-
-type ToggleKey = {
-  [K in keyof Settings]: Settings[K] extends boolean ? K : never;
-}[keyof Settings];
-
-type ToggleDef = { key: ToggleKey; label: string; hint: string };
+const INPUT_MODE_OPTIONS: readonly InputMode[] = ["cell", "number"];
 
 // Toggles that sit alongside the input-mode picker in the "Gameplay" section.
-const GAMEPLAY_TOGGLES: ToggleDef[] = [
-  {
-    key: "progressBarEnabled",
-    label: "Progress bar",
-    hint: "Show how much of the board you've filled",
-  },
-  {
-    key: "timerEnabled",
-    label: "Timer",
-    hint: "Track elapsed time, pause/resume, and time stats",
-  },
-  { key: "hapticsEnabled", label: "Haptics", hint: "Vibration feedback on actions" },
-];
+const GAMEPLAY_TOGGLES = ["progressBarEnabled", "timerEnabled", "hapticsEnabled"] as const;
 
 // Remaining toggles, grouped into labeled subsections so the list stays scannable.
-const TOGGLE_GROUPS: { title: string; toggles: ToggleDef[] }[] = [
-  {
-    title: "Mistakes",
-    toggles: [
-      {
-        key: "mistakeCheckingEnabled",
-        label: "Mistake checking",
-        hint: "Flag wrong numbers in red as you place them",
-      },
-      {
-        key: "mistakeTrackingEnabled",
-        label: "Mistake counter",
-        hint: "Count your mistakes and show them in stats",
-      },
-    ],
-  },
-  {
-    title: "Highlights",
-    toggles: [
-      {
-        key: "highlightPeers",
-        label: "Highlight peers",
-        hint: "Shade the selected row, column, and box",
-      },
-      {
-        key: "highlightSameNumbers",
-        label: "Highlight same numbers",
-        hint: "Shade cells matching the selected value",
-      },
-    ],
-  },
-  {
-    title: "Value colors",
-    toggles: [
-      {
-        key: "colorUserValues",
-        label: "Player input color",
-        hint: "Show numbers you enter in a different color from clues",
-      },
-      {
-        key: "colorHintValues",
-        label: "Hint color",
-        hint: "Show locked hint values in a different color from clues",
-      },
-    ],
-  },
-  {
-    title: "Notes",
-    toggles: [
-      {
-        key: "autoNoteCleanup",
-        label: "Auto-clear notes",
-        hint: "Remove notes a placed number rules out",
-      },
-      {
-        key: "autoCarryNotes",
-        label: "Carry notes",
-        hint: "Cell-first: repeat a note onto an aligned cell in the same box",
-      },
-    ],
-  },
-  {
-    title: "Number pad",
-    toggles: [
-      {
-        key: "showRemainingCounts",
-        label: "Remaining counts",
-        hint: "Show how many of each number are left under the number pad",
-      },
-      {
-        key: "disableCompletedNumbers",
-        label: "Disable completed numbers",
-        hint: "Grey out and lock a number once all nine are placed",
-      },
-    ],
-  },
-];
+const TOGGLE_GROUPS = [
+  { title: "mistakes", toggles: ["mistakeCheckingEnabled", "mistakeTrackingEnabled"] },
+  { title: "highlights", toggles: ["highlightPeers", "highlightSameNumbers"] },
+  { title: "colors", toggles: ["colorUserValues", "colorHintValues"] },
+  { title: "notes", toggles: ["autoNoteCleanup", "autoCarryNotes"] },
+  { title: "numberPad", toggles: ["showRemainingCounts", "disableCompletedNumbers"] },
+] as const;
 
-const CLEANUP_SCOPE_OPTIONS: { value: NoteCleanupScope; label: string; hint: string }[] = [
-  {
-    value: "all",
-    label: "Row, column & box",
-    hint: "Clear that number from notes in the same row, column, and box",
-  },
-  { value: "box", label: "Box only", hint: "Clear notes only within the same 3x3 box" },
-];
+/** Every toggle the screen lists; each has a label and hint in the catalog. */
+type ListedToggle =
+  | (typeof GAMEPLAY_TOGGLES)[number]
+  | (typeof TOGGLE_GROUPS)[number]["toggles"][number];
+
+const CLEANUP_SCOPE_OPTIONS: readonly NoteCleanupScope[] = ["all", "box"];
 
 // A few sensible reminder times (minutes after local midnight). Kept to presets
 // so we don't need a native time-picker dependency for v1.
@@ -147,6 +55,7 @@ const REMINDER_TIMES = [8 * 60, 9 * 60, 12 * 60, 18 * 60, 20 * 60];
 
 export default function SettingsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   // Set when opened from a game. Only an in-progress game of that id offers its
   // solution, so a stale game left in the store never shows up here.
   const { gameId } = useLocalSearchParams<{ gameId?: string }>();
@@ -184,15 +93,15 @@ export default function SettingsScreen() {
         // Permission denied — keep the app-level setting off and point the player
         // at system settings (we don't re-ask automatically).
         Alert.alert(
-          "Notifications are off",
-          "To get a daily reminder, enable notifications for Sudoku in your device settings.",
+          i18n.t("settings.notificationsOffTitle"),
+          i18n.t("settings.notificationsOffBody"),
         );
         return;
       }
       setSetting("dailyReminderEnabled", true);
       void track("daily_reminder_enabled");
     } catch {
-      Alert.alert("Couldn’t enable reminders", "Please try again.");
+      Alert.alert(i18n.t("settings.reminderError"), i18n.t("common.tryAgain"));
     } finally {
       setReminderBusy(false);
     }
@@ -204,15 +113,15 @@ export default function SettingsScreen() {
   };
 
   const onResetStats = () => {
-    Alert.alert("Reset stats?", "This permanently clears your completed games and daily streak.", [
-      { text: "Cancel", style: "cancel" },
+    Alert.alert(i18n.t("settings.resetTitle"), i18n.t("settings.resetBody"), [
+      { text: i18n.t("common.cancel"), style: "cancel" },
       {
-        text: "Reset",
+        text: i18n.t("settings.reset"),
         style: "destructive",
         onPress: () => {
           setResetBusy(true);
           void resetStats()
-            .catch(() => Alert.alert("Couldn’t reset stats", "Please try again."))
+            .catch(() => Alert.alert(i18n.t("settings.resetError"), i18n.t("common.tryAgain")))
             .finally(() => setResetBusy(false));
         },
       },
@@ -228,92 +137,100 @@ export default function SettingsScreen() {
       await restorePurchases();
       const restored = useEntitlementStore.getState().entitlements[ENTITLEMENT_REMOVE_ADS] === true;
       Alert.alert(
-        restored ? "Purchases restored" : "Nothing to restore",
-        restored
-          ? "Ads are removed. Thanks for your support."
-          : "We couldn’t find a previous purchase to restore.",
+        i18n.t(restored ? "settings.restoredTitle" : "settings.nothingToRestoreTitle"),
+        i18n.t(restored ? "settings.restoredBody" : "settings.nothingToRestoreBody"),
       );
     } catch {
-      Alert.alert("Couldn’t restore purchases", "Please try again.");
+      Alert.alert(i18n.t("settings.restoreError"), i18n.t("common.tryAgain"));
     } finally {
       setRestoreBusy(false);
     }
   };
 
-  const renderToggle = (t: ToggleDef) => (
-    <View key={t.key} className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
-      <View className="flex-row items-center justify-between gap-3">
-        <View className="flex-1 gap-0.5">
-          <Text className="text-ink text-base font-medium">{t.label}</Text>
-          <Text className="text-ink-soft text-sm">{t.hint}</Text>
+  const renderToggle = (key: ListedToggle) => {
+    const label = t(`settings.toggle.${key}.label`);
+    const hint = t(`settings.toggle.${key}.hint`);
+    return (
+      <View key={key} className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
+        <View className="flex-row items-center justify-between gap-3">
+          {/* Read once, through the switch: otherwise the label, the hint, and
+              then the switch repeating the label are three separate stops. */}
+          <View
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            accessibilityElementsHidden
+            className="flex-1 gap-0.5"
+          >
+            <Text className="text-ink text-base font-medium">{label}</Text>
+            <Text className="text-ink-soft text-sm">{hint}</Text>
+          </View>
+          <Switch
+            value={settings[key]}
+            onValueChange={(v) => setSetting(key, v)}
+            accessibilityLabel={label}
+            accessibilityHint={hint}
+          />
         </View>
-        <Switch
-          value={settings[t.key]}
-          onValueChange={(v) => setSetting(t.key, v)}
-          accessibilityLabel={t.label}
-        />
-      </View>
-      {t.key === "autoNoteCleanup" && settings.autoNoteCleanup ? (
-        <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-          {CLEANUP_SCOPE_OPTIONS.map((opt) => {
-            const active = settings.autoNoteCleanupScope === opt.value;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => setSetting("autoNoteCleanupScope", opt.value)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: active }}
-                accessibilityLabel={`Auto-clear scope: ${opt.label}`}
-                accessibilityHint={opt.hint}
-                className={
-                  active
-                    ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
-                    : "border-line bg-canvas flex-1 rounded-xl border px-3 py-2.5"
-                }
-              >
-                <Text
+        {key === "autoNoteCleanup" && settings.autoNoteCleanup ? (
+          <View className={largeText ? "gap-2" : "flex-row gap-2"}>
+            {CLEANUP_SCOPE_OPTIONS.map((scope) => {
+              const active = settings.autoNoteCleanupScope === scope;
+              const scopeLabel = t(`settings.cleanupScope.${scope}.label`);
+              return (
+                <Pressable
+                  key={scope}
+                  onPress={() => setSetting("autoNoteCleanupScope", scope)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={t("settings.cleanupScopeLabel", { scope: scopeLabel })}
+                  accessibilityHint={t(`settings.cleanupScope.${scope}.hint`)}
                   className={
                     active
-                      ? "text-on-primary text-center text-sm font-semibold"
-                      : "text-ink text-center text-sm font-medium"
+                      ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
+                      : "border-line bg-canvas flex-1 rounded-xl border px-3 py-2.5"
                   }
                 >
-                  {opt.label}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : null}
-    </View>
-  );
+                  <Text
+                    className={
+                      active
+                        ? "text-on-primary text-center text-sm font-semibold"
+                        : "text-ink text-center text-sm font-medium"
+                    }
+                  >
+                    {scopeLabel}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+      </View>
+    );
+  };
 
   return (
     <Screen className="bg-canvas flex-1">
-      <ScreenHeader title="Settings" onBack={() => router.back()} />
+      <ScreenHeader title={t("settings.title")} onBack={() => router.back()} />
 
       <ScrollView contentContainerClassName="p-6">
         <View className="w-full max-w-[640px] gap-6 self-center">
           {openGame ? (
             <View className="gap-3">
-              <Text
-                maxFontSizeMultiplier={1.5}
-                className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-              >
-                Current game
-              </Text>
+              <SectionTitle>{t("settings.currentGame")}</SectionTitle>
               <Pressable
                 onPress={() => router.push({ pathname: "/solution", params: { gameId } })}
                 accessibilityRole="button"
-                accessibilityLabel="Show solution"
-                accessibilityHint="Opens a read-only view of this puzzle's solution"
+                accessibilityLabel={t("settings.showSolution")}
+                accessibilityHint={t("settings.showSolutionHint")}
                 className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
               >
                 <SimpleIcon name="eye" size={22} />
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-ink text-base font-medium">Show solution</Text>
+                  <Text className="text-ink text-base font-medium">
+                    {t("settings.showSolution")}
+                  </Text>
                   <Text className="text-ink-soft text-sm">
-                    Read-only. Your board and stats stay as they are
+                    {t("settings.showSolutionDescription")}
                   </Text>
                 </View>
                 <SimpleIcon name="forward" tone="muted" size={20} />
@@ -322,22 +239,17 @@ export default function SettingsScreen() {
           ) : null}
 
           <View className="gap-3">
-            <Text
-              maxFontSizeMultiplier={1.5}
-              className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-            >
-              Theme
-            </Text>
+            <SectionTitle>{t("settings.sectionTheme")}</SectionTitle>
             <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-              {THEME_OPTIONS.map((opt) => {
-                const active = settings.theme === opt.value;
+              {THEME_OPTIONS.map((theme) => {
+                const active = settings.theme === theme;
                 return (
                   <Pressable
-                    key={opt.value}
-                    onPress={() => setSetting("theme", opt.value)}
+                    key={theme}
+                    onPress={() => setSetting("theme", theme)}
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
-                    accessibilityLabel={`${opt.label} theme`}
+                    accessibilityLabel={t(`settings.themeOption.${theme}`)}
                     className={
                       active
                         ? "bg-primary flex-1 items-center rounded-xl py-3"
@@ -347,7 +259,7 @@ export default function SettingsScreen() {
                     <Text
                       className={active ? "text-on-primary font-semibold" : "text-ink font-medium"}
                     >
-                      {opt.label}
+                      {t(`settings.theme.${theme}`)}
                     </Text>
                   </Pressable>
                 );
@@ -356,31 +268,26 @@ export default function SettingsScreen() {
           </View>
 
           <View className="gap-3">
-            <Text
-              maxFontSizeMultiplier={1.5}
-              className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-            >
-              Gameplay
-            </Text>
+            <SectionTitle>{t("settings.sectionGameplay")}</SectionTitle>
             <View className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
               <View className="gap-0.5">
-                <Text className="text-ink text-base font-medium">Input mode</Text>
+                <Text className="text-ink text-base font-medium">
+                  {t("settings.inputModeTitle")}
+                </Text>
                 <Text className="text-ink-soft text-sm">
-                  {settings.inputMode === "cell"
-                    ? "Tap a cell, then a number to fill it."
-                    : "Tap a number, then the cells to place it in."}
+                  {t(`settings.inputModeDescription.${settings.inputMode}`)}
                 </Text>
               </View>
               <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-                {INPUT_MODE_OPTIONS.map((opt) => {
-                  const active = settings.inputMode === opt.value;
+                {INPUT_MODE_OPTIONS.map((mode) => {
+                  const active = settings.inputMode === mode;
                   return (
                     <Pressable
-                      key={opt.value}
-                      onPress={() => setInputMode(opt.value)}
+                      key={mode}
+                      onPress={() => setInputMode(mode)}
                       accessibilityRole="button"
                       accessibilityState={{ selected: active }}
-                      accessibilityLabel={`${opt.label} input`}
+                      accessibilityLabel={t(`settings.inputModeOption.${mode}`)}
                       className={
                         active
                           ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
@@ -394,7 +301,7 @@ export default function SettingsScreen() {
                             : "text-ink text-center text-sm font-medium"
                         }
                       >
-                        {opt.label}
+                        {t(`inputMode.${mode}`)}
                       </Text>
                     </Pressable>
                   );
@@ -406,43 +313,40 @@ export default function SettingsScreen() {
 
           {TOGGLE_GROUPS.map((group) => (
             <View key={group.title} className="gap-3">
-              <Text
-                maxFontSizeMultiplier={1.5}
-                className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-              >
-                {group.title}
-              </Text>
+              <SectionTitle>{t(`settings.group.${group.title}`)}</SectionTitle>
               {group.toggles.map(renderToggle)}
             </View>
           ))}
 
           {Platform.OS === "web" ? null : (
             <View className="gap-3">
-              <Text
-                maxFontSizeMultiplier={1.5}
-                className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-              >
-                Reminders
-              </Text>
+              <SectionTitle>{t("settings.sectionReminders")}</SectionTitle>
               <View className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
-                <View className="flex-1 gap-0.5">
-                  <Text className="text-ink text-base font-medium">Daily puzzle reminder</Text>
-                  <Text className="text-ink-soft text-sm">
-                    A reminder to finish today's Daily Puzzle, and another in the evening if your
-                    streak is at risk
+                <View
+                  accessible={false}
+                  importantForAccessibility="no-hide-descendants"
+                  accessibilityElementsHidden
+                  className="flex-1 gap-0.5"
+                >
+                  <Text className="text-ink text-base font-medium">
+                    {t("settings.reminderTitle")}
                   </Text>
+                  <Text className="text-ink-soft text-sm">{t("settings.reminderDescription")}</Text>
                 </View>
                 <Switch
                   value={settings.dailyReminderEnabled}
                   onValueChange={(v) => void onToggleReminder(v)}
                   disabled={reminderBusy}
-                  accessibilityLabel="Daily puzzle reminder"
+                  accessibilityLabel={t("settings.reminderTitle")}
+                  accessibilityHint={t("settings.reminderDescription")}
                   accessibilityState={{ busy: reminderBusy, disabled: reminderBusy }}
                 />
               </View>
               {settings.dailyReminderEnabled ? (
                 <View className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
-                  <Text className="text-ink text-base font-medium">Reminder time</Text>
+                  <Text className="text-ink text-base font-medium">
+                    {t("settings.reminderTime")}
+                  </Text>
                   <View className="flex-row flex-wrap gap-2">
                     {REMINDER_TIMES.map((minutes) => {
                       const active = settings.dailyReminderTimeMinutes === minutes;
@@ -453,7 +357,7 @@ export default function SettingsScreen() {
                           onPress={() => onChangeReminderTime(minutes)}
                           accessibilityRole="button"
                           accessibilityState={{ selected: active }}
-                          accessibilityLabel={`Remind me at ${label}`}
+                          accessibilityLabel={t("settings.remindAt", { time: label })}
                           className={
                             active
                               ? "bg-primary rounded-xl px-4 py-2.5"
@@ -478,47 +382,50 @@ export default function SettingsScreen() {
 
           {IAP_ENABLED ? (
             <View className="gap-3">
-              <Text
-                maxFontSizeMultiplier={1.5}
-                className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-              >
-                Ads & Purchases
-              </Text>
+              <SectionTitle>{t("settings.sectionPurchases")}</SectionTitle>
               {isPremium ? (
                 <View className="gap-3">
                   <View className="border-line bg-surface gap-0.5 rounded-2xl border px-4 py-3">
-                    <Text className="text-ink text-base font-medium">Premium active</Text>
+                    <Text className="text-ink text-base font-medium">
+                      {t("settings.adsRemoved")}
+                    </Text>
                     <Text className="text-ink-soft text-sm">
-                      No ads, and hints no longer need an ad. Thanks for your support.
+                      {t("settings.adsRemovedDescription")}
                     </Text>
                   </View>
                   <View className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
-                    <View className="flex-1 gap-0.5">
-                      <Text className="text-ink text-base font-medium">Instant hints</Text>
+                    <View
+                      accessible={false}
+                      importantForAccessibility="no-hide-descendants"
+                      accessibilityElementsHidden
+                      className="flex-1 gap-0.5"
+                    >
+                      <Text className="text-ink text-base font-medium">
+                        {t("settings.instantHints")}
+                      </Text>
                       <Text className="text-ink-soft text-sm">
-                        Reveal hints immediately without a confirmation prompt
+                        {t("settings.instantHintsDescription")}
                       </Text>
                     </View>
                     <Switch
                       value={settings.instantHintsEnabled}
                       onValueChange={(v) => setSetting("instantHintsEnabled", v)}
-                      accessibilityLabel="Instant hints"
+                      accessibilityLabel={t("settings.instantHints")}
+                      accessibilityHint={t("settings.instantHintsDescription")}
                     />
                   </View>
                 </View>
               ) : (
                 <>
                   <RemoveAdsButton source="settings" />
-                  <Text className="text-ink-soft text-sm">
-                    One-time purchase. Removes all ads, and hints no longer need an ad.
-                  </Text>
+                  <Text className="text-ink-soft text-sm">{t("settings.purchaseDescription")}</Text>
                 </>
               )}
               <Pressable
                 onPress={onRestore}
                 disabled={restoreBusy}
                 accessibilityRole="button"
-                accessibilityLabel="Restore purchases"
+                accessibilityLabel={t("settings.restore")}
                 accessibilityState={{ busy: restoreBusy, disabled: restoreBusy }}
                 className={
                   restoreBusy
@@ -527,48 +434,38 @@ export default function SettingsScreen() {
                 }
               >
                 <Text className="text-ink text-base font-medium">
-                  {restoreBusy ? "Restoring…" : "Restore Purchases"}
+                  {restoreBusy ? t("settings.restoring") : t("settings.restore")}
                 </Text>
               </Pressable>
             </View>
           ) : null}
 
           <View className="gap-3">
-            <Text
-              maxFontSizeMultiplier={1.5}
-              className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-            >
-              Help
-            </Text>
+            <SectionTitle>{t("settings.sectionHelp")}</SectionTitle>
             <Pressable
               onPress={() => router.push("/help")}
               accessibilityRole="button"
-              accessibilityLabel="Help and about"
+              accessibilityLabel={t("settings.helpLink")}
+              accessibilityHint={t("settings.helpDescription")}
               className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
             >
               <SimpleIcon name="help" size={22} />
               <View className="flex-1 gap-0.5">
-                <Text className="text-ink text-base font-medium">Help & About</Text>
-                <Text className="text-ink-soft text-sm">
-                  How to play, support, privacy, and app information
-                </Text>
+                <Text className="text-ink text-base font-medium">{t("settings.helpLink")}</Text>
+                <Text className="text-ink-soft text-sm">{t("settings.helpDescription")}</Text>
               </View>
               <SimpleIcon name="forward" tone="muted" size={20} />
             </Pressable>
           </View>
 
           <View className="gap-3">
-            <Text
-              maxFontSizeMultiplier={1.5}
-              className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
-            >
-              Data
-            </Text>
+            <SectionTitle>{t("settings.sectionData")}</SectionTitle>
             <Pressable
               onPress={onResetStats}
               disabled={resetBusy}
               accessibilityRole="button"
-              accessibilityLabel="Reset stats, including recent game history and daily streak"
+              accessibilityLabel={t("settings.resetStats")}
+              accessibilityHint={t("settings.resetDescription")}
               accessibilityState={{ busy: resetBusy, disabled: resetBusy }}
               className={
                 resetBusy
@@ -577,10 +474,10 @@ export default function SettingsScreen() {
               }
             >
               <Text className="text-danger text-base font-medium">
-                {resetBusy ? "Resetting…" : "Reset Stats"}
+                {resetBusy ? t("settings.resetting") : t("settings.resetStats")}
               </Text>
               <Text className="text-ink-soft text-center text-sm">
-                Clears all your stats, game history, and daily streak
+                {t("settings.resetDescription")}
               </Text>
             </Pressable>
           </View>
@@ -593,5 +490,18 @@ export default function SettingsScreen() {
         </View>
       </ScrollView>
     </Screen>
+  );
+}
+
+/** Uppercase label over a group of settings, exposed as a heading for the rotor. */
+function SectionTitle({ children }: { children: string }) {
+  return (
+    <Text
+      accessibilityRole="header"
+      maxFontSizeMultiplier={1.5}
+      className="text-ink-soft px-1 text-xs font-semibold tracking-widest uppercase"
+    >
+      {children}
+    </Text>
   );
 }

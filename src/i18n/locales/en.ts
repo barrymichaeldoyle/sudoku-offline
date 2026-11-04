@@ -200,6 +200,141 @@ export const en = {
     figure: "{{label}}, {{value}}",
     figureWithHint: "{{label}}, {{value}}, {{hint}}",
   },
+  settings: {
+    title: "Settings",
+    currentGame: "Current game",
+    showSolution: "Show solution",
+    showSolutionDescription: "Read-only. Your board and stats stay as they are",
+    showSolutionHint: "Opens a read-only view of this puzzle's solution",
+    sectionTheme: "Theme",
+    theme: {
+      system: "System",
+      light: "Light",
+      dark: "Dark",
+    },
+    /** Spoken name of each theme button. Whole phrases: German adjectives inflect. */
+    themeOption: {
+      system: "System theme",
+      light: "Light theme",
+      dark: "Dark theme",
+    },
+    sectionGameplay: "Gameplay",
+    inputModeTitle: "Input mode",
+    inputModeDescription: {
+      cell: "Tap a cell, then a number to fill it.",
+      number: "Tap a number, then the cells to place it in.",
+    },
+    inputModeOption: {
+      cell: "Cell-first input",
+      number: "Number-first input",
+    },
+    group: {
+      mistakes: "Mistakes",
+      highlights: "Highlights",
+      colors: "Number colors",
+      notes: "Notes",
+      numberPad: "Number pad",
+    },
+    toggle: {
+      progressBarEnabled: {
+        label: "Progress bar",
+        hint: "Show how much of the board you've filled",
+      },
+      timerEnabled: {
+        label: "Timer",
+        hint: "Track elapsed time, pause and resume, and time stats",
+      },
+      hapticsEnabled: {
+        label: "Haptics",
+        hint: "Vibration feedback on actions",
+      },
+      mistakeCheckingEnabled: {
+        label: "Mistake checking",
+        hint: "Flag wrong numbers in red as you place them",
+      },
+      mistakeTrackingEnabled: {
+        label: "Mistake counter",
+        hint: "Count your mistakes and show them in stats",
+      },
+      highlightPeers: {
+        label: "Highlight related cells",
+        hint: "Shade the selected cell's row, column, and box",
+      },
+      highlightSameNumbers: {
+        label: "Highlight same numbers",
+        hint: "Shade cells matching the selected number",
+      },
+      colorUserValues: {
+        label: "Your numbers",
+        hint: "Show numbers you enter in a different color from clues",
+      },
+      colorHintValues: {
+        label: "Hint numbers",
+        hint: "Show numbers from hints in a different color from clues",
+      },
+      autoNoteCleanup: {
+        label: "Auto-clear notes",
+        hint: "Remove notes a placed number rules out",
+      },
+      autoCarryNotes: {
+        label: "Carry notes",
+        hint: "Cell-first only. Your last note copies onto the next cell you tap in the same box and row or column",
+      },
+      showRemainingCounts: {
+        label: "Remaining counts",
+        hint: "Show how many of each number are left under the number pad",
+      },
+      disableCompletedNumbers: {
+        label: "Disable completed numbers",
+        hint: "Gray out and lock a number once all nine are placed",
+      },
+    },
+    cleanupScope: {
+      all: {
+        label: "Row, column & box",
+        hint: "Clear that number from notes in the same row, column, and box",
+      },
+      box: {
+        label: "Box only",
+        hint: "Clear that number from notes in the same 3×3 box only",
+      },
+    },
+    cleanupScopeLabel: "Auto-clear scope: {{scope}}",
+    sectionReminders: "Reminders",
+    reminderTitle: "Daily Puzzle reminder",
+    reminderDescription:
+      "A reminder to finish today's Daily Puzzle, and another in the evening if your streak is at risk",
+    reminderTime: "Reminder time",
+    remindAt: "Remind me at {{time}}",
+    sectionPurchases: "Ads & purchases",
+    adsRemoved: "Ads removed",
+    adsRemovedDescription: "No ads, and hints no longer need an ad. Thanks for your support.",
+    instantHints: "Instant hints",
+    instantHintsDescription: "Reveal hints immediately without a confirmation prompt",
+    purchaseDescription: "One-time purchase. Removes all ads, and hints no longer need an ad.",
+    restore: "Restore purchases",
+    restoring: "Restoring…",
+    sectionHelp: "Help",
+    helpLink: "Help & about",
+    helpDescription: "How to play, support, privacy, and app information",
+    sectionData: "Data",
+    resetStats: "Reset stats",
+    resetting: "Resetting…",
+    resetDescription: "Clears all your stats, game history, and daily streak",
+    notificationsOffTitle: "Notifications are off",
+    notificationsOffBody:
+      "To get a daily reminder, turn on notifications for Sudoku in your device settings.",
+    reminderError: "Couldn't enable reminders",
+    resetTitle: "Reset stats?",
+    resetBody: "This permanently clears your completed games, daily progress, and streak.",
+    reset: "Reset",
+    resetError: "Couldn't reset stats",
+    restoredTitle: "Purchases restored",
+    restoredBody: "Ads are removed. Thanks for your support.",
+    nothingToRestoreTitle: "Nothing to restore",
+    nothingToRestoreBody: "We couldn't find a previous purchase to restore.",
+    restoreError: "Couldn't restore purchases",
+  },
   onboarding: {
     welcome: "Welcome to Sudoku",
     question: "How would you like to play?",
