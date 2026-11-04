@@ -1,20 +1,20 @@
 {
   "title": "Offline Sudoku",
   "subtitle": "Classic daily number puzzles",
-  "promoText": "Classic Sudoku that works offline, with no ads while you solve. New: simpler hints, and Recent Games to filter your history and revisit solved boards.",
-  "description": "Offline Sudoku is a clean, focused Sudoku app that works anywhere, no Wi-Fi needed.\n\nPlay classic 9x9 Sudoku puzzles with pencil notes, helpful hints, daily challenges, stats, streaks, dark mode, and no ads while you solve.\n\nDesigned for focused solving\n- No ads while you solve\n- A sponsored card after you finish a puzzle and on the Stats screen\n- Video ads only if you choose to watch one for a hint\n- One-time purchase removes all ads\n- Clean, readable Sudoku board\n- Fast number input\n- Pencil notes\n- Hints when you get stuck\n- Undo and erase\n- Highlight rows, columns, boxes, and matching numbers\n- Optional mistake checking\n- Auto-save progress\n\nPlay every day\n- Daily Sudoku puzzle\n- Daily streaks\n- Completion stats\n- Best times by difficulty\n- Mistake-free tracking\n- Filterable recent game history\n- Review retained solved boards\n- Shareable results\n\nWorks offline\n- Start puzzles without internet\n- Continue games offline\n- Play daily puzzles offline\n- View stats and recent games offline\n- Change settings offline\n\nChoose your challenge\n- Easy\n- Medium\n- Hard\n- Expert\n\nComfortable to use\n- Light mode\n- Dark mode\n- Haptics toggle\n- Timer toggle\n- Large, clear numbers\n- VoiceOver and Reduce Motion support\n- Hardware keyboard support on iPad\n- In-app Help & About guide\n\nOffline Sudoku is made for people who want a simple, respectful Sudoku app: classic puzzles, offline play, and no interruptions while solving.",
+  "promoText": "Every puzzle is solvable by logic alone, with no guessing. Now in German, French, Spanish and Japanese, and you can view a puzzle's solution from Settings.",
+  "description": "Classic 9x9 Sudoku that works anywhere, with no Wi-Fi needed and no ads while you solve. Every puzzle is solvable by logic alone, so you never have to guess.\n\nPlay the Daily Puzzle to build your streak, take on the Daily Challenge, or pick a level from Easy to Expert.\n\nPuzzles you can solve with logic\n- Every puzzle is graded by the techniques it needs and checked to have one solution you can reach without guessing\n- Easy and Medium use simple steps; Hard and Expert need more than simple steps\n- The Daily Challenge has the fewest clues and is still solvable by logic\n\nBuilt for solving\n- Pencil notes, with optional auto-clear across the row, column and box\n- Cell-first or number-first input\n- Hints that fill one cell when you get stuck\n- A read-only solution view that leaves your board and stats alone\n- Undo, redo and erase\n- Highlight related cells and matching numbers\n- Optional mistake checking and mistake counter\n- Progress saves automatically\n\nPlay every day\n- Daily Puzzle and Daily Challenge\n- Daily streaks, with an optional reminder\n- Best and average times by level\n- Mistake-free tracking\n- Recent games you can filter, and solved boards you can revisit\n- Share a result and challenge a friend to the same puzzle\n\nWorks offline\n- Start, continue and finish puzzles without internet\n- Stats, settings and recent games all work offline\n\nAds\n- No ads while you solve\n- A sponsored card after you finish a puzzle and on the Stats screen\n- Video ads only if you choose to watch one for a hint\n- A one-time purchase removes all ads\n\nComfortable to use\n- Light and dark mode\n- In English, German, French, Spanish and Japanese\n- VoiceOver support, with spoken times and full cell descriptions\n- Reduce Motion support\n- Hardware keyboard support on iPad\n- Timer and haptics you can turn off",
   "keywords": [
     "logic",
     "brain",
     "notes",
     "hints",
     "wifi",
-    "relaxing",
     "grid",
     "pencil",
     "expert",
     "easy",
     "hard",
+    "extreme",
     "game",
     "free",
     "dark",
@@ -22,7 +22,7 @@
     "9x9",
     "night"
   ],
-  "releaseNotes": "This update makes hints quicker and adds a way to look back at your games.\n\n• Hints now reveal one correct cell and hand the board straight back to you.\n• Recent Games can be filtered and expanded, and solved boards are kept so you can review them.\n• New Help & About guide.\n• Better VoiceOver and Reduce Motion support.\n• Fixed an issue when restarting a completed puzzle.",
+  "releaseNotes": "Every puzzle is now solvable by logic alone, and the app speaks four more languages.\n\n• Every puzzle is graded by solving technique, so none needs a guess.\n• Now in German, French, Spanish and Japanese.\n• View a puzzle's solution from Settings, without touching your stats.\n• Auto-clear notes now clears the whole row, column and box. Box only is still in Settings.\n• Better VoiceOver support, including spoken times.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"

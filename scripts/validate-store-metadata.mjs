@@ -98,9 +98,13 @@ const files = (await readdir(LOCALES_DIR))
   .filter((file) => file.endsWith(".json") && !file.startsWith("_"))
   .sort();
 
-try {
-  await Promise.all(files.map(validateLocale));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : error);
+// Settle every locale before reporting, so one broken listing does not hide
+// problems in the others.
+const results = await Promise.allSettled(files.map(validateLocale));
+const failures = results.filter((result) => result.status === "rejected");
+for (const failure of failures) {
+  console.error(failure.reason instanceof Error ? failure.reason.message : failure.reason);
+}
+if (failures.length > 0) {
   process.exit(1);
 }
