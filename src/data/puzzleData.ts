@@ -24,7 +24,7 @@ export type BundledPack = {
   puzzles: BundledPuzzle[];
 };
 
-export const PACK_VERSION = 3;
+export const PACK_VERSION = 4;
 
 export const BUNDLED_PACKS: readonly BundledPack[] = [
   { id: "easy", version: PACK_VERSION, daily: false, puzzles: easyPack as BundledPuzzle[] },

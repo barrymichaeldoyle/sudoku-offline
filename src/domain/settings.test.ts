@@ -5,8 +5,16 @@ describe("settings presets", () => {
     expect(DEFAULT_SETTINGS.autoNoteCleanup).toBe(false);
   });
 
-  it("keeps auto-clear notes on in the minimal preset", () => {
+  it("auto-clears the full row, column, and box in the minimal preset", () => {
     expect(MINIMAL_SETTINGS.autoNoteCleanup).toBe(true);
+    // Was "box" once. Clearing only the box left players hand-clearing the rest,
+    // which reads as the feature half working.
+    expect(MINIMAL_SETTINGS.autoNoteCleanupScope).toBe("all");
+  });
+
+  it("still offers box-only as a choice", () => {
+    const result = normalizeSettings({ autoNoteCleanupScope: "box" });
+    expect(result.autoNoteCleanupScope).toBe("box");
   });
 
   it.each([DEFAULT_SETTINGS, MINIMAL_SETTINGS])(

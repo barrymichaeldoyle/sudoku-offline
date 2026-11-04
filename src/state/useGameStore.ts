@@ -783,7 +783,12 @@ function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
   const correct = nextValue == null || isValueCorrect(game.solution, index, nextValue);
   if (nextValue != null) {
     if (getSettings().autoNoteCleanup) {
-      const cleanup = cleanupNotesAfterPlacement(game.notes, index, nextValue);
+      const cleanup = cleanupNotesAfterPlacement(
+        game.notes,
+        index,
+        nextValue,
+        getSettings().autoNoteCleanupScope,
+      );
       notes = cleanup.notes;
       clearedNotes = cleanup.cleared;
     } else {
@@ -837,7 +842,12 @@ function revealHint(set: SetFn, get: GetFn): void {
   values[index] = value;
   let notes: NoteMask[];
   if (getSettings().autoNoteCleanup) {
-    const cleanup = cleanupNotesAfterPlacement(game.notes, index, value);
+    const cleanup = cleanupNotesAfterPlacement(
+      game.notes,
+      index,
+      value,
+      getSettings().autoNoteCleanupScope,
+    );
     notes = cleanup.notes;
   } else {
     notes = game.notes.slice();

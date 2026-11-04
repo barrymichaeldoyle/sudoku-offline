@@ -31,16 +31,24 @@ const CONFIG = {
   hard: { count: 200, minClues: 28, maxClues: 32, maxRating: 3, minRating: 2 },
   expert: { count: 200, minClues: 24, maxClues: 27, symmetric: false, maxRating: 4, minRating: 2 },
 };
-// Daily pool: a single rotating set selected by date index in the app.
-const DAILY = { count: 365, difficulty: "medium", minClues: 33, maxClues: 38 };
+// Daily pool: a single rotating set selected by date index in the app. Rated
+// like the medium pack it draws its difficulty label from, so a daily is never
+// harder than the Medium a player chose it to match.
+const DAILY = { count: 365, difficulty: "medium", minClues: 33, maxClues: 38, maxRating: 3 };
 // Challenge pool: a second daily track of extreme puzzles (very few clues), for
-// the optional "Daily Challenge". Harder than expert and hint-friendly.
+// the optional "Daily Challenge". Clue count alone does not make a puzzle hard:
+// digging to 22-25 clues without a rating bound produced a pack that was half
+// singles-only and a third unsolvable without guessing. The rating bounds make
+// the whole pack solvable by logic (up to an X-wing) and never trivial, with
+// the low clue count still setting it above expert.
 const CHALLENGE = {
   count: 365,
   difficulty: "extreme",
   minClues: 22,
   maxClues: 25,
   symmetric: false,
+  maxRating: 4,
+  minRating: 2,
 };
 
 // --- Seedable PRNG (mulberry32) ---------------------------------------------

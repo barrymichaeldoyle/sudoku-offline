@@ -3,6 +3,13 @@ export type ThemePreference = "system" | "light" | "dark";
 /** Board input style: pick a cell then a number, or a number then cells. */
 export type InputMode = "cell" | "number";
 
+/**
+ * Which pencil notes auto-clear removes when a digit is placed:
+ * - "all": every peer sharing a row, column, or box (standard sudoku).
+ * - "box": only the same 3x3 box.
+ */
+export type NoteCleanupScope = "all" | "box";
+
 export type Settings = {
   theme: ThemePreference;
   /** Cell-first vs number-first board input; shared by the in-game toggle. */
@@ -21,8 +28,9 @@ export type Settings = {
   /** Distinguish locked hint values from fixed clues with success-colored ink. */
   colorHintValues: boolean;
   hapticsEnabled: boolean;
-  /** Remove notes a placed number rules out, across its row, column, and box. */
   autoNoteCleanup: boolean;
+  /** Scope of auto-clear notes; only applies when `autoNoteCleanup` is on. */
+  autoNoteCleanupScope: NoteCleanupScope;
   /**
    * Cell-first only: after penciling a note, tapping a peer cell (same row,
    * column, or box) auto-adds that same note, so candidates can be swept in.
@@ -58,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   // Off by default: silently removing pencil marks can feel like lost input
   // unless the player has explicitly opted into automatic cleanup.
   autoNoteCleanup: false,
+  autoNoteCleanupScope: "all",
   // Off by default (incl. the full-experience preset): notes appearing in cells
   // the player didn't pencil reads as a bug to anyone who hasn't opted in.
   autoCarryNotes: false,
@@ -72,9 +81,12 @@ export const DEFAULT_SETTINGS: Settings = {
 
 /**
  * First-launch "minimal" preset: a distraction-free board. Every assist is off
- * except haptics (and theme stays on system) — plus auto-clear notes, which is
- * pure bookkeeping players expect rather than a visual aid. Picked from the
- * onboarding screen.
+ * except haptics (and theme stays on system), plus auto-clear notes, which is
+ * pure bookkeeping players expect rather than a visual aid. Its scope is the
+ * full row, column, and box: box-only cleanup reads as a half-finished job,
+ * because the player still has to hand-clear the peers the number just ruled
+ * out. Anyone who wants the lighter touch can still pick it in Settings.
+ * Picked from the onboarding screen.
  */
 export const MINIMAL_SETTINGS: Settings = {
   ...DEFAULT_SETTINGS,
@@ -86,6 +98,7 @@ export const MINIMAL_SETTINGS: Settings = {
   showRemainingCounts: false,
   disableCompletedNumbers: false,
   autoNoteCleanup: true,
+  autoNoteCleanupScope: "all",
 };
 
 /**

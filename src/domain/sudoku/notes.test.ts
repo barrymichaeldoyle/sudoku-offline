@@ -1,4 +1,4 @@
-import { getPeerIndices } from "./board";
+import { getBoxPeerIndices, getPeerIndices } from "./board";
 import {
   addNote,
   cleanupNotesAfterPlacement,
@@ -74,5 +74,40 @@ describe("cleanupNotesAfterPlacement", () => {
     expect(hasNote(next[80], 7)).toBe(true);
     expect(cleared).toEqual([]); // no peer notes changed
     expect(notes).toEqual(snapshot); // input untouched
+  });
+
+  describe('scope: "box"', () => {
+    it("clears notes only within the same box, leaving row/column peers", () => {
+      const cell = 0;
+      const value = 7;
+      const notes = Array.from({ length: 81 }, () => 0);
+      // Note 7 on every "all" peer of cell 0 (row, column, and box).
+      for (const peer of getPeerIndices(cell)) {
+        notes[peer] = noteMaskForNumber(value);
+      }
+
+      const { notes: next } = cleanupNotesAfterPlacement(notes, cell, value, "box");
+
+      const boxPeers = new Set(getBoxPeerIndices(cell));
+      for (const peer of getPeerIndices(cell)) {
+        const inSameBox = boxPeers.has(peer);
+        // Box peers lose the note; row/column-only peers keep it.
+        expect(hasNote(next[peer], value)).toBe(inSameBox ? false : true);
+      }
+    });
+
+    it("reports only box peers as cleared, for undo", () => {
+      const cell = 0;
+      const value = 7;
+      const notes = Array.from({ length: 81 }, () => 0);
+      for (const peer of getPeerIndices(cell)) {
+        notes[peer] = noteMaskForNumber(value);
+      }
+
+      const { cleared } = cleanupNotesAfterPlacement(notes, cell, value, "box");
+      expect(cleared.map((c) => c.cellIndex).sort((a, b) => a - b)).toEqual(
+        [...getBoxPeerIndices(cell)].sort((a, b) => a - b),
+      );
+    });
   });
 });
