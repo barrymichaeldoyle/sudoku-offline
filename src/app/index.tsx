@@ -32,6 +32,7 @@ import {
   type Puzzle,
 } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
+import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
 import i18n from "@/i18n";
 import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
@@ -74,6 +75,7 @@ export default function Home() {
   const [homeLoading, setHomeLoading] = useState(true);
   const [homeLoaded, setHomeLoaded] = useState(false);
   const [homeError, setHomeError] = useState(false);
+  useAnnounceWhen(homeError, t("home.loadError"));
   const [homeReloadKey, setHomeReloadKey] = useState(0);
 
   useFocusEffect(

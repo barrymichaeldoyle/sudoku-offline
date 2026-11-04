@@ -31,6 +31,7 @@ import {
   difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
+import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
 import i18n from "@/i18n";
 import { formatSpokenDuration } from "@/i18n/format";
 import { haptics } from "@/services/haptics";
@@ -121,6 +122,7 @@ export function RecentGamesSection({
   const contentOpacity = useSharedValue(1);
   const { t } = useTranslation();
   const selectedFilterLabel = filterLabel(filter);
+  useAnnounceWhen(!loading && error, t("recent.loadError"));
 
   useEffect(() => {
     // oxlint-disable-next-line react/immutability -- assigning `.value` is Reanimated's documented API for driving a shared value

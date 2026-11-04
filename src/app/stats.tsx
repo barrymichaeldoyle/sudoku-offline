@@ -27,6 +27,7 @@ import {
 } from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
+import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
 import i18n from "@/i18n";
 import { formatNumber, formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { announce } from "@/services/announce";
@@ -73,6 +74,7 @@ export default function StatsScreen() {
   const [recentHasMore, setRecentHasMore] = useState(false);
   const [recentLoading, setRecentLoading] = useState(false);
   const [statsError, setStatsError] = useState(false);
+  useAnnounceWhen(stats == null && statsError, t("stats.loadError"));
   const [recentError, setRecentError] = useState(false);
   const [statsReloadKey, setStatsReloadKey] = useState(0);
   const [recentReloadKey, setRecentReloadKey] = useState(0);
