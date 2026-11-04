@@ -4,6 +4,7 @@ import type { GameState, Puzzle } from "@/domain/sudoku/types";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Linking, Platform } from "react-native";
 
 import { AppMark } from "@/components/AppMark";
@@ -15,6 +16,7 @@ import { getPuzzleById, getRandomPuzzleByDifficulty } from "@/data/repositories/
 import { APP_SCHEME, parseChallengeRoute, STORE_URLS } from "@/domain/shareLink";
 import { dailyTrackName, difficultyLabel } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
+import { formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { getDailyPuzzle } from "@/services/dailyService";
 import { launchPuzzle } from "@/services/gameLauncher";
@@ -99,6 +101,7 @@ export default function PlayDeepLink() {
 }
 
 function ChallengeLauncher({ params }: { params: PlayParams }) {
+  const { t } = useTranslation();
   const router = useRouter();
   const setGame = useGameStore((s) => s.setGame);
   const handled = useRef(false);
@@ -151,7 +154,7 @@ function ChallengeLauncher({ params }: { params: PlayParams }) {
     <Screen className="bg-canvas flex-1">
       <View className="flex-1 items-center justify-center gap-3">
         <ActivityIndicator />
-        <Text className="text-ink-soft">Loading puzzle…</Text>
+        <Text className="text-ink-soft">{t("landing.loading")}</Text>
       </View>
     </Screen>
   );
@@ -160,7 +163,10 @@ function ChallengeLauncher({ params }: { params: PlayParams }) {
 /** Web fallback for recipients without the app installed. Pure presentation —
  * never touches SQLite (unsupported on web). */
 function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
-  const chips: { label: string; icon?: SimpleIconName }[] = [];
+  const { t } = useTranslation();
+  // `spoken` is what a screen reader hears: the bare number on the mistakes chip
+  // only means something next to its icon, and a time reads as a clock time.
+  const chips: { label: string; spoken?: string; icon?: SimpleIconName }[] = [];
   if (parsed) {
     if (parsed.kind === "challenge") {
       chips.push({ label: dailyTrackName("challenge") });
@@ -170,10 +176,18 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
       chips.push({ label: difficultyLabel(parsed.difficulty) });
     }
     if (parsed.target.timeSeconds != null) {
-      chips.push({ label: formatDuration(parsed.target.timeSeconds), icon: "timer" });
+      chips.push({
+        label: formatDuration(parsed.target.timeSeconds),
+        spoken: t("landing.timeChip", { time: formatSpokenDuration(parsed.target.timeSeconds) }),
+        icon: "timer",
+      });
     }
     if (parsed.target.mistakes != null) {
-      chips.push({ label: String(parsed.target.mistakes), icon: "mistake" });
+      chips.push({
+        label: String(parsed.target.mistakes),
+        spoken: t("landing.mistakesChip", { count: parsed.target.mistakes }),
+        icon: "mistake",
+      });
     }
   }
 
@@ -191,12 +205,8 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
       <View className="flex-1 items-center justify-center gap-5 p-8">
         <AppMark size="lg" />
         <View className="items-center gap-2">
-          <Text className="text-ink text-center text-2xl font-bold">
-            You've been challenged to a Sudoku
-          </Text>
-          <Text className="text-ink-soft text-center text-base">
-            Get Offline Sudoku to play this exact puzzle and try to beat their run.
-          </Text>
+          <Text className="text-ink text-center text-2xl font-bold">{t("landing.heading")}</Text>
+          <Text className="text-ink-soft text-center text-base">{t("landing.body")}</Text>
         </View>
 
         {chips.length > 0 ? (
@@ -204,6 +214,8 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
             {chips.map((chip) => (
               <View
                 key={chip.label}
+                accessible
+                accessibilityLabel={chip.spoken ?? chip.label}
                 className="border-line bg-surface-muted flex-row items-center gap-1.5 rounded-full border px-3 py-1.5"
               >
                 {chip.icon ? <SimpleIcon name={chip.icon} tone="muted" size={14} /> : null}
@@ -217,18 +229,18 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
           <Pressable
             onPress={() => void Linking.openURL(STORE_URLS.ios)}
             accessibilityRole="button"
-            accessibilityLabel="Download on the App Store"
+            accessibilityLabel={t("landing.getApp")}
             className="bg-primary items-center rounded-2xl py-4 active:opacity-80"
           >
-            <Text className="text-on-primary text-lg font-semibold">Get it on the App Store</Text>
+            <Text className="text-on-primary text-lg font-semibold">{t("landing.getApp")}</Text>
           </Pressable>
           <Pressable
             onPress={openInApp}
             accessibilityRole="button"
-            accessibilityLabel="Open in the app"
+            accessibilityLabel={t("landing.openApp")}
             className="items-center py-2 active:opacity-70"
           >
-            <Text className="text-ink-soft text-sm font-medium">Already have the app? Open it</Text>
+            <Text className="text-ink-soft text-sm font-medium">{t("landing.openApp")}</Text>
           </Pressable>
         </View>
       </View>

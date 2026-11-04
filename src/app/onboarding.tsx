@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 
 import { AppMark } from "@/components/AppMark";
 import { Screen } from "@/components/Screen";
@@ -14,6 +15,7 @@ import { Pressable, ScrollView, Text, View } from "@/tw";
 export default function OnboardingScreen() {
   const router = useRouter();
   const completeOnboarding = useSettingsStore((s) => s.completeOnboarding);
+  const { t } = useTranslation();
 
   const choose = (minimal: boolean) => {
     completeOnboarding(minimal);
@@ -26,26 +28,26 @@ export default function OnboardingScreen() {
         <View className="w-full max-w-[420px] gap-10 self-center">
           <View className="items-center gap-3">
             <AppMark size="lg" />
-            <Text className="text-ink text-3xl font-bold">Welcome to Sudoku</Text>
+            <Text className="text-ink text-3xl font-bold">{t("onboarding.welcome")}</Text>
             <View className="items-center gap-0">
               <Text className="text-ink-soft text-center text-base">
-                How would you like to play?
+                {t("onboarding.question")}
               </Text>
               <Text className="text-ink-soft text-center text-base">
-                You can change everything later in Settings.
+                {t("onboarding.changeLater")}
               </Text>
             </View>
           </View>
 
           <View className="gap-3">
             <ChoiceCard
-              title="Minimal"
-              description="No timer, mistake checking, or highlights."
+              title={t("onboarding.minimalTitle")}
+              description={t("onboarding.minimalDescription")}
               onPress={() => choose(true)}
             />
             <ChoiceCard
-              title="Everything on"
-              description="Timer, mistake checking, and highlights are on."
+              title={t("onboarding.fullTitle")}
+              description={t("onboarding.fullDescription")}
               onPress={() => choose(false)}
               primary
             />
@@ -71,7 +73,9 @@ function ChoiceCard({
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={`${title}. ${description}`}
+      // The title names the choice; the description says what choosing it does.
+      accessibilityLabel={title}
+      accessibilityHint={description}
       className={clsx(
         "gap-1 rounded-2xl border p-5 active:opacity-80",
         primary ? "border-primary bg-primary" : "border-line bg-surface",

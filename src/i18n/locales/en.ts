@@ -112,6 +112,60 @@ export const en = {
     rowLabelSummaryOnly: "{{title}}, {{details}}, previous run, summary only",
     rowHint: "Opens this result",
   },
+  onboarding: {
+    welcome: "Welcome to Sudoku",
+    question: "How would you like to play?",
+    changeLater: "You can change everything later in Settings.",
+    minimalTitle: "Minimal",
+    minimalDescription: "No timer, mistake checking, or highlights.",
+    fullTitle: "Everything on",
+    fullDescription: "Timer, mistake checking, and highlights are on.",
+  },
+  solution: {
+    title: "Solution",
+    explainer:
+      "Bold numbers are the clues the puzzle started with. Viewing the solution doesn't change your board, stats, or streak.",
+    notOpen: "This puzzle is no longer open.",
+  },
+  help: {
+    title: "Help & about",
+    howToPlay: "How to play",
+    getHelp: "Get help",
+    about: "About",
+    fillTitle: "Fill the grid",
+    fillBody: "Every row, column, and 3×3 box must contain the numbers 1 to 9 exactly once.",
+    notesTitle: "Use notes",
+    notesBody:
+      "Turn on Notes to pencil possible numbers into an empty cell. Notes never count as answers.",
+    inputTitle: "Choose your input style",
+    inputBody:
+      "In cell-first mode, tap a cell, then a number. In number-first mode, tap a number, then one or more cells.",
+    hintsTitle: "Hints and mistakes",
+    hintsBody:
+      "A hint fills one empty cell with the correct number and locks it. Mistake checking and the mistake counter can be turned on and off separately in Settings.",
+    supportTitle: "Support and FAQs",
+    supportDescription: "Troubleshooting and ways to get in touch",
+    privacyTitle: "Privacy policy",
+    privacyDescription: "What the app stores and how it is used",
+    /** The link's hint: its description, then what tapping does. */
+    linkHint: "{{description}}. Opens in your browser.",
+    appName: "Offline Sudoku",
+    aboutBody:
+      "Core puzzles and progress stay available without an internet connection. No account is required.",
+    version: "Version {{version}}",
+    versionUnknown: "Unknown",
+  },
+  /** The web page a shared link opens for someone without the app. */
+  landing: {
+    loading: "Loading puzzle…",
+    heading: "You've been challenged to a Sudoku",
+    body: "Get Offline Sudoku to play this exact puzzle and try to beat their run.",
+    getApp: "Get it on the App Store",
+    openApp: "Already have the app? Open it",
+    timeChip: "Time to beat: {{time}}",
+    mistakesChip_one: "{{count}} mistake to beat",
+    mistakesChip_other: "{{count}} mistakes to beat",
+  },
   ads: {
     sponsored: "Sponsored",
     removeAds: "Remove ads",
