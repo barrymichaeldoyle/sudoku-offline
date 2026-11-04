@@ -1,5 +1,6 @@
 import { DIFFICULTIES, type Difficulty } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
+import i18n from "@/i18n";
 
 /**
  * Host that serves the Universal Link / App Link landing page *and* the
@@ -156,35 +157,38 @@ export function describeChallengeOutcome(
   if (target.timeSeconds != null && result.timeSeconds != null) {
     const diff = result.timeSeconds - target.timeSeconds;
     if (diff < 0) {
-      return { standing: "win", text: `You beat their time by ${formatDuration(-diff)}!` };
+      return {
+        standing: "win",
+        text: i18n.t("challenge.beatTime", { delta: formatDuration(-diff) }),
+      };
     }
     if (diff === 0) {
       return {
         standing: "tie",
-        text: `Dead heat with their ${formatDuration(target.timeSeconds)}.`,
+        text: i18n.t("challenge.tieTime", { time: formatDuration(target.timeSeconds) }),
       };
     }
     return {
       standing: "loss",
-      text: `${formatDuration(diff)} short of their ${formatDuration(target.timeSeconds)}. Run it back!`,
+      text: i18n.t("challenge.slowerTime", {
+        delta: formatDuration(diff),
+        time: formatDuration(target.timeSeconds),
+      }),
     };
   }
   if (target.mistakes != null && result.mistakes != null) {
     if (result.mistakes < target.mistakes) {
-      return { standing: "win", text: "Fewer mistakes than them." };
+      return { standing: "win", text: i18n.t("challenge.fewerMistakes") };
     }
     if (result.mistakes === target.mistakes) {
       return {
         standing: "tie",
-        text:
-          target.mistakes === 1
-            ? "Matched their 1 mistake."
-            : `Matched their ${target.mistakes} mistakes.`,
+        text: i18n.t("challenge.tieMistakes", { count: target.mistakes }),
       };
     }
     return {
       standing: "loss",
-      text: `They had ${target.mistakes}, you had ${result.mistakes}. Run it back!`,
+      text: i18n.t("challenge.moreMistakes", { theirs: target.mistakes, yours: result.mistakes }),
     };
   }
   return null;

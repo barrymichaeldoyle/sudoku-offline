@@ -61,7 +61,7 @@ describe("formatShareText", () => {
       }),
     ).toBe(
       withLink(
-        "Sudoku Daily Puzzle · 2026-06-19\n⏱ 10:00 · ❌ 0 mistakes · 💡 1 hint\n🔥 5 day streak",
+        "Sudoku Daily Puzzle · Jun 19, 2026\n⏱ 10:00 · ❌ 0 mistakes · 💡 1 hint\n🔥 5-day streak",
         BEAT_CTA,
         { kind: "daily", ref: "2026-06-19", timeSeconds: 600, mistakes: 0 },
       ),
@@ -79,12 +79,16 @@ describe("formatShareText", () => {
         daily: { kind: "daily", dateKey: "2026-06-19", streak: 0 },
       }),
     ).toBe(
-      withLink("Sudoku Daily Puzzle · 2026-06-19\n⏱ 00:00 · ❌ 0 mistakes · 💡 0 hints", BEAT_CTA, {
-        kind: "daily",
-        ref: "2026-06-19",
-        timeSeconds: 0,
-        mistakes: 0,
-      }),
+      withLink(
+        "Sudoku Daily Puzzle · Jun 19, 2026\n⏱ 00:00 · ❌ 0 mistakes · 💡 0 hints",
+        BEAT_CTA,
+        {
+          kind: "daily",
+          ref: "2026-06-19",
+          timeSeconds: 0,
+          mistakes: 0,
+        },
+      ),
     );
   });
 
@@ -100,7 +104,7 @@ describe("formatShareText", () => {
       }),
     ).toBe(
       withLink(
-        "Sudoku Daily Challenge · 2026-06-19\n⏱ 15:05 · ❌ 3 mistakes · 💡 4 hints",
+        "Sudoku Daily Challenge · Jun 19, 2026\n⏱ 15:05 · ❌ 3 mistakes · 💡 4 hints",
         BEAT_CTA,
         {
           kind: "challenge",

@@ -96,7 +96,7 @@ describe("describeChallengeOutcome", () => {
         { timeSeconds: 272, mistakes: 1 },
         { timeSeconds: 284, mistakes: 0 },
       ),
-    ).toEqual({ standing: "loss", text: "00:12 short of their 04:32. Run it back!" });
+    ).toEqual({ standing: "loss", text: "00:12 behind their 04:32. Run it back!" });
   });
 
   it("calls a dead heat", () => {

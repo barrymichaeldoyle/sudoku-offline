@@ -6,6 +6,7 @@ import { Platform } from "react-native";
 import { getCompletedDailyDateKeys, getDailyProgress } from "@/data/repositories/dailyRepository";
 import { nextReminderDate, nextStreakSaveDate } from "@/domain/reminder";
 import { computeStreak } from "@/domain/streak";
+import i18n from "@/i18n";
 import { track } from "@/services/analyticsService";
 import { getLocalDateKey } from "@/services/dailyService";
 
@@ -38,7 +39,7 @@ async function ensureAndroidChannel(): Promise<void> {
     return;
   }
   await Notifications.setNotificationChannelAsync(ANDROID_CHANNEL_ID, {
-    name: "Daily reminders",
+    name: i18n.t("notifications.channelName"),
     importance: Notifications.AndroidImportance.DEFAULT,
   });
 }
@@ -143,8 +144,8 @@ export async function syncDailyReminderSchedule(
     await Notifications.scheduleNotificationAsync({
       identifier: DAILY_REMINDER_ID,
       content: {
-        title: "Today's Sudoku is ready",
-        body: "Keep your daily streak going.",
+        title: i18n.t("notifications.dailyTitle"),
+        body: i18n.t("notifications.dailyBody"),
         data: { url: DAILY_REMINDER_URL, source: "daily_reminder" },
       },
       trigger: {
@@ -195,11 +196,8 @@ async function scheduleStreakSaveReminder(
   await Notifications.scheduleNotificationAsync({
     identifier: STREAK_SAVE_REMINDER_ID,
     content: {
-      title:
-        streak.current === 1
-          ? "Your streak ends at midnight"
-          : `Your ${streak.current}-day streak ends at midnight`,
-      body: "Finish today's Sudoku to keep it going.",
+      title: i18n.t("notifications.streakTitle", { count: streak.current }),
+      body: i18n.t("notifications.streakBody"),
       data: { url: DAILY_REMINDER_URL, source: "streak_save_reminder" },
     },
     trigger: {

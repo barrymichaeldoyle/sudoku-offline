@@ -22,9 +22,11 @@ jest.mock("@/services/adService", () => ({
   },
 }));
 jest.mock("@/state/useEntitlementStore", () => ({ hasRemoveAds: jest.fn(() => false) }));
+jest.mock("@/services/announce", () => ({ announce: jest.fn() }));
 
 import { DEFAULT_SETTINGS } from "@/domain/settings";
 import { adService } from "@/services/adService";
+import { announce } from "@/services/announce";
 import { hasRemoveAds } from "@/state/useEntitlementStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 
@@ -697,5 +699,35 @@ describe("useGameStore reducers", () => {
       expect(useGameStore.getState().game!.hintsUsed).toBe(0);
       expect(useGameStore.getState().hintPromptVisible).toBe(true);
     });
+  });
+});
+
+describe("keyboard navigation announcements", () => {
+  const mockAnnounce = announce as jest.Mock;
+  // Index 40 is the centre cell, where the first arrow press lands. Its solution is 5.
+  const CENTRE = 40;
+
+  beforeEach(() => {
+    mockAnnounce.mockClear();
+  });
+
+  it("announces a clue as a clue, as the cell's own label does", () => {
+    // Keyboard navigation used to say only "Row 5, column 5, 5", dropping "clue".
+    const givens = `${"0".repeat(CENTRE)}5${"0".repeat(80 - CENTRE)}`;
+    const values = Array.from({ length: 81 }, (_, i) => (i === CENTRE ? 5 : null));
+    useGameStore.getState().setGame({ ...freshGame(), givens, values });
+
+    useGameStore.getState().moveSelection(0, 0);
+
+    expect(mockAnnounce).toHaveBeenLastCalledWith("Row 5, column 5, 5, clue");
+  });
+
+  it("announces notes rather than calling the cell empty", () => {
+    const notes = Array.from({ length: 81 }, (_, i) => (i === CENTRE ? 0b11 : 0));
+    useGameStore.getState().setGame({ ...freshGame(), notes });
+
+    useGameStore.getState().moveSelection(0, 0);
+
+    expect(mockAnnounce).toHaveBeenLastCalledWith("Row 5, column 5, notes 1, 2");
   });
 });

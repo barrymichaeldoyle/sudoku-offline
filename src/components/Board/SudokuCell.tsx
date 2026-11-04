@@ -11,7 +11,7 @@ import {
   withTiming,
 } from "react-native-reanimated";
 
-import { getColIndex, getRowIndex } from "@/domain/sudoku/board";
+import { describeCell } from "@/domain/sudoku/cellDescription";
 import { hasNote } from "@/domain/sudoku/notes";
 import { Pressable, Text, View } from "@/tw";
 import { Animated } from "@/tw/animated";
@@ -101,8 +101,6 @@ function background({
 function SudokuCellComponent(props: SudokuCellProps) {
   const { index, value, notes, isGiven, isHint, isSelected, onPress, fontSize, noteFontSize } =
     props;
-  const row = getRowIndex(index);
-  const col = getColIndex(index);
   // Skip the entrance animation for values present on first render (givens and
   // a resumed game) so the board doesn't bounce every digit in on load. Only
   // changes made after mount animate.
@@ -129,14 +127,14 @@ function SudokuCellComponent(props: SudokuCellProps) {
   const shakeStyle = useAnimatedStyle(() => ({
     transform: [{ translateX: shakeX.value }],
   }));
-  const noteValues = NOTE_NUMBERS.filter((n) => hasNote(notes, n));
-  const noteDescription = noteValues.length > 0 ? `, notes ${noteValues.join(", ")}` : ", empty";
-  const a11yLabel =
-    `Row ${row + 1}, column ${col + 1}` +
-    (value != null
-      ? `, ${value}${isGiven ? " given" : isHint ? " revealed hint, locked" : ""}`
-      : noteDescription) +
-    (props.isConflict ? ", conflicting or incorrect" : "");
+  const a11yLabel = describeCell({
+    index,
+    value,
+    notes,
+    isGiven,
+    isHint,
+    isConflict: props.isConflict,
+  });
 
   return (
     <Pressable

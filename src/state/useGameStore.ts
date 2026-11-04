@@ -19,6 +19,8 @@ import {
   isValueCorrect,
   parseValuesString,
 } from "@/domain/sudoku/board";
+import { describeCell } from "@/domain/sudoku/cellDescription";
+import { computeConflicts } from "@/domain/sudoku/conflicts";
 import { findHintCell, HINT_COOLDOWN_MS } from "@/domain/sudoku/hints";
 import {
   addNote,
@@ -28,6 +30,7 @@ import {
   toggleNote,
 } from "@/domain/sudoku/notes";
 import { BOARD_SIZE, CELL_COUNT } from "@/domain/sudoku/types";
+import i18n from "@/i18n";
 import { adService } from "@/services/adService";
 import { track } from "@/services/analyticsService";
 import { announce } from "@/services/announce";
@@ -404,14 +407,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (selectedCell == null) {
       const center = Math.floor(CELL_COUNT / 2);
       set({ selectedCell: center, carryNoteDigit: null });
-      announceCell(center, game.values[center]);
+      announceCell(game, center);
       return;
     }
     const row = Math.min(BOARD_SIZE - 1, Math.max(0, getRowIndex(selectedCell) + dRow));
     const col = Math.min(BOARD_SIZE - 1, Math.max(0, getColIndex(selectedCell) + dCol));
     const index = row * BOARD_SIZE + col;
     set({ selectedCell: index, carryNoteDigit: null });
-    announceCell(index, game.values[index]);
+    announceCell(game, index);
   },
 
   pressNumber(num) {
@@ -436,7 +439,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const nonce = (get().lockedDigitFlash?.nonce ?? 0) + 1;
     set({ lockedDigitFlash: { digit, nonce } });
     // The shake is visual-only; give screen-reader users the same rejection.
-    announce(`${digit} is locked, all nine are placed`);
+    announce(i18n.t("board.digitLocked", { digit }));
     // Ephemeral: clear once the shake has played (280ms) so stale flash state
     // can't re-trigger on board cells that acquire this digit later.
     setTimeout(() => {
@@ -731,11 +734,26 @@ function carryNoteToCell(set: SetFn, get: GetFn, index: number, num: number): vo
   scheduleSave(next);
 }
 
-// Same wording as SudokuCell's accessibilityLabel, so keyboard navigation and
-// touch exploration describe a cell identically to screen-reader users.
-function announceCell(index: number, value: CellValue): void {
-  const position = `Row ${getRowIndex(index) + 1}, column ${getColIndex(index) + 1}`;
-  announce(value != null ? `${position}, ${value}` : `${position}, empty`);
+// The cell's own accessibilityLabel uses the same describeCell, so keyboard
+// navigation and touch exploration describe a cell identically. This used to
+// claim that while dropping clues, notes and conflicts.
+function announceCell(game: GameState, index: number): void {
+  const conflicts = computeConflicts(
+    game.values,
+    game.givens,
+    game.solution,
+    getSettings().mistakeCheckingEnabled,
+  );
+  announce(
+    describeCell({
+      index,
+      value: game.values[index],
+      notes: game.notes[index],
+      isGiven: isGivenCell(game.givens, index),
+      isHint: game.hintedCells.includes(index),
+      isConflict: conflicts[index],
+    }),
+  );
 }
 
 function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
@@ -863,9 +881,13 @@ function revealHint(set: SetFn, get: GetFn): void {
   };
   haptics.place();
   void track("hint_used", { difficulty: game.difficulty });
-  const row = Math.floor(index / 9) + 1;
-  const column = (index % 9) + 1;
-  announce(`Hint revealed ${value} in row ${row}, column ${column}`);
+  announce(
+    i18n.t("board.hintRevealed", {
+      value,
+      row: getRowIndex(index) + 1,
+      column: getColIndex(index) + 1,
+    }),
+  );
   set({
     game: next,
     selectedCell: index,

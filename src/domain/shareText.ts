@@ -4,6 +4,8 @@ import type { Difficulty } from "@/domain/sudoku/types";
 import { buildShareLink } from "@/domain/shareLink";
 import { difficultyLabel } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
+import i18n from "@/i18n";
+import { formatDateKey } from "@/i18n/format";
 
 export type ShareResultInput = {
   difficulty: Difficulty;
@@ -19,10 +21,6 @@ export type ShareResultInput = {
   /** Set when the completed game was a daily; `kind` picks the heading/streak. */
   daily?: { kind: DailyTrack; dateKey: string; streak: number } | null;
 };
-
-function pluralize(count: number, noun: string): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
 
 /**
  * Build the user-facing result text shared from the completion screen. Pure so
@@ -48,11 +46,12 @@ export function formatShareText(input: ShareResultInput): string {
 
   let heading: string;
   if (daily?.kind === "challenge") {
-    heading = `Sudoku Daily Challenge · ${daily.dateKey}`;
+    // The heading gets a readable date; the link below keeps the ISO key.
+    heading = i18n.t("share.headingChallenge", { date: formatDateKey(daily.dateKey) });
   } else if (daily) {
-    heading = `Sudoku Daily Puzzle · ${daily.dateKey}`;
+    heading = i18n.t("share.headingDaily", { date: formatDateKey(daily.dateKey) });
   } else {
-    heading = `Sudoku · ${difficultyLabel(difficulty)}`;
+    heading = i18n.t("share.headingPuzzle", { difficulty: difficultyLabel(difficulty) });
   }
 
   const statParts: string[] = [];
@@ -60,14 +59,14 @@ export function formatShareText(input: ShareResultInput): string {
     statParts.push(`⏱ ${formatDuration(elapsedSeconds)}`);
   }
   if (showMistakes) {
-    statParts.push(`❌ ${pluralize(mistakes, "mistake")}`);
+    statParts.push(`❌ ${i18n.t("share.mistakes", { count: mistakes })}`);
   }
-  statParts.push(`💡 ${pluralize(hintsUsed, "hint")}`);
+  statParts.push(`💡 ${i18n.t("share.hints", { count: hintsUsed })}`);
 
   const lines = [heading, statParts.join(" · ")];
   // Only the normal daily has a streak.
   if (daily?.kind === "daily" && daily.streak > 0) {
-    lines.push(`🔥 ${daily.streak} day streak`);
+    lines.push(`🔥 ${i18n.t("share.streak", { count: daily.streak })}`);
   }
 
   const link = buildShareLink({
@@ -79,10 +78,7 @@ export function formatShareText(input: ShareResultInput): string {
   });
   // "Beat it" only makes sense when there's a visible stat to beat; otherwise
   // it's a plain invitation to play the same grid.
-  const cta =
-    showTimer || showMistakes
-      ? "Think you can beat it? Tap to play the same puzzle:"
-      : "Tap to play this exact puzzle:";
+  const cta = showTimer || showMistakes ? i18n.t("share.ctaBeat") : i18n.t("share.ctaPlay");
 
   return [lines.join("\n"), `${cta}\n${link}`].join("\n\n");
 }
