@@ -733,5 +733,5 @@ function progressDetail(
   if (settings.mistakeTrackingEnabled && game.mistakes > 0) {
     parts.push(i18n.t("home.mistakes", { count: game.mistakes }));
   }
-  return parts.join(i18n.t("home.detailSeparator"));
+  return parts.join(i18n.t("common.dotSeparator"));
 }

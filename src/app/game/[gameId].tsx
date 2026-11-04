@@ -4,6 +4,7 @@ import type { PropsWithChildren } from "react";
 import { clsx } from "clsx";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AppState, Share, Switch, useWindowDimensions, View as NativeView } from "react-native";
 
 import { SudokuBoard } from "@/components/Board/SudokuBoard";
@@ -34,6 +35,8 @@ import {
 } from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES, type GameState } from "@/domain/sudoku/types";
 import { useAccessibilityFocus } from "@/hooks/useAccessibilityFocus";
+import i18n from "@/i18n";
+import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { launchPuzzle } from "@/services/gameLauncher";
 import {
@@ -229,12 +232,13 @@ export default function GameScreen() {
 
 /** Pill that opens the restart confirmation; mirrors the InputModeToggle's look. */
 function ResetButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
+  const { t } = useTranslation();
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel="Restart puzzle"
+      accessibilityLabel={t("game.restartLabel")}
       accessibilityState={{ disabled: !!disabled }}
       className={clsx(
         "bg-surface-muted flex-row items-center gap-2 rounded-full px-3 py-1.5",
@@ -242,7 +246,7 @@ function ResetButton({ onPress, disabled }: { onPress: () => void; disabled?: bo
       )}
     >
       <SimpleIcon name="restart" tone="muted" size={16} />
-      <Text className="text-ink text-center text-xs font-semibold">Reset</Text>
+      <Text className="text-ink text-center text-xs font-semibold">{t("game.restartButton")}</Text>
     </Pressable>
   );
 }
@@ -260,16 +264,15 @@ function ResetConfirmOverlay({
   onCancel: () => void;
 }) {
   const [keepTime, setKeepTime] = useState(false);
+  const { t } = useTranslation();
 
   return (
     <OverlayScrim onEscape={onCancel}>
       <OverlayHeading className="text-ink text-center text-2xl font-bold">
-        {completed ? "Restart this puzzle?" : "Restart puzzle?"}
+        {completed ? t("game.restartCompletedTitle") : t("game.restartTitle")}
       </OverlayHeading>
       <Text className="text-ink-soft text-center">
-        {completed
-          ? "This starts the puzzle over. Your result stays in your stats, but you won't be able to view this solved board again."
-          : "This clears your numbers, notes, and mistakes, and starts the puzzle over. This can't be undone."}
+        {completed ? t("game.restartCompletedBody") : t("game.restartBody")}
       </Text>
 
       {/* A finished run always restarts from a fresh clock, so the keep-time
@@ -277,33 +280,39 @@ function ResetConfirmOverlay({
       {timerEnabled && !completed ? (
         <View className="border-line bg-canvas mt-4 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
           <View className="flex-1 gap-0.5">
-            <Text className="text-ink text-base font-medium">Keep my time</Text>
+            <Text className="text-ink text-base font-medium">{t("game.keepTime")}</Text>
             <Text className="text-ink-soft text-sm">
-              Carry over the time you've already spent instead of resetting to 0:00.
+              {t("game.keepTimeDescription", { zero: formatDuration(0) })}
             </Text>
           </View>
-          <Switch value={keepTime} onValueChange={setKeepTime} accessibilityLabel="Keep my time" />
+          <Switch
+            value={keepTime}
+            onValueChange={setKeepTime}
+            accessibilityLabel={t("game.keepTime")}
+            accessibilityHint={t("game.keepTimeDescription", { zero: formatDuration(0) })}
+          />
         </View>
       ) : null}
 
       <Pressable
         onPress={() => onConfirm(keepTime)}
         accessibilityRole="button"
-        accessibilityLabel="Restart this puzzle"
+        accessibilityLabel={t("game.restart")}
         className="bg-danger mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
       >
         <SimpleIcon name="restart" tone="onPrimary" />
-        <Text className="text-on-primary text-lg font-semibold">Restart</Text>
+        <Text className="text-on-primary text-lg font-semibold">{t("game.restart")}</Text>
       </Pressable>
 
       <Pressable
         onPress={onCancel}
         accessibilityRole="button"
-        accessibilityLabel="Keep playing"
+        accessibilityLabel={t("common.cancel")}
+        accessibilityHint={t("game.cancelRestartHint")}
         className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
       >
         <SimpleIcon name="close" tone="muted" />
-        <Text className="text-ink-soft text-base font-medium">Cancel</Text>
+        <Text className="text-ink-soft text-base font-medium">{t("common.cancel")}</Text>
       </Pressable>
     </OverlayScrim>
   );
@@ -326,6 +335,7 @@ function IncorrectCompleteOverlay({
   const mistakeChecking = useSettingsStore((s) => s.settings.mistakeCheckingEnabled);
   const setSetting = useSettingsStore((s) => s.setSetting);
   const [keepTime, setKeepTime] = useState(false);
+  const { t } = useTranslation();
 
   const onEnableChecking = () => {
     setSetting("mistakeCheckingEnabled", true);
@@ -335,12 +345,10 @@ function IncorrectCompleteOverlay({
   return (
     <OverlayScrim onEscape={onKeepTrying}>
       <OverlayHeading className="text-ink text-center text-2xl font-bold">
-        Not quite right
+        {t("game.incorrectTitle")}
       </OverlayHeading>
       <Text className="text-ink-soft text-center">
-        {mistakeChecking
-          ? "The board's full, but some cells don't match the solution. They're highlighted in red."
-          : "The board's full, but it doesn't match the solution yet."}
+        {mistakeChecking ? t("game.incorrectBodyChecking") : t("game.incorrectBody")}
       </Text>
 
       {mistakeChecking ? null : (
@@ -348,22 +356,21 @@ function IncorrectCompleteOverlay({
           <Pressable
             onPress={onEnableChecking}
             accessibilityRole="button"
-            accessibilityLabel="Turn on mistake checking to highlight wrong cells"
+            accessibilityLabel={t("game.showMistakes")}
+            accessibilityHint={t("game.showMistakesHint")}
             className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
           >
             <SimpleIcon name="eye" tone="onPrimary" />
-            <Text className="text-on-primary text-lg font-semibold">Show my mistakes</Text>
+            <Text className="text-on-primary text-lg font-semibold">{t("game.showMistakes")}</Text>
           </Pressable>
-          <Text className="text-ink-soft text-center text-sm">
-            Turns on mistake checking. You can turn it off again in Settings.
-          </Text>
+          <Text className="text-ink-soft text-center text-sm">{t("game.showMistakesNote")}</Text>
         </>
       )}
 
       <Pressable
         onPress={onKeepTrying}
         accessibilityRole="button"
-        accessibilityLabel="Keep trying"
+        accessibilityLabel={t("game.keepTrying")}
         className={clsx(
           "flex-row items-center justify-center gap-2 rounded-2xl active:opacity-80",
           mistakeChecking
@@ -378,22 +385,23 @@ function IncorrectCompleteOverlay({
             mistakeChecking ? "text-on-primary text-lg" : "text-ink text-base",
           )}
         >
-          Keep trying
+          {t("game.keepTrying")}
         </Text>
       </Pressable>
 
       {timerEnabled ? (
         <View className="border-line bg-canvas mt-2 flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
           <View className="flex-1 gap-0.5">
-            <Text className="text-ink text-base font-medium">Keep my time on restart</Text>
+            <Text className="text-ink text-base font-medium">{t("game.keepTimeOnRestart")}</Text>
             <Text className="text-ink-soft text-sm">
-              Carry over the time you've already spent instead of resetting to 0:00.
+              {t("game.keepTimeDescription", { zero: formatDuration(0) })}
             </Text>
           </View>
           <Switch
             value={keepTime}
             onValueChange={setKeepTime}
-            accessibilityLabel="Keep my time on restart"
+            accessibilityLabel={t("game.keepTimeOnRestart")}
+            accessibilityHint={t("game.keepTimeDescription", { zero: formatDuration(0) })}
           />
         </View>
       ) : null}
@@ -401,11 +409,11 @@ function IncorrectCompleteOverlay({
       <Pressable
         onPress={() => onRestart(keepTime)}
         accessibilityRole="button"
-        accessibilityLabel="Restart this puzzle"
+        accessibilityLabel={t("game.restart")}
         className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
       >
         <SimpleIcon name="restart" tone="muted" />
-        <Text className="text-ink-soft text-base font-medium">Restart</Text>
+        <Text className="text-ink-soft text-base font-medium">{t("game.restart")}</Text>
       </Pressable>
     </OverlayScrim>
   );
@@ -421,6 +429,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const mistakeTrackingEnabled = useSettingsStore((s) => s.settings.mistakeTrackingEnabled);
   const elapsed = useElapsedSeconds();
   const large = useWindowDimensions().width >= 700;
+  const { t } = useTranslation();
 
   // Daily puzzles surface their track ("Daily Puzzle"/"Daily Challenge") in place
   // of the raw difficulty, so the player can see they're on the special game.
@@ -460,12 +469,14 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
         <View className="flex-1 items-start">
           <NavBackButton onPress={onBack} />
         </View>
-        <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>Sudoku</Text>
+        <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>
+          {t("home.title")}
+        </Text>
         <View className="flex-1 items-end">
           <Pressable
             onPress={onSettings}
             accessibilityRole="button"
-            accessibilityLabel="Settings"
+            accessibilityLabel={t("game.settingsButton")}
             className="bg-surface-muted h-9 w-9 items-center justify-center rounded-full active:opacity-70"
           >
             <SimpleIcon name="settings" tone="muted" />
@@ -477,7 +488,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           label over a bold value, each column centered. tabular-nums keeps the
           timer/mistakes from shifting. */}
       <View className="flex-row">
-        <StatItem label={dailyTrack ? "Daily" : "Difficulty"}>
+        <StatItem label={dailyTrack ? t("game.statDaily") : t("game.statDifficulty")}>
           {/* The longest value here ("Challenge") has a third of the width to
               live in, so at large text sizes it shrinks rather than wrapping
               the whole stats row taller. */}
@@ -491,7 +502,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           </Text>
         </StatItem>
         {timerEnabled ? (
-          <StatItem label="Time">
+          <StatItem label={t("game.statTime")}>
             <View className="flex-row items-center gap-2">
               <Text
                 adjustsFontSizeToFit
@@ -510,12 +521,11 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
                   onPress={running ? pause : resume}
                   disabled={hintInteractionActive}
                   accessibilityRole="button"
-                  accessibilityLabel={
-                    hintInteractionActive
-                      ? "Timer paused while using a hint"
-                      : running
-                        ? "Pause game"
-                        : "Resume game"
+                  // The label stays the control's name; why it is unavailable goes
+                  // in the hint rather than replacing the name with a status.
+                  accessibilityLabel={running ? t("game.pause") : t("game.resume")}
+                  accessibilityHint={
+                    hintInteractionActive ? t("game.pauseUnavailableHint") : undefined
                   }
                   accessibilityState={{ disabled: hintInteractionActive }}
                   className={clsx(
@@ -530,7 +540,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           </StatItem>
         ) : null}
         {mistakeTrackingEnabled ? (
-          <StatItem label="Mistakes">
+          <StatItem label={t("game.statMistakes")}>
             <Text
               className={clsx(
                 "font-bold",
@@ -553,6 +563,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
 function GameProgressBar() {
   const game = useGameStore((s) => s.game);
   const enabled = useSettingsStore((s) => s.settings.progressBarEnabled);
+  const { t } = useTranslation();
   if (!game || !enabled) {
     return null;
   }
@@ -560,21 +571,28 @@ function GameProgressBar() {
   return (
     <View className="gap-1.5 px-2">
       <View className="flex-row items-center justify-between">
-        <Text className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
-          Progress
+        {/* Visual only: the bar below carries the same facts for screen readers,
+            so the label and percent are not read twice. */}
+        <Text
+          accessible={false}
+          className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+        >
+          {t("game.progress")}
         </Text>
         <Text
+          accessible={false}
           className="text-ink-soft text-xs font-semibold"
           style={{ fontVariant: ["tabular-nums"] }}
         >
-          {percent}%
+          {formatPercent(percent)}
         </Text>
       </View>
       <View
         className="bg-surface-muted h-2 overflow-hidden rounded-full"
         accessibilityRole="progressbar"
         accessibilityValue={{ min: 0, max: 100, now: percent }}
-        accessibilityLabel="Board completion"
+        accessible
+        accessibilityLabel={t("game.progress")}
       >
         <View className="bg-primary h-full rounded-full" style={{ width: `${percent}%` }} />
       </View>
@@ -609,6 +627,7 @@ function PausedOverlay({ boardSize }: { boardSize: number }) {
   const game = useGameStore((s) => s.game);
   const resume = useGameStore((s) => s.resume);
   const inset = Math.round(boardSize * 0.04);
+  const { t } = useTranslation();
 
   return (
     <View accessibilityViewIsModal onAccessibilityEscape={resume} className="absolute inset-0">
@@ -617,21 +636,19 @@ function PausedOverlay({ boardSize }: { boardSize: number }) {
         className="border-line bg-surface absolute items-center justify-center gap-3 rounded-3xl border p-6"
         style={{ top: inset, bottom: inset, left: inset, right: inset }}
       >
-        <OverlayHeading className="text-ink text-2xl font-bold">Paused</OverlayHeading>
-        <Text className="text-ink-soft -mt-1 text-sm">Your progress is saved</Text>
+        <OverlayHeading className="text-ink text-2xl font-bold">{t("game.paused")}</OverlayHeading>
+        <Text className="text-ink-soft -mt-1 text-sm">{t("game.progressSaved")}</Text>
         <OverlayButton
           icon="play"
-          label="Resume"
+          label={t("game.resumeButton")}
           primary
           onPress={resume}
-          accessibilityLabel="Resume game"
           className="mt-2"
         />
         <OverlayButton
           icon="settings"
-          label="Settings"
+          label={t("game.settingsButton")}
           onPress={() => router.push({ pathname: "/settings", params: { gameId: game?.id ?? "" } })}
-          accessibilityLabel="Open settings"
         />
       </View>
     </View>
@@ -645,33 +662,35 @@ function HintPromptOverlay() {
   const dismissHintPrompt = useGameStore((s) => s.dismissHintPrompt);
   const purchaseRemoveAds = useEntitlementStore((s) => s.purchaseRemoveAds);
   const [busy, setBusy] = useState(false);
+  const { t } = useTranslation();
 
   if (hintPromptMode === "confirm") {
     return (
       <OverlayScrim onEscape={dismissHintPrompt}>
         <OverlayHeading className="text-ink text-center text-2xl font-bold">
-          Need a hint?
+          {t("game.hintTitle")}
         </OverlayHeading>
-        <Text className="text-ink-soft text-center">This reveals one correct cell.</Text>
+        <Text className="text-ink-soft text-center">{t("game.hintConfirmBody")}</Text>
 
         <Pressable
           onPress={confirmHint}
           accessibilityRole="button"
-          accessibilityLabel="Reveal a hint"
+          accessibilityLabel={t("game.revealHint")}
           className="bg-primary mt-4 flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80"
         >
           <SimpleIcon name="hint" tone="onPrimary" />
-          <Text className="text-on-primary text-lg font-semibold">Reveal hint</Text>
+          <Text className="text-on-primary text-lg font-semibold">{t("game.revealHint")}</Text>
         </Pressable>
 
         <Pressable
           onPress={dismissHintPrompt}
           accessibilityRole="button"
-          accessibilityLabel="Close hint prompt"
+          accessibilityLabel={t("game.notNow")}
+          accessibilityHint={t("game.closeHintPromptHint")}
           className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
         >
           <SimpleIcon name="close" tone="muted" />
-          <Text className="text-ink-soft text-base font-medium">Not now</Text>
+          <Text className="text-ink-soft text-base font-medium">{t("game.notNow")}</Text>
         </Pressable>
       </OverlayScrim>
     );
@@ -710,18 +729,18 @@ function HintPromptOverlay() {
   return (
     <OverlayScrim onEscape={dismissHintPrompt}>
       <OverlayHeading className="text-ink text-center text-2xl font-bold">
-        Need a hint?
+        {t("game.hintTitle")}
       </OverlayHeading>
-      <Text className="text-ink-soft text-center">
-        Watch a short ad to reveal one correct cell.
-      </Text>
+      <Text className="text-ink-soft text-center">{t("game.hintAdBody")}</Text>
 
       {/* Icon pinned left, label centered in the remaining space. */}
       <Pressable
         onPress={onWatch}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Watch ad to reveal a hint"
+        accessibilityLabel={t("game.watchAd")}
+        accessibilityHint={t("game.watchAdHint")}
+        accessibilityState={{ busy, disabled: busy }}
         className={clsx(
           "mt-4 flex-row items-center rounded-2xl bg-primary px-5 py-4 active:opacity-80",
           busy && "opacity-50",
@@ -729,7 +748,7 @@ function HintPromptOverlay() {
       >
         <SimpleIcon name="play" tone="onPrimary" />
         <Text className="text-on-primary flex-1 text-center text-lg font-semibold">
-          {busy ? "Loading…" : "Watch Ad"}
+          {busy ? t("common.loading") : t("game.watchAd")}
         </Text>
       </Pressable>
 
@@ -738,24 +757,28 @@ function HintPromptOverlay() {
         onPress={onUpgrade}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Remove ads"
+        accessibilityLabel={t("ads.removeAds")}
+        accessibilityState={{ busy, disabled: busy }}
         className={clsx(
           "mt-2 flex-row items-center rounded-2xl border border-primary px-5 py-4 active:opacity-80",
           busy && "opacity-50",
         )}
       >
         <SimpleIcon name="plus" tone="primary" />
-        <Text className="text-primary flex-1 text-center text-base font-semibold">Remove Ads</Text>
+        <Text className="text-primary flex-1 text-center text-base font-semibold">
+          {t("ads.removeAds")}
+        </Text>
       </Pressable>
 
       <Pressable
         onPress={dismissHintPrompt}
         accessibilityRole="button"
-        accessibilityLabel="Close hint prompt"
+        accessibilityLabel={t("game.notNow")}
+        accessibilityHint={t("game.closeHintPromptHint")}
         className="mt-2 flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
       >
         <SimpleIcon name="close" tone="muted" />
-        <Text className="text-ink-soft text-base font-medium">Not now</Text>
+        <Text className="text-ink-soft text-base font-medium">{t("game.notNow")}</Text>
       </Pressable>
     </OverlayScrim>
   );
@@ -788,6 +811,7 @@ function CompletionOverlay({
   beatTarget: ChallengeTarget | null;
 }) {
   const router = useRouter();
+  const { t } = useTranslation();
   const game = useGameStore((s) => s.game);
   const setGame = useGameStore((s) => s.setGame);
   const settings = useSettingsStore((s) => s.settings);
@@ -892,7 +916,7 @@ function CompletionOverlay({
     try {
       const result = await Share.share(
         {
-          title: "My Sudoku result",
+          title: t("share.sheetTitle"),
           message: formatShareText({
             difficulty: game.difficulty,
             puzzleId: game.puzzleId,
@@ -906,7 +930,7 @@ function CompletionOverlay({
               : null,
           }),
         },
-        { dialogTitle: "Share your result" },
+        { dialogTitle: t("share.dialogTitle") },
       );
       // result.action distinguishes a real send from a dismissed share sheet, so
       // we only count completions when the player actually shared.
@@ -934,7 +958,7 @@ function CompletionOverlay({
     }
   };
 
-  const heading = daily ? dailyTrackCompleteHeading(daily.track) : "Puzzle Complete";
+  const heading = daily ? dailyTrackCompleteHeading(daily.track) : t("game.puzzleComplete");
   // "New Game" replays the same difficulty — only meaningful for the ordinary
   // difficulty-pool games (daily/challenge have no such pool to draw from).
   const canReplay = !daily && NEW_GAME_DIFFICULTIES.includes(game.difficulty);
@@ -946,10 +970,9 @@ function CompletionOverlay({
       <View className="absolute inset-x-0 bottom-0 z-10 items-center p-8">
         <OverlayButton
           icon="trophy"
-          label="View Results"
+          label={t("game.viewResults")}
           primary
           onPress={() => setViewingBoard(false)}
-          accessibilityLabel="View results"
         />
       </View>
     );
@@ -966,11 +989,13 @@ function CompletionOverlay({
       {/* A tap on the dimmed area peeks the finished board rather than being a
           dead zone — same outcome as the "View Board" button. The card below is
           a sibling, so taps on it never fall through to this scrim. */}
+      {/* Hidden from screen readers: it duplicates "View board" and would
+          otherwise be the first thing read when the card appears. */}
       <Pressable
         className="absolute inset-0 bg-black/50"
         onPress={() => setViewingBoard(true)}
-        accessibilityRole="button"
-        accessibilityLabel="View your completed board"
+        accessible={false}
+        importantForAccessibility="no"
       />
       <View
         className="border-line bg-surface max-h-full w-full overflow-hidden rounded-3xl border"
@@ -987,14 +1012,17 @@ function CompletionOverlay({
           <OverlayHeading className="text-ink text-center text-2xl font-bold">
             {heading}
           </OverlayHeading>
-          <Text className="text-ink-soft text-center">
-            {completionSummary(game, settings, daily?.track ?? null)}
+          <Text
+            accessibilityLabel={completionSummary(game, settings, daily?.track ?? null, "spoken")}
+            className="text-ink-soft text-center"
+          >
+            {completionSummary(game, settings, daily?.track ?? null, "visible")}
           </Text>
           {daily?.streak && daily.streak.current > 0 ? (
             <View className="flex-row items-center justify-center gap-1.5">
               <SimpleIcon name="flame" tone="warning" size={16} />
               <Text className="text-warning text-center text-base font-semibold">
-                {daily.streak.current} day streak
+                {t("game.streak", { count: daily.streak.current })}
               </Text>
             </View>
           ) : null}
@@ -1020,42 +1048,48 @@ function CompletionOverlay({
 
           <OverlayButton
             icon="share"
-            label="Share Result"
+            label={t("game.shareResult")}
             primary
             onPress={onShare}
-            accessibilityLabel="Share result"
             className="mt-4"
           />
           <OverlayButton
             icon="eye"
-            label="View Board"
+            label={t("game.viewBoard")}
             onPress={() => setViewingBoard(true)}
-            accessibilityLabel="View your completed board"
+            accessibilityHint={t("game.viewBoardHint")}
           />
           {canReplay ? (
             <OverlayButton
               icon="plus"
-              label="New Game"
+              label={t("game.newGame")}
               onPress={onNewGame}
-              accessibilityLabel="Start a new game"
+              accessibilityHint={t("game.newGameHint", {
+                difficulty: difficultyLabel(game.difficulty),
+              })}
             />
           ) : null}
           {nextUp ? (
             <OverlayButton
               icon="play"
-              label={`Continue ${difficultyLabel(nextUp.difficulty)} · ${completionPercent(nextUp.values, nextUp.givens)}%`}
+              label={t("game.resumeNext", {
+                difficulty: difficultyLabel(nextUp.difficulty),
+                percent: formatPercent(completionPercent(nextUp.values, nextUp.givens)),
+              })}
               onPress={() => {
                 setGame(nextUp);
                 router.replace({ pathname: "/game/[gameId]", params: { gameId: nextUp.id } });
               }}
-              accessibilityLabel={`Continue your ${difficultyLabel(nextUp.difficulty)} game, ${completionPercent(nextUp.values, nextUp.givens)} percent complete`}
+              accessibilityLabel={t("game.resumeNextLabel", {
+                difficulty: difficultyLabel(nextUp.difficulty),
+                percent: formatPercent(completionPercent(nextUp.values, nextUp.givens)),
+              })}
             />
           ) : null}
           <OverlayButton
             icon="home"
-            label="Back to Home"
+            label={t("game.backToHome")}
             onPress={() => router.replace("/")}
-            accessibilityLabel="Back to home"
           />
           <NativeAdCard className="mt-4" />
           <RemoveAdsButton source="completion" variant="link" />
@@ -1068,29 +1102,30 @@ function CompletionOverlay({
 /** One-time soft opt-in shown after a daily/challenge win — no OS prompt until
  * the player taps Enable, and never shown again once dismissed. */
 function ReminderPrompt({ onEnable, onDismiss }: { onEnable: () => void; onDismiss: () => void }) {
+  const { t } = useTranslation();
   return (
     <View className="border-line bg-canvas mt-4 gap-3 rounded-2xl border p-4">
       <View className="gap-1">
-        <Text className="text-ink text-center text-base font-semibold">Want a daily reminder?</Text>
-        <Text className="text-ink-soft text-center text-sm">
-          Get a reminder to finish the Daily Puzzle each day and keep your streak going.
+        <Text className="text-ink text-center text-base font-semibold">
+          {t("game.reminderPromptTitle")}
         </Text>
+        <Text className="text-ink-soft text-center text-sm">{t("game.reminderPromptBody")}</Text>
       </View>
       <Pressable
         onPress={onEnable}
         accessibilityRole="button"
-        accessibilityLabel="Turn on daily reminder"
+        accessibilityLabel={t("game.turnOnReminder")}
         className="bg-primary items-center rounded-xl py-3 active:opacity-80"
       >
-        <Text className="text-on-primary text-base font-semibold">Turn on reminder</Text>
+        <Text className="text-on-primary text-base font-semibold">{t("game.turnOnReminder")}</Text>
       </Pressable>
       <Pressable
         onPress={onDismiss}
         accessibilityRole="button"
-        accessibilityLabel="Not now"
+        accessibilityLabel={t("game.notNow")}
         className="items-center py-1 active:opacity-70"
       >
-        <Text className="text-ink-soft text-sm font-medium">Not now</Text>
+        <Text className="text-ink-soft text-sm font-medium">{t("game.notNow")}</Text>
       </Pressable>
     </View>
   );
@@ -1114,6 +1149,7 @@ function parseBeatTarget(bt?: string, bm?: string): ChallengeTarget | null {
 /** Slim banner shown while playing a puzzle opened from a shared challenge link,
  * reminding the player what they're racing against. */
 function ChallengeBanner({ target }: { target: ChallengeTarget }) {
+  const { t } = useTranslation();
   // The time and mistake targets read as their own small figures, each with the
   // same icon the rest of the app uses for that idea.
   const parts: { icon: SimpleIconName; value: string }[] = [];
@@ -1123,9 +1159,17 @@ function ChallengeBanner({ target }: { target: ChallengeTarget }) {
   if (target.mistakes != null) {
     parts.push({ icon: "mistake", value: String(target.mistakes) });
   }
-  const label = `Beat this run${
-    parts.length > 0 ? `: ${parts.map((p) => p.value).join(", ")}` : ""
-  }`;
+  // Spoken as whole facts. The visible numbers lean on their icons, which a
+  // screen reader cannot see: "Beat this run: 04:32, 2" told it nothing.
+  const label = [
+    t("challenge.beatThisRun"),
+    target.timeSeconds != null
+      ? t("challenge.targetTime", { time: formatSpokenDuration(target.timeSeconds) })
+      : null,
+    target.mistakes != null ? t("challenge.targetMistakes", { count: target.mistakes }) : null,
+  ]
+    .filter(Boolean)
+    .join(t("listSeparator"));
 
   return (
     <View
@@ -1135,7 +1179,7 @@ function ChallengeBanner({ target }: { target: ChallengeTarget }) {
     >
       <View className="flex-row items-center gap-1.5">
         <SimpleIcon name="target" tone="ink" size={15} />
-        <Text className="text-ink text-sm font-semibold">Beat this run</Text>
+        <Text className="text-ink text-sm font-semibold">{t("challenge.beatThisRun")}</Text>
       </View>
       {parts.map((part) => (
         <View key={part.icon} className="flex-row items-center gap-1.5">
@@ -1152,22 +1196,39 @@ function ChallengeBanner({ target }: { target: ChallengeTarget }) {
   );
 }
 
+/**
+ * The result line under the completion heading. "visible" is the compact form,
+ * "Easy · 04:32 · Mistakes: 2 · Hints: 1"; "spoken" is the same facts for a
+ * screen reader, which would read "·" as "dot" and the time as a clock time.
+ */
 function completionSummary(
   game: GameState,
   settings: { timerEnabled: boolean; mistakeTrackingEnabled: boolean },
   dailyTrack: DailyTrack | null,
+  form: "visible" | "spoken",
 ): string {
+  const spoken = form === "spoken";
   const parts = [
     dailyTrack != null ? dailyTrackName(dailyTrack) : difficultyLabel(game.difficulty),
   ];
   if (settings.timerEnabled) {
-    parts.push(formatDuration(game.elapsedSeconds));
+    parts.push(
+      spoken ? formatSpokenDuration(game.elapsedSeconds) : formatDuration(game.elapsedSeconds),
+    );
   }
   if (settings.mistakeTrackingEnabled) {
-    parts.push(`Mistakes: ${game.mistakes}`);
+    parts.push(
+      spoken
+        ? i18n.t("game.mistakesSpoken", { count: game.mistakes })
+        : i18n.t("game.summaryMistakes", { count: game.mistakes }),
+    );
   }
-  parts.push(`Hints: ${game.hintsUsed}`);
-  return parts.join(" · ");
+  parts.push(
+    spoken
+      ? i18n.t("game.hintsSpoken", { count: game.hintsUsed })
+      : i18n.t("game.summaryHints", { count: game.hintsUsed }),
+  );
+  return parts.join(i18n.t(spoken ? "listSeparator" : "common.dotSeparator"));
 }
 
 function OverlayButton({
@@ -1176,20 +1237,24 @@ function OverlayButton({
   primary,
   onPress,
   accessibilityLabel,
+  accessibilityHint,
   className,
 }: {
   icon: SimpleIconName;
   label: string;
   primary?: boolean;
   onPress: () => void;
-  accessibilityLabel: string;
+  /** Defaults to the visible label, which Voice Control needs to tap it. */
+  accessibilityLabel?: string;
+  accessibilityHint?: string;
   className?: string;
 }) {
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityHint={accessibilityHint}
       className={clsx(
         "w-full flex-row items-center justify-center gap-2 rounded-2xl py-4 active:opacity-80",
         primary ? "bg-primary" : "border-line bg-surface-muted border",

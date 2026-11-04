@@ -178,14 +178,16 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
     if (parsed.target.timeSeconds != null) {
       chips.push({
         label: formatDuration(parsed.target.timeSeconds),
-        spoken: t("landing.timeChip", { time: formatSpokenDuration(parsed.target.timeSeconds) }),
+        spoken: t("challenge.targetTime", {
+          time: formatSpokenDuration(parsed.target.timeSeconds),
+        }),
         icon: "timer",
       });
     }
     if (parsed.target.mistakes != null) {
       chips.push({
         label: String(parsed.target.mistakes),
-        spoken: t("landing.mistakesChip", { count: parsed.target.mistakes }),
+        spoken: t("challenge.targetMistakes", { count: parsed.target.mistakes }),
         icon: "mistake",
       });
     }
