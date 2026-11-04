@@ -70,6 +70,12 @@ type SudokuCellProps = {
    */
   flashNonce: number | null;
   onPress: (index: number) => void;
+  /**
+   * A display-only cell (the solution view). Screen readers hear text rather
+   * than a button, so a board of 81 cells that do nothing is not presented as
+   * 81 things to press.
+   */
+  readOnly?: boolean;
   // Pixel font sizes scaled to the cell; when omitted, fixed Tailwind sizes are
   // used (board renders at its container width with no measured size).
   fontSize?: number;
@@ -139,9 +145,10 @@ function SudokuCellComponent(props: SudokuCellProps) {
   return (
     <Pressable
       onPress={() => onPress(index)}
-      accessibilityRole="button"
+      disabled={props.readOnly}
+      accessibilityRole={props.readOnly ? "text" : "button"}
       accessibilityLabel={a11yLabel}
-      accessibilityState={{ selected: isSelected }}
+      accessibilityState={props.readOnly ? undefined : { selected: isSelected }}
       className={clsx(
         "flex-1 items-center justify-center",
         // An error cell keeps its red fill even while selected (error outranks

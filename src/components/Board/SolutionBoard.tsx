@@ -11,7 +11,8 @@ const NO_OP = () => {};
 
 /**
  * Read-only grid of a puzzle's full solution, drawn with the live board's cells.
- * Clues stay bold; every other cell shows its solved digit. Taps do nothing.
+ * Clues stay bold; every other cell shows its solved digit. Cells are read-only,
+ * so screen readers hear the numbers rather than 81 buttons that do nothing.
  */
 export function SolutionBoard({ givens, solution }: { givens: string; solution: string }) {
   return (
@@ -37,6 +38,7 @@ export function SolutionBoard({ givens, solution }: { givens: string; solution: 
                 isConflict={false}
                 flashNonce={null}
                 onPress={NO_OP}
+                readOnly
               />
             );
           })}

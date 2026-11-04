@@ -1,4 +1,10 @@
-import { formatClockTime, formatDateKey, formatNumber, formatPercent } from "./format";
+import {
+  formatClockTime,
+  formatDateKey,
+  formatNumber,
+  formatPercent,
+  formatSpokenDuration,
+} from "./format";
 
 // ICU versions differ on which space they use inside a formatted value (a plain
 // space, U+00A0 or U+202F before "AM" or "%"). Compare the visible text, not the
@@ -63,5 +69,25 @@ describe("formatNumber", () => {
     expect(formatNumber(1000, locale("en-US"))).toBe("1,000");
     expect(formatNumber(1000, locale("de-DE"))).toBe("1.000");
     expect(visible(formatNumber(1000, locale("fr-FR")))).toBe("1 000");
+  });
+});
+
+describe("formatSpokenDuration", () => {
+  it("reads a time as words, with units, for screen readers", () => {
+    expect(formatSpokenDuration(272)).toBe("4 minutes 32 seconds");
+    expect(formatSpokenDuration(3725)).toBe("1 hour 2 minutes 5 seconds");
+  });
+
+  it("uses the singular for one of anything", () => {
+    expect(formatSpokenDuration(61)).toBe("1 minute 1 second");
+  });
+
+  it("leaves out zero parts", () => {
+    expect(formatSpokenDuration(120)).toBe("2 minutes");
+    expect(formatSpokenDuration(3600)).toBe("1 hour");
+  });
+
+  it("says 0 seconds rather than nothing", () => {
+    expect(formatSpokenDuration(0)).toBe("0 seconds");
   });
 });

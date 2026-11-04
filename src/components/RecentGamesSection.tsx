@@ -3,6 +3,7 @@ import type { ViewInstance } from "react-native";
 
 import { clsx } from "clsx";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AccessibilityInfo,
   findNodeHandle,
@@ -30,6 +31,8 @@ import {
   difficultyLabel,
 } from "@/domain/sudoku/difficultyPresentation";
 import { formatDuration } from "@/domain/time";
+import i18n from "@/i18n";
+import { formatSpokenDuration } from "@/i18n/format";
 import { haptics } from "@/services/haptics";
 import { Pressable, Text, View } from "@/tw";
 import { Animated } from "@/tw/animated";
@@ -50,14 +53,18 @@ type RecentGamesSectionProps = {
   onOpen: (game: RecentGame) => void;
 };
 
-const FILTERS: readonly { value: RecentGameFilter; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "daily", label: "Daily" },
-  { value: "easy", label: "Easy" },
-  { value: "medium", label: "Medium" },
-  { value: "hard", label: "Hard" },
-  { value: "expert", label: "Expert" },
-];
+const FILTERS: readonly RecentGameFilter[] = ["all", "daily", "easy", "medium", "hard", "expert"];
+
+/** Evaluated on render, not stored, so the labels follow the current language. */
+function filterLabel(filter: RecentGameFilter): string {
+  if (filter === "all") {
+    return i18n.t("recent.filterAll");
+  }
+  if (filter === "daily") {
+    return i18n.t("recent.filterDaily");
+  }
+  return difficultyLabel(filter);
+}
 
 const ROW_ENTER = FadeIn.duration(180).reduceMotion(ReduceMotion.System);
 const ROW_EXIT = FadeOut.duration(120).reduceMotion(ReduceMotion.System);
@@ -112,8 +119,8 @@ export function RecentGamesSection({
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [filterAnchor, setFilterAnchor] = useState<FilterAnchor | null>(null);
   const contentOpacity = useSharedValue(1);
-  const selectedFilterLabel =
-    FILTERS.find((item) => item.value === filter)?.label ?? FILTERS[0].label;
+  const { t } = useTranslation();
+  const selectedFilterLabel = filterLabel(filter);
 
   useEffect(() => {
     // oxlint-disable-next-line react/immutability -- assigning `.value` is Reanimated's documented API for driving a shared value
@@ -181,18 +188,25 @@ export function RecentGamesSection({
           maxFontSizeMultiplier={1.5}
           className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
         >
-          Recent Games
+          {t("recent.title")}
         </Text>
         <View className="flex-row items-center gap-2">
-          <Text maxFontSizeMultiplier={1.5} className="text-ink-soft text-sm">
-            Filter
+          {/* The trigger's own label already says "Filter", so this is visual only. */}
+          <Text
+            accessible={false}
+            importantForAccessibility="no"
+            maxFontSizeMultiplier={1.5}
+            className="text-ink-soft text-sm"
+          >
+            {t("recent.filter")}
           </Text>
           <NativePressable
             ref={triggerRef}
             onPress={openFilterMenu}
             accessibilityRole="button"
-            accessibilityLabel={`Filter recent games, ${selectedFilterLabel} selected`}
-            accessibilityHint="Opens the recent games filter menu"
+            accessibilityLabel={t("recent.filterLabel")}
+            accessibilityValue={{ text: selectedFilterLabel }}
+            accessibilityHint={t("recent.filterHint")}
             accessibilityState={{ expanded: filterMenuOpen }}
             hitSlop={6}
             style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
@@ -246,14 +260,14 @@ export function RecentGamesSection({
               contentInsetAdjustmentBehavior="never"
             >
               {FILTERS.map((item, index) => {
-                const selected = item.value === filter;
+                const selected = item === filter;
                 return (
                   <NativePressable
                     ref={(node) => {
-                      optionRefs.current[item.value] = node;
+                      optionRefs.current[item] = node;
                     }}
-                    key={item.value}
-                    onPress={() => selectFilter(item.value)}
+                    key={item}
+                    onPress={() => selectFilter(item)}
                     accessibilityRole="menuitem"
                     accessibilityState={{ selected }}
                     style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
@@ -271,7 +285,7 @@ export function RecentGamesSection({
                           selected ? "text-primary font-semibold" : "text-ink font-medium",
                         )}
                       >
-                        {item.label}
+                        {filterLabel(item)}
                       </Text>
                       {selected ? <SimpleIcon name="check" tone="primary" size={17} /> : null}
                     </View>
@@ -309,28 +323,33 @@ export function RecentGamesSection({
             <View className="border-line bg-surface items-center gap-2 rounded-2xl border px-4 py-5">
               <Text accessibilityLiveRegion="polite" className="text-ink-soft text-center">
                 {loading
-                  ? "Loading recent games…"
+                  ? t("recent.loading")
                   : error
-                    ? "Couldn’t load recent games"
-                    : `No ${filter === "all" ? "" : `${filter} `}games yet`}
+                    ? t("recent.loadError")
+                    : filter === "all"
+                      ? t("recent.empty")
+                      : t("recent.emptyFiltered", { filter: selectedFilterLabel })}
               </Text>
               {!loading && error && onRetry ? (
                 <Pressable
                   onPress={onRetry}
                   accessibilityRole="button"
-                  accessibilityLabel="Retry loading recent games"
+                  accessibilityLabel={t("common.retry")}
+                  accessibilityHint={t("recent.retryHint")}
                   className="px-3 py-1 active:opacity-70"
                 >
-                  <Text className="text-primary text-base font-semibold">Retry</Text>
+                  <Text className="text-primary text-base font-semibold">{t("common.retry")}</Text>
                 </Pressable>
               ) : !loading && filter !== "all" ? (
                 <Pressable
                   onPress={() => changeFilter("all")}
                   accessibilityRole="button"
-                  accessibilityLabel="Show all recent games"
+                  accessibilityLabel={t("recent.showAll")}
                   className="px-3 py-1 active:opacity-70"
                 >
-                  <Text className="text-primary text-base font-semibold">Show all games</Text>
+                  <Text className="text-primary text-base font-semibold">
+                    {t("recent.showAll")}
+                  </Text>
                 </Pressable>
               ) : null}
             </View>
@@ -342,14 +361,15 @@ export function RecentGamesSection({
           onPress={onShowMore}
           disabled={loading}
           accessibilityRole="button"
-          accessibilityLabel="Show 10 more recent games"
+          accessibilityLabel={t("recent.showMoreLabel")}
+          accessibilityState={{ busy: loading, disabled: loading }}
           className={clsx(
             "border-line bg-surface items-center rounded-2xl border px-4 py-3 active:opacity-70",
             loading && "opacity-50",
           )}
         >
           <Text className="text-primary text-base font-semibold">
-            {loading ? "Loading…" : "Show 10 more"}
+            {loading ? t("common.loading") : t("recent.showMore")}
           </Text>
         </Pressable>
       ) : null}
@@ -369,18 +389,27 @@ function RecentGameRow({
   const title = game.dailyTrack
     ? dailyTrackName(game.dailyTrack)
     : difficultyLabel(game.difficulty);
-  const details = [
-    game.dateKey
-      ? formatHistoryDate(`${game.dateKey}T12:00:00`)
-      : formatHistoryDate(game.completedAt),
-  ];
+  const { t } = useTranslation();
+  const date = game.dateKey
+    ? formatHistoryDate(`${game.dateKey}T12:00:00`)
+    : formatHistoryDate(game.completedAt);
+  // The visible line and the spoken label carry the same facts, but a screen
+  // reader needs the time as words: "04:32" is read as a clock time.
+  const details = [date];
+  const spoken = [date];
   if (settings.timerEnabled) {
     details.push(formatDuration(game.elapsedSeconds));
+    spoken.push(formatSpokenDuration(game.elapsedSeconds));
   }
   if (settings.mistakeTrackingEnabled) {
-    details.push(`${game.mistakes} ${game.mistakes === 1 ? "mistake" : "mistakes"}`);
+    const mistakes = t("recent.mistakes", { count: game.mistakes });
+    details.push(mistakes);
+    spoken.push(mistakes);
   }
-  details.push(`${game.hintsUsed} ${game.hintsUsed === 1 ? "hint" : "hints"}`);
+  const hints = t("recent.hints", { count: game.hintsUsed });
+  details.push(hints);
+  spoken.push(hints);
+  const spokenDetails = spoken.join(t("listSeparator"));
 
   return (
     <Pressable
@@ -388,9 +417,12 @@ function RecentGameRow({
       disabled={!game.canReopen}
       accessibilityRole="button"
       accessibilityState={{ disabled: !game.canReopen }}
-      accessibilityLabel={`${title}, ${details.join(", ")}${
-        game.canReopen ? ", view solved board" : ", summary only"
-      }`}
+      accessibilityLabel={
+        game.canReopen
+          ? t("recent.rowLabel", { title, details: spokenDetails })
+          : t("recent.rowLabelSummaryOnly", { title, details: spokenDetails })
+      }
+      accessibilityHint={game.canReopen ? t("recent.rowHint") : undefined}
       className={clsx(
         "border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-3",
         game.canReopen ? "active:opacity-70" : "opacity-60",
@@ -401,7 +433,7 @@ function RecentGameRow({
         <Text className="text-ink text-base font-medium">{title}</Text>
         <Text className="text-ink-soft text-sm tabular-nums">{details.join(" · ")}</Text>
         {game.canReopen ? null : (
-          <Text className="text-ink-dim text-xs">Previous run · summary only</Text>
+          <Text className="text-ink-dim text-xs">{t("recent.summaryOnly")}</Text>
         )}
       </View>
       {game.canReopen ? <SimpleIcon name="forward" tone="muted" size={20} /> : null}

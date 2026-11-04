@@ -1,6 +1,6 @@
 import { reminderHourMinute } from "@/domain/reminder";
 
-import { getCurrentLocale, type ResolvedLocale } from "./index";
+import i18n, { getCurrentLocale, type ResolvedLocale } from "./index";
 
 /**
  * Locale-aware formatting for anything shown to the player. Every function
@@ -57,4 +57,27 @@ export function formatPercent(percent: number, locale: FormatLocale = getCurrent
 /** A count with the locale's digit grouping: "1,000", "1.000", "1 000". */
 export function formatNumber(value: number, locale: FormatLocale = getCurrentLocale()): string {
   return new Intl.NumberFormat(locale.formatTag).format(value);
+}
+
+/**
+ * A duration as words for screen readers: "4 minutes 32 seconds". The visible
+ * "04:32" is read as a clock time ("four thirty-two") or digit by digit, with no
+ * unit. Zero parts are left out, except that no time at all reads "0 seconds".
+ */
+export function formatSpokenDuration(totalSeconds: number): string {
+  const safe = Math.max(0, Math.floor(totalSeconds));
+  const hours = Math.floor(safe / 3600);
+  const minutes = Math.floor((safe % 3600) / 60);
+  const seconds = safe % 60;
+  const parts: string[] = [];
+  if (hours > 0) {
+    parts.push(i18n.t("duration.hours", { count: hours }));
+  }
+  if (minutes > 0) {
+    parts.push(i18n.t("duration.minutes", { count: minutes }));
+  }
+  if (seconds > 0 || parts.length === 0) {
+    parts.push(i18n.t("duration.seconds", { count: seconds }));
+  }
+  return parts.join(i18n.t("duration.separator"));
 }

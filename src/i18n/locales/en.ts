@@ -41,6 +41,80 @@ export const en = {
   },
   common: {
     unknownDate: "Unknown date",
+    goBack: "Go back",
+    loading: "Loading…",
+    cancel: "Cancel",
+    retry: "Retry",
+    tryAgain: "Please try again.",
+  },
+  /** Spoken durations for screen readers, which read "04:32" as a clock time. */
+  duration: {
+    hours_one: "{{count}} hour",
+    hours_other: "{{count}} hours",
+    minutes_one: "{{count}} minute",
+    minutes_other: "{{count}} minutes",
+    seconds_one: "{{count}} second",
+    seconds_other: "{{count}} seconds",
+    /** Joins the parts: "4 minutes 32 seconds". Japanese uses none. */
+    separator: " ",
+  },
+  /** Joins items read aloud as a list: "Easy, Nov 4, 12 minutes". */
+  listSeparator: ", ",
+  numberPad: {
+    number: "Number {{number}}",
+    remaining_one: "Number {{number}}, {{count}} remaining",
+    remaining_other: "Number {{number}}, {{count}} remaining",
+    /** Screen-reader hint in number-first mode, where a number is picked first. */
+    placeHint: "Then tap cells to place it",
+  },
+  controls: {
+    undo: "Undo",
+    redo: "Redo",
+    erase: "Erase",
+    notes: "Notes",
+    hint: "Hint",
+    /** Visible label while hints are cooling down. */
+    hintCooldown: "Hint {{seconds}}s",
+    hintCooldownHint_one: "Available in {{count}} second",
+    hintCooldownHint_other: "Available in {{count}} seconds",
+    /** Screen-reader hint in number-first mode, where Erase is armed first. */
+    eraseHint: "Then tap cells to erase them",
+  },
+  inputMode: {
+    cell: "Cell-first",
+    number: "Number-first",
+    label: "Input mode: {{mode}}",
+    switchHint: "Switches to {{mode}}",
+  },
+  recent: {
+    title: "Recent games",
+    filter: "Filter",
+    filterAll: "All",
+    filterDaily: "Daily puzzles",
+    filterLabel: "Filter recent games",
+    filterHint: "Opens a menu of filters",
+    loading: "Loading recent games…",
+    loadError: "Couldn't load recent games",
+    retryHint: "Loads your recent games again",
+    // "Completed" matters: an unfinished game in this category may still exist.
+    empty: "No completed games yet",
+    emptyFiltered: "No completed games in {{filter}} yet",
+    showAll: "Show all games",
+    showMore: "Show more",
+    showMoreLabel: "Show more recent games",
+    mistakes_one: "{{count}} mistake",
+    mistakes_other: "{{count}} mistakes",
+    hints_one: "{{count}} hint",
+    hints_other: "{{count}} hints",
+    /** Shown on a row whose board was replaced by a later run of the same puzzle. */
+    summaryOnly: "Previous run · summary only",
+    rowLabel: "{{title}}, {{details}}",
+    rowLabelSummaryOnly: "{{title}}, {{details}}, previous run, summary only",
+    rowHint: "Opens this result",
+  },
+  ads: {
+    sponsored: "Sponsored",
+    removeAds: "Remove ads",
   },
   share: {
     headingPuzzle: "Sudoku · {{difficulty}}",

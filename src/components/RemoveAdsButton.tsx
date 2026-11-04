@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { SimpleIcon } from "@/components/SimpleIcon";
 import { ENTITLEMENT_REMOVE_ADS, IAP_ENABLED } from "@/domain/entitlements";
@@ -26,6 +27,7 @@ export function RemoveAdsButton({
   const isPremium = useEntitlementStore((s) => s.entitlements[ENTITLEMENT_REMOVE_ADS] === true);
   const purchaseRemoveAds = useEntitlementStore((s) => s.purchaseRemoveAds);
   const [busy, setBusy] = useState(false);
+  const { t } = useTranslation();
 
   // IAP disabled for v1.0 (stubbed purchases) — render nothing anywhere.
   if (!IAP_ENABLED || isPremium) {
@@ -51,11 +53,12 @@ export function RemoveAdsButton({
         onPress={onPress}
         disabled={busy}
         accessibilityRole="button"
-        accessibilityLabel="Remove ads"
+        accessibilityState={{ busy, disabled: busy }}
+        accessibilityLabel={t("ads.removeAds")}
         className={clsx("items-center py-1 active:opacity-60", busy && "opacity-50")}
       >
         <Text className="text-ink-soft text-sm font-medium underline">
-          {busy ? "Loading…" : "Remove ads"}
+          {busy ? t("common.loading") : t("ads.removeAds")}
         </Text>
       </Pressable>
     );
@@ -66,7 +69,8 @@ export function RemoveAdsButton({
       onPress={onPress}
       disabled={busy}
       accessibilityRole="button"
-      accessibilityLabel="Remove ads"
+      accessibilityState={{ busy, disabled: busy }}
+      accessibilityLabel={t("ads.removeAds")}
       className={clsx(
         "flex-row items-center justify-center gap-2 rounded-2xl border border-primary py-4 active:opacity-80",
         busy && "opacity-50",
@@ -74,7 +78,7 @@ export function RemoveAdsButton({
     >
       <SimpleIcon name="plus" tone="primary" />
       <Text className="text-primary text-base font-semibold">
-        {busy ? "Loading…" : "Remove Ads"}
+        {busy ? t("common.loading") : t("ads.removeAds")}
       </Text>
     </Pressable>
   );

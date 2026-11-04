@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Image, StyleSheet } from "react-native";
 import {
   NativeAd,
@@ -30,6 +31,7 @@ export function NativeAdCard({
   unitId?: string;
 }) {
   const isPremium = useEntitlementStore((s) => s.entitlements[ENTITLEMENT_REMOVE_ADS] === true);
+  const { t } = useTranslation();
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
 
   useEffect(() => {
@@ -79,7 +81,7 @@ export function NativeAdCard({
       <View
         className={clsx("border-line bg-surface-muted gap-2 rounded-2xl border p-3", className)}
       >
-        <Text className="text-ink-soft text-xs font-semibold uppercase">Sponsored</Text>
+        <Text className="text-ink-soft text-xs font-semibold uppercase">{t("ads.sponsored")}</Text>
         <View className="flex-row items-center gap-3">
           {nativeAd.icon ? (
             <NativeAsset assetType={NativeAssetType.ICON}>

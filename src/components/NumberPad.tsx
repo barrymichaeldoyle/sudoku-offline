@@ -1,5 +1,6 @@
 import { clsx } from "clsx";
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { useWindowDimensions } from "react-native";
 import { Keyframe, ReduceMotion } from "react-native-reanimated";
 
@@ -26,6 +27,7 @@ const LOCKED_SHAKE = new Keyframe({
   .reduceMotion(ReduceMotion.System);
 
 export function NumberPad() {
+  const { t } = useTranslation();
   const game = useGameStore((s) => s.game);
   const inputMode = useSettingsStore((s) => s.settings.inputMode);
   const selectedNumber = useGameStore((s) => s.selectedNumber);
@@ -81,8 +83,11 @@ export function NumberPad() {
                 disabled={locked}
                 accessibilityRole="button"
                 accessibilityLabel={
-                  showRemainingCounts ? `Number ${num}, ${left} remaining` : `Number ${num}`
+                  showRemainingCounts
+                    ? t("numberPad.remaining", { number: num, count: left })
+                    : t("numberPad.number", { number: num })
                 }
+                accessibilityHint={inputMode === "number" ? t("numberPad.placeHint") : undefined}
                 accessibilityState={{ selected: isSelected, disabled: locked }}
                 className={clsx(
                   "items-center justify-center rounded-xl",
