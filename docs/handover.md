@@ -1,6 +1,6 @@
 # Offline Sudoku — Current Handover
 
-Living implementation and release-status summary. Last updated: 2026-07-28.
+Living implementation and release-status summary. Last updated: 2026-11-05.
 
 Historical MVP decisions remain in [`mvp-handoff.md`](./mvp-handoff.md), but
 this file is the source of truth for what exists now. Product and growth work is
@@ -10,11 +10,14 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 
 - Product name: **Offline Sudoku**.
 - Installed home-screen name: **Sudoku**.
-- Version: `1.1.3`.
+- Live version: `1.1.3` on the App Store. `1.2.0` is committed and not yet
+  submitted (logic-only puzzles, five languages, solution view, VoiceOver and
+  window-size layout work).
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
 - Release mode: manual after approval (`automaticRelease: false`).
-- Android: configured at the Expo app level but not prepared for Play release.
+- Android: production AdMob units and Play Console declarations are done; the
+  first upload, Play Billing product and listing remain.
 - No backend or account system. Core play and persistence are offline-first.
 
 See [`APP_STORE_LAUNCH.md`](./APP_STORE_LAUNCH.md) for the operational release
@@ -22,10 +25,10 @@ checklist.
 
 ## How to work in this repo
 
-- Read the exact Expo SDK 57 documentation before changing native or Expo APIs:
-  https://docs.expo.dev/versions/v57.0.0/.
-- Use pnpm. The stack is Expo SDK 57, Expo Router, React 19.2, React Native
-  0.86, TypeScript, Zustand, SQLite, Tailwind 4, NativeWind 5, and
+- Read the exact Expo SDK 58 documentation before changing native or Expo APIs:
+  https://docs.expo.dev/versions/v58.0.0/.
+- Use pnpm. The stack is Expo SDK 58, Expo Router, React 19.3, React Native
+  0.88, TypeScript, Zustand, SQLite, Tailwind 4, NativeWind 5, and
   `react-native-css`.
 - Use wrapped components from `src/tw`; plain React Native components do not
   receive `className` at runtime.
@@ -82,8 +85,8 @@ Hints remain available offline when an ad cannot load.
 
 - `react-native-google-mobile-ads` is integrated.
 - iOS uses production app/ad unit IDs and requests non-personalized ads.
-- Android deliberately uses Google test IDs until its AdMob app and placements
-  are created.
+- Android uses its own production AdMob app and three ad units. Register test
+  devices through `EXPO_PUBLIC_AD_TEST_DEVICE_IDS` before tapping ads.
 - `expo-iap` backs the non-consumable
   `com.barrymichaeldoyle.sudokuoffline.remove_ads` product.
 - `IAP_ENABLED` is `true`; purchase and restore surfaces are visible to eligible
@@ -109,11 +112,23 @@ Hints remain available offline when an ad cannot load.
 - Reduce Motion suppresses confetti and the existing board/control animations
   use reduced-motion-aware helpers.
 
+### Localization and layout
+
+- i18next with a typed English catalog in `src/i18n/locales/`; German, French,
+  Spanish and Japanese are typed against it, and missing keys fall back to
+  English. Japanese says ナンプレ, not the trademarked 数独.
+- Hermes has no `Intl.PluralRules`, so `@formatjs/intl-pluralrules` is
+  polyfilled. Times, dates, percentages and numbers go through the Intl helpers.
+- `useLayoutSize` decides layout from the window, not the device or
+  orientation: `large` (iPad type), `sideBySide` (board beside the controls),
+  and compact chrome on short windows. This covers iPhone Duo folding and iPad
+  multitasking windows.
+
 ### Dependency security
 
 - Exact patch-level transitive overrides in `pnpm-workspace.yaml` remediate the
   current Expo/Jest toolchain advisories without upgrading beyond the Expo SDK
-  57 compatibility set.
+  58 compatibility set.
 - Run `pnpm audit` after dependency changes and follow the removal policy in
   [`DECISIONS.md`](./DECISIONS.md) rather than leaving obsolete overrides.
 
@@ -139,12 +154,13 @@ details.
 
 - EAS Metadata reads localized Apple listing data from `store/locales/*.json`
   through `store.config.js`.
-- Only `en-US` exists today.
+- Listings exist for en-US, de-DE, fr-FR, es-ES, es-MX (copy of es-ES) and ja.
 - Store screenshots are generated from deterministic seeded app states. See
   [`APP_STORE_LAUNCH.md`](./APP_STORE_LAUNCH.md#generating-store-screenshots).
-- The next release metadata highlights simplified hints and Recent Games. Its
-  six-shot iPhone and iPad sets were captured from a Release simulator build,
-  visually reviewed, and encoded without alpha channels.
+- `pnpm capture:screenshots` captures six iPhone and six iPad shots per store
+  language from a Release simulator build into
+  `assets/store/screenshots/<locale>/`. Captions live in
+  `scripts/store-screenshot-captions.mjs`.
 - `pnpm metadata:check` enforces Apple copy limits, a 100-byte keyword field, and
   the store copy punctuation rule.
 - Universal links use `sudokuoffline.expo.app`; installed users open the exact
@@ -155,8 +171,10 @@ details.
 - Product events are not available for funnel or retention analysis beyond the
   device-local queue.
 - There is no achievement system.
-- The app and store listing have no non-English localization.
-- Android production ads, Play Billing, listing, compliance forms, submission
+- Translations are AI-made and have not had a fluent review.
+- The iPhone Duo layout is unit-tested and checked on iPhone SE and iPad
+  windows, but not on a Duo simulator (needs Xcode 27.1) or device.
+- Android Play Billing, listing, compliance forms, submission
   profile, and platform QA are incomplete.
 - Planned streak restore and challenge archive are not built; see
   [`retention-monetization.md`](./retention-monetization.md).
