@@ -1,11 +1,11 @@
 import { clsx } from "clsx";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions } from "react-native";
 import { Keyframe, ReduceMotion } from "react-native-reanimated";
 
 import { isDigitCompleted } from "@/domain/sudoku/board";
 import { BOARD_SIZE } from "@/domain/sudoku/types";
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import { useGameStore } from "@/state/useGameStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, Text, View } from "@/tw";
@@ -26,7 +26,11 @@ const LOCKED_SHAKE = new Keyframe({
   .duration(280)
   .reduceMotion(ReduceMotion.System);
 
-export function NumberPad() {
+/**
+ * `grid` lays the nine numbers out 3 by 3 for a narrow side column (the board
+ * beside the controls, on a wide but short window). The default is one row.
+ */
+export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
   const { t } = useTranslation();
   const game = useGameStore((s) => s.game);
   const inputMode = useSettingsStore((s) => s.settings.inputMode);
@@ -37,7 +41,7 @@ export function NumberPad() {
   const completed = game?.status === "completed";
   const showRemainingCounts = useSettingsStore((s) => s.settings.showRemainingCounts);
   const disableCompletedNumbers = useSettingsStore((s) => s.settings.disableCompletedNumbers);
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
 
   const remaining = useMemo(() => {
     const counts = Array.from({ length: BOARD_SIZE + 1 }, () => BOARD_SIZE);
@@ -59,76 +63,93 @@ export function NumberPad() {
     [game],
   );
 
-  return (
-    <View className="flex-row justify-between gap-1.5">
-      {NUMBERS.map((num) => {
-        const isSelected = inputMode === "number" && selectedNumber === num;
-        const left = Math.max(0, remaining[num]);
-        // Only dim/lock a completed digit when the player opted in; otherwise
-        // it stays a normal, tappable button.
-        const isComplete = completedDigits[num - 1];
-        const locked = completed || (disableCompletedNumbers && isComplete);
-        const isFlashing = lockedFlash?.digit === num;
-        return (
-          <View key={num} className="flex-1">
-            {/* Remounting on the flash nonce replays the entering shake, so
+  const renderNumber = (num: number) => {
+    const isSelected = inputMode === "number" && selectedNumber === num;
+    const left = Math.max(0, remaining[num]);
+    // Only dim/lock a completed digit when the player opted in; otherwise
+    // it stays a normal, tappable button.
+    const isComplete = completedDigits[num - 1];
+    const locked = completed || (disableCompletedNumbers && isComplete);
+    const isFlashing = lockedFlash?.digit === num;
+    return (
+      <View key={num} className="flex-1">
+        {/* Remounting on the flash nonce replays the entering shake, so
                 every rejected keystroke shakes again — even the same digit
                 twice in a row. */}
-            <Animated.View
-              key={isFlashing ? `flash-${lockedFlash.nonce}` : "static"}
-              entering={isFlashing ? LOCKED_SHAKE : undefined}
+        <Animated.View
+          key={isFlashing ? `flash-${lockedFlash.nonce}` : "static"}
+          entering={isFlashing ? LOCKED_SHAKE : undefined}
+        >
+          <Pressable
+            onPress={() => pressNumber(num)}
+            disabled={locked}
+            accessibilityRole="button"
+            accessibilityLabel={
+              showRemainingCounts
+                ? t("numberPad.remaining", { number: num, count: left })
+                : t("numberPad.number", { number: num })
+            }
+            accessibilityHint={inputMode === "number" ? t("numberPad.placeHint") : undefined}
+            accessibilityState={{ selected: isSelected, disabled: locked }}
+            className={clsx(
+              "items-center justify-center rounded-xl",
+              large
+                ? showRemainingCounts
+                  ? "py-4"
+                  : "py-6"
+                : showRemainingCounts
+                  ? "py-2"
+                  : "py-3.5",
+              isSelected ? "bg-primary" : "bg-surface-muted",
+              locked && "opacity-40",
+            )}
+          >
+            <Text
+              allowFontScaling={false}
+              className={clsx(
+                "font-semibold leading-tight",
+                large ? "text-4xl" : "text-2xl",
+                isSelected ? "text-on-primary" : locked ? "text-ink-soft" : "text-ink",
+              )}
             >
-              <Pressable
-                onPress={() => pressNumber(num)}
-                disabled={locked}
-                accessibilityRole="button"
-                accessibilityLabel={
-                  showRemainingCounts
-                    ? t("numberPad.remaining", { number: num, count: left })
-                    : t("numberPad.number", { number: num })
-                }
-                accessibilityHint={inputMode === "number" ? t("numberPad.placeHint") : undefined}
-                accessibilityState={{ selected: isSelected, disabled: locked }}
+              {num}
+            </Text>
+            {showRemainingCounts ? (
+              <Text
+                allowFontScaling={false}
                 className={clsx(
-                  "items-center justify-center rounded-xl",
-                  large
-                    ? showRemainingCounts
-                      ? "py-4"
-                      : "py-6"
-                    : showRemainingCounts
-                      ? "py-2"
-                      : "py-3.5",
-                  isSelected ? "bg-primary" : "bg-surface-muted",
-                  locked && "opacity-40",
+                  "font-semibold leading-none",
+                  large ? "text-sm" : "text-[10px]",
+                  isSelected ? "text-on-primary" : locked ? "text-ink-dim" : "text-ink-soft",
                 )}
               >
-                <Text
-                  allowFontScaling={false}
-                  className={clsx(
-                    "font-semibold leading-tight",
-                    large ? "text-4xl" : "text-2xl",
-                    isSelected ? "text-on-primary" : locked ? "text-ink-soft" : "text-ink",
-                  )}
-                >
-                  {num}
-                </Text>
-                {showRemainingCounts ? (
-                  <Text
-                    allowFontScaling={false}
-                    className={clsx(
-                      "font-semibold leading-none",
-                      large ? "text-sm" : "text-[10px]",
-                      isSelected ? "text-on-primary" : locked ? "text-ink-dim" : "text-ink-soft",
-                    )}
-                  >
-                    {left}
-                  </Text>
-                ) : null}
-              </Pressable>
-            </Animated.View>
+                {left}
+              </Text>
+            ) : null}
+          </Pressable>
+        </Animated.View>
+      </View>
+    );
+  };
+
+  // The two layouts get distinct keys so switching between them (an iPhone Duo
+  // folding mid-game, an iPad rotating) remounts the pad. Reusing the views
+  // matched row container 3 with button 3, and button 6 likewise, leaving those
+  // two buttons stuck at a row's width after the switch.
+  if (grid) {
+    return (
+      <View key="grid" className="gap-1.5">
+        {[0, 3, 6].map((start) => (
+          <View key={`row-${start}`} className="flex-row gap-1.5">
+            {NUMBERS.slice(start, start + 3).map(renderNumber)}
           </View>
-        );
-      })}
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View key="row" className="flex-row justify-between gap-1.5">
+      {NUMBERS.map(renderNumber)}
     </View>
   );
 }

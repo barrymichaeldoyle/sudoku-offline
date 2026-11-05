@@ -28,6 +28,7 @@ import {
 import { NEW_GAME_DIFFICULTIES } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
 import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import i18n from "@/i18n";
 import { formatNumber, formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { announce } from "@/services/announce";
@@ -81,8 +82,8 @@ export default function StatsScreen() {
   const announceFilterResults = useRef(false);
   // Wide screens (iPad) use a wider column and a single 4-across stat row so the
   // content fills the canvas instead of floating as a narrow strip.
-  const { width, fontScale } = useWindowDimensions();
-  const large = width >= 700;
+  const { fontScale } = useWindowDimensions();
+  const { large } = useLayoutSize();
   const largeText = fontScale >= 1.6;
   const historyOnly = SCREENSHOT_MODE && view === "history";
 

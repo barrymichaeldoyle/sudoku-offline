@@ -1,8 +1,8 @@
 import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
-import { useWindowDimensions } from "react-native";
 
 import { SimpleIcon, type SimpleIconName } from "@/components/SimpleIcon";
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import { useGameStore } from "@/state/useGameStore";
 import { useHintCooldownRemaining } from "@/state/useHintCooldown";
 import { useSettingsStore } from "@/state/useSettingsStore";
@@ -31,7 +31,7 @@ function ControlButton({
   disabled,
   onPress,
 }: ControlButtonProps) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   return (
     <Pressable
       onPress={onPress}

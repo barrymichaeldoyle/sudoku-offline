@@ -2,6 +2,7 @@ import { clsx } from "clsx";
 import { useTranslation } from "react-i18next";
 import { useWindowDimensions } from "react-native";
 
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import { Text, View } from "@/tw";
 
 /**
@@ -55,7 +56,7 @@ export function Figure({
   hint?: string;
   tone?: "ink" | "primary";
 }) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   const { t } = useTranslation();
   const spoken = { label, value: spokenValue ?? value };
   return (
@@ -129,8 +130,8 @@ export function MeterRow({
   spoken?: string;
   first?: boolean;
 }) {
-  const { width, fontScale } = useWindowDimensions();
-  const large = width >= 700;
+  const { fontScale } = useWindowDimensions();
+  const { large } = useLayoutSize();
   const largeText = fontScale >= 1.4;
   const empty = count === 0;
   // Give a non-zero count a visible sliver even when its share rounds to ~0.

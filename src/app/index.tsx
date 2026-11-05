@@ -33,6 +33,7 @@ import {
 } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
 import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import i18n from "@/i18n";
 import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
@@ -54,9 +55,9 @@ export default function Home() {
   // fits without scrolling; taller phones keep the roomier layout. Wide screens
   // (iPad, ≥700pt) scale the brand mark and title up so they don't look small
   // inside the centered column.
-  const { width, height, fontScale } = useWindowDimensions();
+  const { height, fontScale } = useWindowDimensions();
   const compact = height < 720;
-  const large = width >= 700;
+  const { large } = useLayoutSize();
   const largeText = fontScale >= 1.6;
   // `daily=1` arrives from a daily-reminder notification tap (see
   // notificationService); it means "take me to today's Daily Puzzle".
@@ -504,7 +505,7 @@ function DifficultyRow({
  * drags a foreign palette into a warm, deliberately limited one.
  */
 function StreakChip({ count }: { count: number }) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   const { t } = useTranslation();
   return (
     <View className="bg-warning/25 flex-row items-baseline gap-1 rounded-full px-2.5 py-0.5">
@@ -534,7 +535,7 @@ function StreakChip({ count }: { count: number }) {
  * than the challenge looking like it lost its streak.
  */
 function ExtremeChip() {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   return (
     <View className="bg-difficulty-extreme/15 flex-row items-center rounded-full px-2 py-0.5">
       <Text
@@ -567,7 +568,7 @@ function DailyCard({
   disabled?: boolean;
   onPress: () => void;
 }) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   const { t } = useTranslation();
   const accent = DAILY_TRACK_DOT[track];
   const completed = progress.completed;
@@ -703,7 +704,7 @@ function MiniButton({
   icon: "stats" | "settings";
   onPress: () => void;
 }) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   return (
     <Pressable
       onPress={onPress}

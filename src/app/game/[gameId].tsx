@@ -35,6 +35,7 @@ import {
 } from "@/domain/sudoku/difficultyPresentation";
 import { NEW_GAME_DIFFICULTIES, type GameState } from "@/domain/sudoku/types";
 import { useAccessibilityFocus } from "@/hooks/useAccessibilityFocus";
+import { useLayoutSize } from "@/hooks/useLayoutSize";
 import i18n from "@/i18n";
 import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
@@ -82,14 +83,22 @@ export default function GameScreen() {
   const syncTimerFromSettings = useGameStore((s) => s.syncTimerFromSettings);
   const timerEnabled = useSettingsStore((s) => s.settings.timerEnabled);
   const progressBarEnabled = useSettingsStore((s) => s.settings.progressBarEnabled);
-  const { fontScale } = useWindowDimensions();
+  const { fontScale, width: windowWidth } = useWindowDimensions();
+  const { large, sideBySide, compactChrome } = useLayoutSize();
   const [boardArea, setBoardArea] = useState({ width: 0, height: 0 });
   // Reserve room for the input-mode toggle row above the grid, plus the progress
   // bar when it's shown, so the grid never gets clipped. Both rows are
   // text-driven, so the reservation grows with Dynamic Type up to the same 1.5x
   // ceiling the tw Text default caps at. Derived during render rather than in
   // onLayout so a text-size change resizes the board without a relayout.
-  const reserved = Math.round((44 + (progressBarEnabled ? 40 : 0)) * Math.min(fontScale, 1.5));
+  // When height is scarce the progress bar drops its label row (see GameProgressBar).
+  const progressRow = progressBarEnabled ? (compactChrome ? 16 : 40) : 0;
+  const reserved = Math.round((44 + progressRow) * Math.min(fontScale, 1.5));
+  // Wide and short (an unfolded iPhone Duo held sideways, iPad in landscape): the
+  // controls take a column beside the board, sized to stay comfortable to tap.
+  const sideColumnWidth = Math.round(
+    Math.min(Math.max(windowWidth * 0.36, 280), large ? 440 : 340),
+  );
   const boardSize = Math.floor(Math.min(boardArea.width, boardArea.height - reserved));
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
@@ -168,34 +177,42 @@ export default function GameScreen() {
           />
         </View>
         {beatTarget && game.status !== "completed" ? <ChallengeBanner target={beatTarget} /> : null}
-        <View
-          // Bottom-aligned so the grid→actions gap equals the actions→numbers
-          // gap (both the column's gap-3); leftover slack sits above the grid.
-          className="flex-1 items-center justify-end"
-          onLayout={(e) => {
-            const { width, height } = e.nativeEvent.layout;
-            setBoardArea((current) =>
-              current.width === width && current.height === height ? current : { width, height },
-            );
-          }}
-        >
-          {boardSize > 0 ? (
-            <View style={{ width: boardSize }} className="gap-2">
-              <GameProgressBar />
-              <View className="flex-row items-center justify-between">
-                <ResetButton disabled={!hasProgress} onPress={() => setShowResetConfirm(true)} />
-                <InputModeToggle />
+        <View className={sideBySide ? "flex-1 flex-row gap-4" : "flex-1 gap-3"}>
+          <View
+            // Bottom-aligned so the grid→actions gap equals the actions→numbers
+            // gap (both the column's gap-3); leftover slack sits above the grid.
+            // Beside the controls, the grid is centered in its column instead.
+            className={
+              sideBySide ? "flex-1 items-center justify-center" : "flex-1 items-center justify-end"
+            }
+            onLayout={(e) => {
+              const { width, height } = e.nativeEvent.layout;
+              setBoardArea((current) =>
+                current.width === width && current.height === height ? current : { width, height },
+              );
+            }}
+          >
+            {boardSize > 0 ? (
+              <View style={{ width: boardSize }} className="gap-2">
+                <GameProgressBar />
+                <View className="flex-row items-center justify-between">
+                  <ResetButton disabled={!hasProgress} onPress={() => setShowResetConfirm(true)} />
+                  <InputModeToggle />
+                </View>
+                <View style={{ width: boardSize, height: boardSize }}>
+                  <SudokuBoard size={boardSize} />
+                  {paused ? <PausedOverlay boardSize={boardSize} /> : null}
+                </View>
               </View>
-              <View style={{ width: boardSize, height: boardSize }}>
-                <SudokuBoard size={boardSize} />
-                {paused ? <PausedOverlay boardSize={boardSize} /> : null}
-              </View>
-            </View>
-          ) : null}
-        </View>
-        <View className="gap-3">
-          <GameControls />
-          <NumberPad />
+            ) : null}
+          </View>
+          <View
+            className={sideBySide ? "justify-center gap-3" : "gap-3"}
+            style={sideBySide ? { width: sideColumnWidth } : undefined}
+          >
+            <GameControls />
+            <NumberPad grid={sideBySide} />
+          </View>
         </View>
         {/* Sits inside the content column (not the Screen) so the header above
             can out-rank its scrim and stay tappable. */}
@@ -428,7 +445,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const timerEnabled = useSettingsStore((s) => s.settings.timerEnabled);
   const mistakeTrackingEnabled = useSettingsStore((s) => s.settings.mistakeTrackingEnabled);
   const elapsed = useElapsedSeconds();
-  const large = useWindowDimensions().width >= 700;
+  const { large, compactChrome } = useLayoutSize();
   const { t } = useTranslation();
 
   // Daily puzzles surface their track ("Daily Puzzle"/"Daily Challenge") in place
@@ -461,18 +478,99 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const levelValue =
     dailyTrack != null ? dailyTrackStatValue(dailyTrack) : difficultyLabel(game.difficulty);
 
+  // When height is scarce (a folded iPhone Duo, a small iPhone, or the board
+  // beside the controls on a wide screen) the stats move into
+  // the top bar in place of the title, giving the board the height the second
+  // row took. The title is redundant once you are playing.
+  // Stats are an evenly spaced label-above-value row: a small uppercase label
+  // over a bold value, each column centered. tabular-nums keeps the timer and
+  // mistakes from shifting.
+  const stats = (
+    <View className="flex-row">
+      <StatItem label={dailyTrack ? t("game.statDaily") : t("game.statDifficulty")}>
+        {/* The longest value here ("Challenge") has a third of the width to
+            live in, so at large text sizes it shrinks rather than wrapping
+            the whole stats row taller. */}
+        <Text
+          adjustsFontSizeToFit
+          numberOfLines={1}
+          minimumFontScale={0.7}
+          className={clsx("text-ink text-center font-bold", large ? "text-3xl" : "text-xl")}
+        >
+          {levelValue}
+        </Text>
+      </StatItem>
+      {timerEnabled ? (
+        <StatItem label={t("game.statTime")}>
+          <View className="flex-row items-center gap-2">
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              minimumFontScale={0.7}
+              className={clsx("text-ink font-bold", large ? "text-3xl" : "text-xl")}
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {formatDuration(elapsed)}
+            </Text>
+            {/* Toggles pause/resume while the game is live; once completed the
+                timer is frozen, so there's nothing to pause and the control is
+                dropped. (No reflow concern after a win.) */}
+            {game.status === "completed" ? null : (
+              <Pressable
+                onPress={running ? pause : resume}
+                disabled={hintInteractionActive}
+                accessibilityRole="button"
+                // The label stays the control's name; why it is unavailable goes
+                // in the hint rather than replacing the name with a status.
+                accessibilityLabel={running ? t("game.pause") : t("game.resume")}
+                accessibilityHint={
+                  hintInteractionActive ? t("game.pauseUnavailableHint") : undefined
+                }
+                accessibilityState={{ disabled: hintInteractionActive }}
+                className={clsx(
+                  "bg-surface-muted h-7 w-7 items-center justify-center rounded-full active:opacity-70",
+                  hintInteractionActive && "opacity-50",
+                )}
+              >
+                <SimpleIcon name={running ? "pause" : "play"} tone="muted" size={14} />
+              </Pressable>
+            )}
+          </View>
+        </StatItem>
+      ) : null}
+      {mistakeTrackingEnabled ? (
+        <StatItem label={t("game.statMistakes")}>
+          <Text
+            className={clsx(
+              "font-bold",
+              large ? "text-3xl" : "text-xl",
+              game.mistakes > 0 ? "text-danger" : "text-ink",
+            )}
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {game.mistakes}
+          </Text>
+        </StatItem>
+      ) : null}
+    </View>
+  );
+
   return (
-    <View className="gap-4">
+    <View className={compactChrome ? undefined : "gap-4"}>
       {/* Top bar: back · centered title · settings. The flex-1 side zones keep
           the title centered regardless of the two buttons' widths. */}
       <View className="flex-row items-center">
-        <View className="flex-1 items-start">
+        <View className={compactChrome ? "items-start" : "flex-1 items-start"}>
           <NavBackButton onPress={onBack} />
         </View>
-        <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>
-          {t("home.title")}
-        </Text>
-        <View className="flex-1 items-end">
+        {compactChrome ? (
+          <View className="flex-1">{stats}</View>
+        ) : (
+          <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>
+            {t("home.title")}
+          </Text>
+        )}
+        <View className={compactChrome ? "items-end" : "flex-1 items-end"}>
           <Pressable
             onPress={onSettings}
             accessibilityRole="button"
@@ -484,76 +582,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
         </View>
       </View>
 
-      {/* Stats as an evenly-spaced label-above-value row: a small uppercase
-          label over a bold value, each column centered. tabular-nums keeps the
-          timer/mistakes from shifting. */}
-      <View className="flex-row">
-        <StatItem label={dailyTrack ? t("game.statDaily") : t("game.statDifficulty")}>
-          {/* The longest value here ("Challenge") has a third of the width to
-              live in, so at large text sizes it shrinks rather than wrapping
-              the whole stats row taller. */}
-          <Text
-            adjustsFontSizeToFit
-            numberOfLines={1}
-            minimumFontScale={0.7}
-            className={clsx("text-ink text-center font-bold", large ? "text-3xl" : "text-xl")}
-          >
-            {levelValue}
-          </Text>
-        </StatItem>
-        {timerEnabled ? (
-          <StatItem label={t("game.statTime")}>
-            <View className="flex-row items-center gap-2">
-              <Text
-                adjustsFontSizeToFit
-                numberOfLines={1}
-                minimumFontScale={0.7}
-                className={clsx("text-ink font-bold", large ? "text-3xl" : "text-xl")}
-                style={{ fontVariant: ["tabular-nums"] }}
-              >
-                {formatDuration(elapsed)}
-              </Text>
-              {/* Toggles pause/resume while the game is live; once completed the
-                  timer is frozen, so there's nothing to pause and the control is
-                  dropped. (No reflow concern after a win.) */}
-              {game.status === "completed" ? null : (
-                <Pressable
-                  onPress={running ? pause : resume}
-                  disabled={hintInteractionActive}
-                  accessibilityRole="button"
-                  // The label stays the control's name; why it is unavailable goes
-                  // in the hint rather than replacing the name with a status.
-                  accessibilityLabel={running ? t("game.pause") : t("game.resume")}
-                  accessibilityHint={
-                    hintInteractionActive ? t("game.pauseUnavailableHint") : undefined
-                  }
-                  accessibilityState={{ disabled: hintInteractionActive }}
-                  className={clsx(
-                    "bg-surface-muted h-7 w-7 items-center justify-center rounded-full active:opacity-70",
-                    hintInteractionActive && "opacity-50",
-                  )}
-                >
-                  <SimpleIcon name={running ? "pause" : "play"} tone="muted" size={14} />
-                </Pressable>
-              )}
-            </View>
-          </StatItem>
-        ) : null}
-        {mistakeTrackingEnabled ? (
-          <StatItem label={t("game.statMistakes")}>
-            <Text
-              className={clsx(
-                "font-bold",
-                large ? "text-3xl" : "text-xl",
-                game.mistakes > 0 ? "text-danger" : "text-ink",
-              )}
-              style={{ fontVariant: ["tabular-nums"] }}
-            >
-              {game.mistakes}
-            </Text>
-          </StatItem>
-        ) : null}
-      </View>
+      {compactChrome ? null : stats}
     </View>
   );
 }
@@ -564,30 +593,35 @@ function GameProgressBar() {
   const game = useGameStore((s) => s.game);
   const enabled = useSettingsStore((s) => s.settings.progressBarEnabled);
   const { t } = useTranslation();
+  const { compactChrome } = useLayoutSize();
   if (!game || !enabled) {
     return null;
   }
   const percent = completionPercent(game.values, game.givens);
   return (
     <View className="gap-1.5 px-2">
-      <View
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-        className="flex-row items-center justify-between"
-      >
-        {/* Visual only: the bar below carries the same facts for screen readers,
+      {/* When height is scarce only the bar is shown: the label row costs height the
+          board needs, and the bar carries the same fact. */}
+      {compactChrome ? null : (
+        <View
+          accessibilityElementsHidden
+          importantForAccessibility="no-hide-descendants"
+          className="flex-row items-center justify-between"
+        >
+          {/* Visual only: the bar below carries the same facts for screen readers,
             so the label and percent are not read twice. The row is hidden as a
             View, because accessible={false} on a Text does not hide it on iOS. */}
-        <Text className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
-          {t("game.progress")}
-        </Text>
-        <Text
-          className="text-ink-soft text-xs font-semibold"
-          style={{ fontVariant: ["tabular-nums"] }}
-        >
-          {formatPercent(percent)}
-        </Text>
-      </View>
+          <Text className="text-ink-soft text-xs font-semibold tracking-widest uppercase">
+            {t("game.progress")}
+          </Text>
+          <Text
+            className="text-ink-soft text-xs font-semibold"
+            style={{ fontVariant: ["tabular-nums"] }}
+          >
+            {formatPercent(percent)}
+          </Text>
+        </View>
+      )}
       <View
         className="bg-surface-muted h-2 overflow-hidden rounded-full"
         accessibilityRole="progressbar"
@@ -604,7 +638,7 @@ function GameProgressBar() {
 /** One game stat: a small uppercase label above its value, centered and
  * equal-width so a row of them is evenly spaced. */
 function StatItem({ label, children }: PropsWithChildren<{ label: string }>) {
-  const large = useWindowDimensions().width >= 700;
+  const { large } = useLayoutSize();
   return (
     <View className="flex-1 items-center gap-0.5">
       <Text
