@@ -1,23 +1,26 @@
-// Build App Store marketing screenshots from raw device captures.
+// Build App Store marketing screenshots from raw device captures, per locale.
 //
-// Composites each real in-app capture (assets/store/screenshots/raw/) onto a
-// warm cream frame with a large caption, at the exact resolutions Apple
-// requires: iPhone 6.5" (1284x2778) and iPad 13" (2064x2752). These are the
-// sizes App Store Connect accepts in the respective upload slots.
+// Composites each real in-app capture (assets/store/screenshots/raw/<locale>/)
+// onto a warm cream frame with a large caption, at the exact resolutions Apple
+// requires: iPhone 6.5" (1284x2778) and iPad 13" (2064x2752). Output goes to
+// assets/store/screenshots/<locale>/<device>/, one folder per App Store
+// Connect localization. Captions live in store-screenshot-captions.mjs.
 //
 // Re-capture the raw sources from the simulators, then run: pnpm generate:screenshots
 // Style follows docs/DESIGN_GUIDELINES.md §20.2.
 
-import { access, mkdir, readdir, readFile, unlink, writeFile } from "node:fs/promises";
+import { access, cp, mkdir, readdir, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
 
+import { CAPTIONS, FONTS, SHARED_LOCALES, SHOT_NAMES } from "./store-screenshot-captions.mjs";
+
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
-const RAW = resolve(ROOT, "assets/store/screenshots/raw");
+const RAW_ROOT = resolve(ROOT, "assets/store/screenshots/raw");
 const OUT = resolve(ROOT, "assets/store/screenshots");
 
 const BG_TOP = "#FBF9F3"; // subtle warm gradient (top → bottom)
@@ -34,7 +37,8 @@ const RIM = "#53575F"; // thin outer edge highlight
 const SCREEN_EDGE = "#000000"; // subtle dark line where the screen meets the bezel
 const BUTTON = "#202329"; // side buttons
 
-const FONT = "Helvetica Neue, Helvetica, Arial, sans-serif";
+// Captions never run closer than this to the canvas edges.
+const CAPTION_MAX_WIDTH = 0.88;
 
 // Per-device canvas (the required App Store size), the raw capture size, and the
 // caption/device frame geometry.
@@ -56,41 +60,37 @@ const DEVICES = {
   },
 };
 
-// Each shot reuses the same raw filename across both devices (raw/<device>-<name>.png).
-const SHOTS = [
-  {
-    name: "1-game",
-    caption: "Clean, classic Sudoku",
-    subtitle: "Works offline, with no ads while you play",
-  },
-  {
-    name: "2-dark",
-    caption: "Easy on the eyes",
-    subtitle: "Dark mode for late-night solving",
-  },
-  { name: "3-stats", caption: "Build a daily streak", subtitle: "Track your times and progress" },
-  {
-    name: "4-home",
-    caption: "Pick up where you left off",
-    subtitle: "Four difficulties, plus a daily puzzle",
-  },
-  {
-    name: "5-hints",
-    caption: "A little help when stuck",
-    subtitle: "Reveal one correct cell and keep solving",
-  },
-  {
-    name: "6-history",
-    caption: "Review recent games",
-    subtitle: "Filter results and revisit solved boards",
-  },
-];
+/** The shots for one locale, with their caption and subtitle text. */
+function shotsFor(locale) {
+  return SHOT_NAMES.map((name) => {
+    const [caption, subtitle] = CAPTIONS[locale][name];
+    return { name, caption, subtitle };
+  });
+}
+
+/** Rendered width of a line of text, measured by resvg itself. */
+function textWidth(text, font, size, weight) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="6000" height="${size * 2}"><text x="10" y="${size * 1.5}" font-family="${font}" font-size="${size}" font-weight="${weight}">${escapeXml(text)}</text></svg>`;
+  const box = new Resvg(svg, { font: { loadSystemFonts: true } }).getBBox();
+  return box ? box.width : 0;
+}
+
+/**
+ * The largest size, up to `base`, at which the text fits the frame. German and
+ * French captions run longer than English, and a caption that touches the edge
+ * reads as a mistake.
+ */
+function fittedSize(text, font, base, weight, canvasWidth) {
+  const maxWidth = canvasWidth * CAPTION_MAX_WIDTH;
+  const width = textWidth(text, font, base, weight);
+  return width > maxWidth ? Math.floor((base * maxWidth) / width) : base;
+}
 
 function escapeXml(s) {
   return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function buildSvg(device, shot, dataUri) {
+function buildSvg(device, shot, dataUri, font) {
   const d = DEVICES[device];
   const { w, h } = d.canvas;
   const cx = w / 2;
@@ -108,9 +108,13 @@ function buildSvg(device, shot, dataUri) {
   const bodyR = fr.bodyRadius;
   const screenR = bodyR - fr.bezel; // concentric inner corners
 
-  const caption = `<text x="${cx}" y="${d.caption.top}" font-family="${FONT}" font-size="${d.caption.size}" font-weight="700" fill="${INK}" text-anchor="middle">${escapeXml(shot.caption)}</text>`;
+  const captionSize = fittedSize(shot.caption, font, d.caption.size, 700, w);
+  const caption = `<text x="${cx}" y="${d.caption.top}" font-family="${font}" font-size="${captionSize}" font-weight="700" fill="${INK}" text-anchor="middle">${escapeXml(shot.caption)}</text>`;
+  const subtitleSize = shot.subtitle
+    ? fittedSize(shot.subtitle, font, d.subtitle.size, 500, w)
+    : d.subtitle.size;
   const subtitle = shot.subtitle
-    ? `<text x="${cx}" y="${d.caption.top + d.subtitle.gap}" font-family="${FONT}" font-size="${d.subtitle.size}" font-weight="500" fill="${SOFT}" text-anchor="middle">${escapeXml(shot.subtitle)}</text>`
+    ? `<text x="${cx}" y="${d.caption.top + d.subtitle.gap}" font-family="${font}" font-size="${subtitleSize}" font-weight="500" fill="${SOFT}" text-anchor="middle">${escapeXml(shot.subtitle)}</text>`
     : "";
   // Short gold rule under the caption block — a small calm brand accent.
   const accentY = d.caption.top + d.subtitle.gap + Math.round(d.subtitle.size * 0.9);
@@ -180,66 +184,79 @@ function buildSvg(device, shot, dataUri) {
   </svg>`;
 }
 
+function checkCaptions() {
+  for (const [locale, shots] of Object.entries(CAPTIONS)) {
+    for (const name of SHOT_NAMES) {
+      const pair = shots[name];
+      if (!Array.isArray(pair) || pair.length !== 2) {
+        throw new Error(`${locale}: missing caption for ${name}`);
+      }
+      if (pair.some((text) => /\u2014|\s\u2013\s/.test(text))) {
+        throw new Error(`${locale} ${name}: captions must not use em dashes`);
+      }
+    }
+  }
+}
+
 async function main() {
+  checkCaptions();
+  const locales = Object.keys(CAPTIONS);
+
   // Validate the complete capture set before replacing any generated output.
-  // A partial simulator run should never leave the upload folder half-updated.
+  // A partial simulator run should never leave the upload folders half-updated.
   await Promise.all(
-    Object.keys(DEVICES).flatMap((device) =>
-      SHOTS.map((shot) => access(resolve(RAW, `${device}-${shot.name}.png`))),
+    locales.flatMap((locale) =>
+      Object.keys(DEVICES).flatMap((device) =>
+        SHOT_NAMES.map((name) => access(resolve(RAW_ROOT, locale, `${device}-${name}.png`))),
+      ),
     ),
   );
 
-  const rawEntries = await readdir(RAW, { withFileTypes: true });
-  for (const device of Object.keys(DEVICES)) {
-    const expectedRaw = new Set(SHOTS.map((shot) => `${device}-${shot.name}.png`));
-    for (const entry of rawEntries) {
-      if (
-        entry.isFile() &&
-        new RegExp(`^${device}-\\d+-.*\\.png$`).test(entry.name) &&
-        !expectedRaw.has(entry.name)
-      ) {
-        await unlink(resolve(RAW, entry.name));
+  let count = 0;
+  for (const locale of locales) {
+    const font = FONTS[locale] ?? FONTS.default;
+    for (const device of Object.keys(DEVICES)) {
+      const deviceOut = resolve(OUT, locale, device);
+      await mkdir(deviceOut, { recursive: true });
+      const expected = new Set(SHOT_NAMES.map((name) => `${name}.png`));
+      for (const entry of await readdir(deviceOut, { withFileTypes: true })) {
+        if (entry.isFile() && /^\d+-.*\.png$/.test(entry.name) && !expected.has(entry.name)) {
+          await unlink(resolve(deviceOut, entry.name));
+        }
+      }
+      for (const shot of shotsFor(locale)) {
+        const rawPath = resolve(RAW_ROOT, locale, `${device}-${shot.name}.png`);
+        const b64 = (await readFile(rawPath)).toString("base64");
+        const svg = buildSvg(device, shot, `data:image/png;base64,${b64}`, font);
+        const rendered = new Resvg(svg, {
+          font: { loadSystemFonts: true },
+          fitTo: { mode: "width", value: DEVICES[device].canvas.w },
+        })
+          .render()
+          .asPng();
+        // App Store Connect rejects screenshots with alpha channels, even when
+        // every pixel is visually opaque. Resvg emits RGBA PNGs, so flatten and
+        // encode each final asset as RGB.
+        const png = await sharp(rendered)
+          .flatten({ background: BG_TOP })
+          .removeAlpha()
+          .png()
+          .toBuffer();
+        await writeFile(resolve(deviceOut, `${shot.name}.png`), png);
+        count++;
       }
     }
+    console.log(`${locale}: ${Object.keys(DEVICES).length * SHOT_NAMES.length} screenshots`);
   }
 
-  let count = 0;
-  for (const device of Object.keys(DEVICES)) {
-    const deviceOut = resolve(OUT, device);
-    await mkdir(deviceOut, { recursive: true });
-    const expected = new Set(SHOTS.map((shot) => `${shot.name}.png`));
-    for (const entry of await readdir(deviceOut, { withFileTypes: true })) {
-      if (entry.isFile() && /^\d+-.*\.png$/.test(entry.name) && !expected.has(entry.name)) {
-        await unlink(resolve(deviceOut, entry.name));
-      }
-    }
-    for (const shot of SHOTS) {
-      const rawPath = resolve(RAW, `${device}-${shot.name}.png`);
-      const b64 = (await readFile(rawPath)).toString("base64");
-      const svg = buildSvg(device, shot, `data:image/png;base64,${b64}`);
-      const rendered = new Resvg(svg, {
-        font: { loadSystemFonts: true },
-        fitTo: { mode: "width", value: DEVICES[device].canvas.w },
-      })
-        .render()
-        .asPng();
-      // App Store Connect rejects screenshots with alpha channels, even when
-      // every pixel is visually opaque. Resvg emits RGBA PNGs, so flatten and
-      // encode each final asset as RGB.
-      const png = await sharp(rendered)
-        .flatten({ background: BG_TOP })
-        .removeAlpha()
-        .png()
-        .toBuffer();
-      const outPath = resolve(deviceOut, `${shot.name}.png`);
-      await writeFile(outPath, png);
-      console.log(
-        `${outPath.replace(`${ROOT}/`, "")}  (${DEVICES[device].canvas.w}x${DEVICES[device].canvas.h})`,
-      );
-      count++;
-    }
+  // Localizations that share another's screenshots get a copy, so every
+  // App Store Connect locale has its own folder to upload from.
+  for (const [locale, source] of Object.entries(SHARED_LOCALES)) {
+    await rm(resolve(OUT, locale), { recursive: true, force: true });
+    await cp(resolve(OUT, source), resolve(OUT, locale), { recursive: true });
+    console.log(`${locale}: copied from ${source}`);
   }
-  console.log(`Done -> ${count} screenshots in assets/store/screenshots/{iphone,ipad}`);
+  console.log(`Done -> ${count} screenshots in assets/store/screenshots/<locale>/{iphone,ipad}`);
 }
 
 main().catch((err) => {

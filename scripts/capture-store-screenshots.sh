@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 #
-# Capture the raw App Store screenshots on the iPhone/iPad simulators, then
-# composite the framed marketing images (scripts/generate-store-screenshots.mjs).
+# Capture the raw App Store screenshots on the iPhone/iPad simulators in every
+# store language, then composite the framed marketing images
+# (scripts/generate-store-screenshots.mjs).
 #
 # Self-sufficient: builds a Release simulator app with the hidden screenshot
 # routes enabled, boots the simulators if needed, installs that build, and
 # captures each route without Metro or development-client UI.
 #
 # It drives the hidden sudokuoffline://shots/* deep links (src/app/shots/) and
-# writes the raws to assets/store/screenshots/raw/, handling the simulator /
+# writes the raws to assets/store/screenshots/raw/<locale>/, handling the simulator /
 # devtools footguns that otherwise need manual taps:
 #   - pre-approves the custom URL scheme so SpringBoard never asks
 #     "Open in Sudoku?" (respring only when the approval was missing)
@@ -23,10 +24,26 @@ cd "$(dirname "$0")/.."
 
 BUNDLE_ID="com.barrymichaeldoyle.sudokuoffline"
 SCHEME="sudokuoffline"
-RAW_DIR="$PWD/assets/store/screenshots/raw"
+RAW_ROOT="$PWD/assets/store/screenshots/raw"
 BUILD_DIR="${TMPDIR%/}/sudoku-store-screenshots"
 APP_SRC="$BUILD_DIR/Build/Products/Release-iphonesimulator/Sudoku.app"
 SIM_ARCH=$(uname -m)
+
+# The prebuilt workspace is named after the app ("Sudoku" today). Find it rather
+# than hardcoding it: a stale name here fails the whole run before any capture.
+WORKSPACE=$(ls -d ios/*.xcworkspace 2>/dev/null | head -1)
+[ -n "$WORKSPACE" ] || { echo "✖ No ios/*.xcworkspace; run: npx expo prebuild --platform ios" >&2; exit 1; }
+XCODE_SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+
+# <App Store Connect locale>:<app language>:<region format>. Each is captured by
+# launching the app in that language. es-MX reuses es-ES (see the compositor).
+LOCALES=(
+  "en-US:en:en_US"
+  "de-DE:de:de_DE"
+  "fr-FR:fr:fr_FR"
+  "es-ES:es:es_ES"
+  "ja:ja:ja_JP"
+)
 SHOTS=(
   "1-game:game?theme=light"
   "2-dark:game?theme=dark"
@@ -92,21 +109,27 @@ open_url() { # open_url <udid> <url> — retries: right after a fresh install th
   xcrun simctl openurl "$udid" "$url" # final attempt, surfacing the error
 }
 
-capture_device() { # capture_device <udid> <prefix>
-  local udid=$1 prefix=$2
-  echo "▶ Capturing $prefix raws…"
+capture_device() { # capture_device <udid> <prefix> <locale spec>
+  local udid=$1 prefix=$2 spec=$3
+  local store_locale="${spec%%:*}" rest="${spec#*:}"
+  local language="${rest%%:*}" region="${rest#*:}"
+  local out_dir="$RAW_ROOT/$store_locale"
+  mkdir -p "$out_dir"
+  echo "▶ Capturing $prefix raws in ${store_locale}…"
   # A Release build has its JavaScript bundle embedded, so it launches without
-  # Metro and cannot put development-client UI into a store screenshot.
+  # Metro and cannot put development-client UI into a store screenshot. The
+  # language arguments apply to this launch only, so the simulator's own
+  # language is left alone; deep links then open inside this running instance.
   xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
-  xcrun simctl launch "$udid" "$BUNDLE_ID" >/dev/null
+  xcrun simctl launch "$udid" "$BUNDLE_ID" -AppleLanguages "($language)" -AppleLocale "$region" >/dev/null
   sleep 8
   for shot in "${SHOTS[@]}"; do
     local name="${shot%%:*}" link="${shot#*:}"
     open_url "$udid" "$SCHEME://shots/$link"
     sleep 6
-    xcrun simctl io "$udid" screenshot "$RAW_DIR/$prefix-$name.png" >/dev/null
-    echo "  $prefix-$name.png"
+    xcrun simctl io "$udid" screenshot "$out_dir/$prefix-$name.png" >/dev/null
+    echo "  $store_locale/$prefix-$name.png"
   done
 }
 
@@ -118,8 +141,8 @@ open -a Simulator
 
 echo "▶ Building Release simulator app in screenshot mode…"
 EXPO_PUBLIC_SCREENSHOT_MODE=1 xcodebuild \
-  -workspace ios/SudokuOffline.xcworkspace \
-  -scheme SudokuOffline \
+  -workspace "$WORKSPACE" \
+  -scheme "$XCODE_SCHEME" \
   -configuration Release \
   -sdk iphonesimulator \
   -destination "generic/platform=iOS Simulator" \
@@ -137,8 +160,10 @@ install_app "$IPHONE_UDID" iPhone "$APP_SRC"
 install_app "$IPAD_UDID" iPad "$APP_SRC"
 
 for udid in "$IPHONE_UDID" "$IPAD_UDID"; do prepare_device "$udid"; done
-capture_device "$IPHONE_UDID" iphone
-capture_device "$IPAD_UDID" ipad
+for spec in "${LOCALES[@]}"; do
+  capture_device "$IPHONE_UDID" iphone "$spec"
+  capture_device "$IPAD_UDID" ipad "$spec"
+done
 for udid in "$IPHONE_UDID" "$IPAD_UDID"; do xcrun simctl status_bar "$udid" clear; done
 
 echo "▶ Compositing framed screenshots…"

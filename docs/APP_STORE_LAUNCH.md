@@ -108,9 +108,11 @@ Last reviewed: 2026-07-28.
 
 ## Generating store screenshots
 
-The framed marketing images in `assets/store/screenshots/{iphone,ipad}/` are
-built in two stages: capture raw in-app screens, then composite them onto framed
-captions.
+The framed marketing images in `assets/store/screenshots/<locale>/{iphone,ipad}/`
+are built in two stages: capture raw in-app screens in every store language,
+then composite them onto framed, translated captions. `<locale>` is the App
+Store Connect localization: `en-US`, `de-DE`, `fr-FR`, `es-ES`, `es-MX` and
+`ja`.
 
 One command does everything:
 
@@ -122,14 +124,19 @@ It builds one Release simulator app with
 `EXPO_PUBLIC_SCREENSHOT_MODE=1`, boots the iPhone 17 Pro (raw `1206x2622`) and
 iPad Pro 13" (raw `2064x2752`) simulators if needed, installs that build on
 both, and drives the devices through six seeded states
-(`home`, `game`, `hint`, `history`, and `stats` in light plus `game` in dark), writes
-the raws to `assets/store/screenshots/raw/`, then runs
+(`home`, `game`, `hint`, `history`, and `stats` in light plus `game` in dark)
+once per language, launching the app with `-AppleLanguages` so the simulator's
+own language is left alone. It writes the raws to
+`assets/store/screenshots/raw/<locale>/`, then runs
 `pnpm generate:screenshots` to composite them onto the cream caption frame at
 the required App Store sizes (iPhone `1284x2778`, iPad `2064x2752`). Along the
 way it pins a clean 09:41 status bar, pre-approves the URL scheme so
 SpringBoard's "Open in Sudoku?" prompt never appears. The embedded Release
 bundle keeps Metro and Expo development-client UI out of the captured assets.
-Edit captions/sizes in `scripts/generate-store-screenshots.mjs`.
+Captions for every locale live in `scripts/store-screenshot-captions.mjs`;
+sizes and the frame in `scripts/generate-store-screenshots.mjs`. Captions are
+measured and shrunk to fit, since German and French run longer than English.
+`es-MX` gets a copy of the `es-ES` set.
 
 The upload order is:
 
@@ -180,7 +187,9 @@ metadata does not use em dashes.
    match AdMob, EAS Insights, purchases, and the absence of tracking.
 5. Create the new version entry in App Store Connect, select the tested build,
    push the localized copy with `pnpm metadata:push`, and upload the six final
-   images from each device folder in `assets/store/screenshots/`.
+   images from each device folder in `assets/store/screenshots/<locale>/` to the
+   matching localization. A localization without its own screenshots shows the
+   primary language's, so skip none.
 6. Verify agreements, tax, banking, pricing, territories, the Remove Ads
    product, support URL, privacy URL, and marketing URL are all active.
 7. Complete App Review contact details and notes, choose manual release with
