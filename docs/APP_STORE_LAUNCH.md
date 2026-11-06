@@ -189,7 +189,9 @@ metadata does not use em dashes.
    push the localized copy with `pnpm metadata:push`, and upload the six final
    images from each device folder in `assets/store/screenshots/<locale>/` to the
    matching localization. A localization without its own screenshots shows the
-   primary language's, so skip none.
+   primary language's, so skip none. The Remove Ads product has German, French, Spanish
+   (Spain and Mexico) and Japanese names waiting in "Prepare for Submission":
+   on its page, click Add for Review so they go in with this version.
 6. Verify agreements, tax, banking, pricing, territories, the Remove Ads
    product, support URL, privacy URL, and marketing URL are all active.
 7. Complete App Review contact details and notes, choose manual release with
