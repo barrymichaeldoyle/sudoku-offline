@@ -3,7 +3,6 @@
   "entry": ["scripts/**/*.{js,mjs}"],
   "project": ["src/**/*.{ts,tsx}", "scripts/**/*.{js,mjs}"],
   "ignoreFiles": ["src/domain/sudoku/index.ts"],
-  "ignoreDependencies": ["expo-updates"],
   "ignoreBinaries": ["eas"],
   "exclude": ["exports", "types", "enumMembers", "nsExports", "nsTypes"],
   "ignoreExportsUsedInFile": true
