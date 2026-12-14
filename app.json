@@ -138,6 +138,12 @@
         "projectId": "20182e11-c7bd-4694-a0ff-57c629d03e7f"
       }
     },
-    "owner": "barrymichaeldoyle"
+    "owner": "barrymichaeldoyle",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/20182e11-c7bd-4694-a0ff-57c629d03e7f"
+    }
   }
 }
