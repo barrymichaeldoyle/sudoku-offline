@@ -46,19 +46,32 @@ overrides:
   brace-expansion@>=4.0.0 <5.0.12: ^5.0.12
   browserslist@<4.28.7: ^4.28.7
   compression@<1.8.2: ^1.8.2
-  glob@>=9.0.0 <=14.0.1: ^14.0.2
+  cross-spawn@>=7.0.0 <7.1.1: ^7.1.1
+  glob@>=9.0.0 <14.0.6: ^14.0.6
   js-yaml@>=4.0.0 <4.3.2: ^4.3.2
-  minimatch@<11.0.1: ^11.0.1
+  minimatch@<11.0.8: ^11.0.8
   nanoid@<3.3.18: ^3.3.18
-  node-forge@<=1.4.0: ^1.4.1
+  node-forge@<1.4.4: ^1.4.4
   postcss@<=8.5.17: ^8.5.18
   shell-quote@<1.11.0: ^1.11.0
   source-map-js@<1.2.2: ^1.2.2
+  terser@>=5.0.0 <5.51.3: ^5.51.3
+  ws@>=7.0.0 <7.5.14: ^7.5.14
+  ws@>=8.0.0 <8.23.0: ^8.23.0
 
   # GHSA-h67p-54hq-rp68: js-yaml@3.x reaches us only via
   # babel-plugin-istanbul>load-nyc-config (Jest coverage), which we don't run, so
   # it's dead code. Pin to the already-resolved patched 4.x to drop 3.14.2.
   "@istanbuljs/load-nyc-config>js-yaml": 4.3.2
+  # glob@7 reaches us the same way, via babel-plugin-istanbul>test-exclude, and
+  # every glob up to 14.0.5 is affected. glob@14 still exports the `sync` that
+  # test-exclude calls, and coverage never runs here anyway.
+  "test-exclude>glob": ^14.0.6
+
+  # css-what is only reached through react-native-svg>css-select, which only
+  # react-native-svg/css loads. The app never imports that entry, so the
+  # ESM-only 8.x can't reach the bundle; no 6.x/7.x patch exists.
+  css-what@<8.1.0: ^8.1.0
 
 # Both ship prebuilt napi binaries via optional platform packages, so their
 # build scripts are dead weight: @parcel/watcher's `install` only compiles when
