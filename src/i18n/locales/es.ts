@@ -315,7 +315,7 @@ export const es: Catalog = {
       },
       autoNoteCleanup: {
         label: "Borrar notas automáticamente",
-        hint: "Quita las notas que un número colocado descarta",
+        hint: "Quita las notas que un número colocado descarta y no deja añadirlas",
       },
       autoCarryNotes: {
         label: "Copiar notas",
@@ -483,5 +483,6 @@ export const es: Catalog = {
     hintRevealed: "Pista: {{value}} en la fila {{row}}, columna {{column}}",
     notesOn: "Notas activadas",
     notesOff: "Notas desactivadas",
+    noteRuledOut: "El {{digit}} ya está en esta fila, columna o cuadro",
   },
 };

@@ -319,7 +319,7 @@ export const fr: Catalog = {
       },
       autoNoteCleanup: {
         label: "Effacement auto des notes",
-        hint: "Retire les notes qu’un chiffre placé rend impossibles",
+        hint: "Retire les notes qu’un chiffre placé rend impossibles et empêche de les ajouter",
       },
       autoCarryNotes: {
         label: "Reporter les notes",
@@ -488,5 +488,6 @@ export const fr: Catalog = {
     hintRevealed: "Indice : {{value}} ligne {{row}}, colonne {{column}}",
     notesOn: "Notes activées",
     notesOff: "Notes désactivées",
+    noteRuledOut: "Le {{digit}} est déjà placé dans cette ligne, colonne ou bloc",
   },
 };

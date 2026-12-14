@@ -275,6 +275,90 @@ describe("useGameStore reducers", () => {
     expect(game.notes[1]).toBe(NOTE_5);
   });
 
+  describe("notes a placed number rules out", () => {
+    const NOTE_5 = 1 << 4;
+    const mockAnnounce = announce as jest.Mock;
+
+    function placeFiveInCellZero(): void {
+      const s = useGameStore.getState();
+      s.pressCell(0);
+      s.pressNumber(5); // SOLUTION[0] === 5
+      s.toggleNotesMode();
+    }
+
+    it("refuses the note when auto-clear is on", () => {
+      useSettingsStore.setState((state) => ({
+        settings: { ...state.settings, autoNoteCleanup: true },
+      }));
+      placeFiveInCellZero();
+      const s = useGameStore.getState();
+      s.pressCell(1); // same row as cell 0
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[1]).toBe(0);
+      expect(mockAnnounce).toHaveBeenLastCalledWith(
+        "5 is already placed in this row, column, or box",
+      );
+      // Other numbers still pencil in normally.
+      s.pressNumber(4);
+      expect(useGameStore.getState().game!.notes[1]).toBe(1 << 3);
+    });
+
+    it("still lets an existing ruled-out note be removed", () => {
+      const notes = Array.from({ length: 81 }, (_, i) => (i === 1 ? NOTE_5 : 0));
+      useGameStore.getState().setGame({ ...freshGame(), notes });
+      useSettingsStore.setState((state) => ({
+        settings: { ...state.settings, autoNoteCleanup: false },
+      }));
+      placeFiveInCellZero(); // auto-clear off: the note in cell 1 stays
+      useSettingsStore.setState((state) => ({
+        settings: { ...state.settings, autoNoteCleanup: true },
+      }));
+      const s = useGameStore.getState();
+      s.pressCell(1);
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[1]).toBe(0);
+    });
+
+    it("honors the box-only scope", () => {
+      useSettingsStore.setState((state) => ({
+        settings: { ...state.settings, autoNoteCleanup: true, autoNoteCleanupScope: "box" },
+      }));
+      placeFiveInCellZero();
+      const s = useGameStore.getState();
+      s.pressCell(3); // same row, different box: allowed
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[3]).toBe(NOTE_5);
+      s.pressCell(10); // same box: refused
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[10]).toBe(0);
+    });
+
+    it("allows the note when auto-clear is off", () => {
+      placeFiveInCellZero();
+      const s = useGameStore.getState();
+      s.pressCell(1);
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[1]).toBe(NOTE_5);
+    });
+
+    it("does not auto-carry a ruled-out note", () => {
+      useSettingsStore.setState((state) => ({
+        settings: { ...state.settings, autoNoteCleanup: true, autoCarryNotes: true },
+      }));
+      const s = useGameStore.getState();
+      s.pressCell(8);
+      s.pressNumber(5); // row 1, box 3: rules out 5 in cell 0 but not cell 9
+      s.toggleNotesMode();
+      s.pressCell(9);
+      s.pressNumber(5);
+      expect(useGameStore.getState().game!.notes[9]).toBe(NOTE_5);
+      s.pressCell(0); // aligned box peer of 9, so carry would fire
+      const after = useGameStore.getState();
+      expect(after.selectedCell).toBe(0);
+      expect(after.game!.notes[0]).toBe(0);
+    });
+  });
+
   describe("redo", () => {
     const NOTE_5 = 1 << 4; // note 5 -> bit 4
 

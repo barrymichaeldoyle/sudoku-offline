@@ -340,7 +340,7 @@ export const en = {
       },
       autoNoteCleanup: {
         label: "Auto-clear notes",
-        hint: "Remove notes a placed number rules out",
+        hint: "Remove notes a placed number rules out, and block adding them",
       },
       autoCarryNotes: {
         label: "Carry notes",
@@ -513,6 +513,7 @@ export const en = {
     hintRevealed: "Hint revealed {{value}} in row {{row}}, column {{column}}",
     notesOn: "Notes on",
     notesOff: "Notes off",
+    noteRuledOut: "{{digit}} is already placed in this row, column, or box",
   },
 } as const;
 

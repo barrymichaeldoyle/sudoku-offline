@@ -1,5 +1,5 @@
 import type { NoteCleanupScope } from "../settings";
-import type { NoteMask } from "./types";
+import type { CellValue, NoteMask } from "./types";
 
 import { getBoxPeerIndices, getPeerIndices } from "./board";
 
@@ -64,4 +64,20 @@ export function cleanupNotesAfterPlacement(
     }
   }
   return { notes: next, cleared };
+}
+
+/**
+ * Whether a number already placed in a peer of `cellIndex` rules out `value`
+ * as a note there. Uses the same peers as auto-cleanup (`scope`), so turning on
+ * "Auto-clear notes" keeps notes consistent in both directions: placing a number
+ * removes its notes, and a note for an already-placed number can't be added.
+ */
+export function isNoteRuledOut(
+  values: readonly CellValue[],
+  cellIndex: number,
+  value: number,
+  scope: NoteCleanupScope = "all",
+): boolean {
+  const peers = scope === "box" ? getBoxPeerIndices(cellIndex) : getPeerIndices(cellIndex);
+  return peers.some((peer) => values[peer] === value);
 }

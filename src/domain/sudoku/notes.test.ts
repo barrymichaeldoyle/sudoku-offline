@@ -3,6 +3,7 @@ import {
   addNote,
   cleanupNotesAfterPlacement,
   hasNote,
+  isNoteRuledOut,
   noteMaskForNumber,
   notesToNumbers,
   removeNote,
@@ -109,5 +110,32 @@ describe("cleanupNotesAfterPlacement", () => {
         [...getBoxPeerIndices(cell)].sort((a, b) => a - b),
       );
     });
+  });
+});
+
+describe("isNoteRuledOut", () => {
+  const empty = (): (number | null)[] => Array.from({ length: 81 }, () => null);
+
+  it("is true when the number is placed in the same row, column, or box", () => {
+    for (const peer of [8, 72, 20]) {
+      const values = empty();
+      values[peer] = 5;
+      expect(isNoteRuledOut(values, 0, 5)).toBe(true);
+    }
+  });
+
+  it("is false for a different number or an unrelated cell", () => {
+    const values = empty();
+    values[8] = 5;
+    expect(isNoteRuledOut(values, 0, 4)).toBe(false);
+    expect(isNoteRuledOut(values, 40, 5)).toBe(false);
+  });
+
+  it("only looks inside the box when scope is box", () => {
+    const values = empty();
+    values[8] = 5; // same row, different box
+    expect(isNoteRuledOut(values, 0, 5, "box")).toBe(false);
+    values[20] = 5; // same box
+    expect(isNoteRuledOut(values, 0, 5, "box")).toBe(true);
   });
 });

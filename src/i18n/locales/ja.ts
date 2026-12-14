@@ -317,7 +317,7 @@ export const ja: Catalog = {
       },
       autoNoteCleanup: {
         label: "メモの自動消去",
-        hint: "数字を置くと、ありえなくなったメモを消します",
+        hint: "数字を置くと、ありえなくなったメモを消し、新しく書けないようにします",
       },
       autoCarryNotes: {
         label: "メモの引き継ぎ",
@@ -482,5 +482,6 @@ export const ja: Catalog = {
     hintRevealed: "ヒント：{{row}}行{{column}}列に{{value}}",
     notesOn: "メモ オン",
     notesOff: "メモ オフ",
+    noteRuledOut: "{{digit}}はこの行、列、またはブロックにすでに置かれています",
   },
 };

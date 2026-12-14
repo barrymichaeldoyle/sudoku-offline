@@ -316,7 +316,7 @@ export const de: Catalog = {
       },
       autoNoteCleanup: {
         label: "Notizen automatisch löschen",
-        hint: "Entfernt Notizen, die eine eingetragene Zahl ausschließt",
+        hint: "Entfernt Notizen, die eine eingetragene Zahl ausschließt, und verhindert neue",
       },
       autoCarryNotes: {
         label: "Notizen übertragen",
@@ -485,5 +485,6 @@ export const de: Catalog = {
     hintRevealed: "Tipp hat {{value}} in Zeile {{row}}, Spalte {{column}} aufgedeckt",
     notesOn: "Notizen an",
     notesOff: "Notizen aus",
+    noteRuledOut: "{{digit}} steht schon in dieser Zeile, Spalte oder diesem Block",
   },
 };

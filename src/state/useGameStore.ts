@@ -26,6 +26,7 @@ import {
   addNote,
   cleanupNotesAfterPlacement,
   hasNote,
+  isNoteRuledOut,
   removeNote,
   toggleNote,
 } from "@/domain/sudoku/notes";
@@ -714,7 +715,8 @@ function carryNoteToCell(set: SetFn, get: GetFn, index: number, num: number): vo
     !game ||
     isGivenCell(game.givens, index) ||
     game.values[index] != null ||
-    hasNote(game.notes[index], num)
+    hasNote(game.notes[index], num) ||
+    isNoteBlocked(game, index, num)
   ) {
     set({ selectedCell: index, carryNoteDigit: null });
     return;
@@ -739,6 +741,12 @@ function carryNoteToCell(set: SetFn, get: GetFn, index: number, num: number): vo
   });
   announceCell(next, index);
   scheduleSave(next);
+}
+
+/** Auto-clear on and a peer already holds `num`: the note can't be added. */
+function isNoteBlocked(game: GameState, index: number, num: number): boolean {
+  const { autoNoteCleanup, autoNoteCleanupScope } = getSettings();
+  return autoNoteCleanup && isNoteRuledOut(game.values, index, num, autoNoteCleanupScope);
 }
 
 // Speaks a cell after it is selected by keyboard or changed by any edit, so a
@@ -772,6 +780,13 @@ function applyNumber(set: SetFn, get: GetFn, index: number, num: number): void {
 
   if (notesMode) {
     const previousNotes = game.notes[index];
+    // With auto-clear on, a note the board already rules out is refused rather
+    // than added; removing an existing note is always allowed.
+    if (!hasNote(previousNotes, num) && isNoteBlocked(game, index, num)) {
+      haptics.invalid();
+      announce(i18n.t("board.noteRuledOut", { digit: num }));
+      return;
+    }
     const notes = game.notes.slice();
     notes[index] = toggleNote(previousNotes, num);
     const next: GameState = { ...game, notes };
