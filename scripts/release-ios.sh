@@ -12,7 +12,9 @@
 #   pnpm release:ios                       # run checks, then build + submit
 #   SKIP_CHECKS=1 pnpm release:ios         # skip local checks
 #   pnpm release:ios --clear-cache         # extra flags are forwarded to eas
-#   pnpm release:ios --what-to-test "Fixes timer past 1h; board animations"
+#
+# Don't pass --what-to-test: EAS sends it as a changelog, which is Enterprise
+# only, so the auto-submit fails to schedule (the build itself still runs).
 #
 set -euo pipefail
 
