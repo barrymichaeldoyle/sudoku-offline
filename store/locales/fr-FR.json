@@ -17,7 +17,7 @@
     "internet",
     "quotidien"
   ],
-  "releaseNotes": "Chaque grille se résout désormais par la logique seule, et l’app parle quatre nouvelles langues.\n\n• Chaque grille est classée selon sa technique : aucune ne demande de deviner.\n• Désormais en français, allemand, espagnol et japonais.\n• Voyez la solution d’une grille dans les Réglages, sans toucher à vos stats.\n• L’effacement auto des notes couvre la ligne, la colonne et le bloc. « Bloc seulement » reste disponible.\n• Meilleure prise en charge de VoiceOver, dont l’énoncé des temps.",
+  "releaseNotes": "Chaque grille se résout désormais par la logique seule, et l’app parle quatre nouvelles langues.\n\n• Chaque grille est classée selon sa technique : aucune ne demande de deviner.\n• Désormais en français, allemand, espagnol et japonais.\n• Voyez la solution d’une grille dans les Réglages, sans toucher à vos stats.\n• L’effacement auto des notes couvre la ligne, la colonne et le bloc, et empêche d’ajouter une note qu’un chiffre placé rend impossible. « Bloc seulement » reste disponible.\n• Des commandes plus grandes sur iPad, et une mise en page adaptée à toutes les tailles de fenêtre.\n• Meilleure prise en charge de VoiceOver, dont l’énoncé des temps.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"

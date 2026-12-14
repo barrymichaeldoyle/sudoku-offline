@@ -18,7 +18,7 @@
     "números",
     "pasatiempo"
   ],
-  "releaseNotes": "Ahora cada sudoku se resuelve solo con lógica, y la app habla cuatro idiomas más.\n\n• Cada sudoku se clasifica según su técnica de resolución, así que ninguno requiere adivinar.\n• Ahora en español, alemán, francés y japonés.\n• Ve la solución de un sudoku desde Ajustes, sin afectar a tus estadísticas.\n• El borrado automático de notas ahora limpia la fila, la columna y el cuadro. «Solo cuadro» sigue disponible.\n• Mejor compatibilidad con VoiceOver, incluidos los tiempos leídos en voz alta.",
+  "releaseNotes": "Ahora cada sudoku se resuelve solo con lógica, y la app habla cuatro idiomas más.\n\n• Cada sudoku se clasifica según su técnica de resolución, así que ninguno requiere adivinar.\n• Ahora en español, alemán, francés y japonés.\n• Ve la solución de un sudoku desde Ajustes, sin afectar a tus estadísticas.\n• El borrado automático de notas ahora limpia la fila, la columna y el cuadro, y no deja añadir una nota que un número colocado descarta. «Solo cuadro» sigue disponible.\n• Controles más grandes en iPad y un diseño que se adapta a cualquier tamaño de ventana.\n• Mejor compatibilidad con VoiceOver, incluidos los tiempos leídos en voz alta.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"

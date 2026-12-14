@@ -1,6 +1,6 @@
 # Offline Sudoku — Current Handover
 
-Living implementation and release-status summary. Last updated: 2026-11-05.
+Living implementation and release-status summary. Last updated: 2026-12-14.
 
 Historical MVP decisions remain in [`mvp-handoff.md`](./mvp-handoff.md), but
 this file is the source of truth for what exists now. Product and growth work is
@@ -19,6 +19,13 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 - Android: production AdMob units and Play Console declarations are done; the
   first upload, Play Billing product and listing remain.
 - No backend or account system. Core play and persistence are offline-first.
+- Over-the-air updates: EAS Update is configured from `1.2.0` on. Builds on the
+  `production` channel take updates published with
+  `eas update --channel production --environment production`. The runtime
+  version follows the app version, so an update only reaches builds with the
+  same marketing version, and a version bump needs a store build first. Builds
+  before `1.2.0` have no `expo-updates` and can't take updates. Native changes
+  (new native modules, SDK upgrades, app config) always need a store build.
 
 See [`APP_STORE_LAUNCH.md`](./APP_STORE_LAUNCH.md) for the operational release
 checklist.

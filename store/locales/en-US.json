@@ -21,7 +21,7 @@
     "9x9",
     "mind"
   ],
-  "releaseNotes": "Every puzzle is now solvable by logic alone, and the app speaks four more languages.\n\n• Every puzzle is graded by solving technique, so none needs a guess.\n• Now in German, French, Spanish and Japanese.\n• View a puzzle's solution from Settings, without touching your stats.\n• Auto-clear notes now clears the whole row, column and box. Box only is still in Settings.\n• Better VoiceOver support, including spoken times.",
+  "releaseNotes": "Every puzzle is now solvable by logic alone, and the app speaks four more languages.\n\n• Every puzzle is graded by solving technique, so none needs a guess.\n• Now in German, French, Spanish and Japanese.\n• View a puzzle's solution from Settings, without touching your stats.\n• Auto-clear notes now clears the whole row, column and box, and won't let you add a note a placed number rules out. Box only is still in Settings.\n• Bigger controls on iPad, and a layout that fits any window size.\n• Better VoiceOver support, including spoken times.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"

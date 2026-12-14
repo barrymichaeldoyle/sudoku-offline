@@ -16,7 +16,7 @@
     "dunkelmodus",
     "internet"
   ],
-  "releaseNotes": "Jedes Rätsel ist jetzt rein logisch lösbar, und die App spricht vier weitere Sprachen.\n\n• Jedes Rätsel wird nach Lösungstechnik eingestuft, keines braucht Raten.\n• Jetzt auf Deutsch, Französisch, Spanisch und Japanisch.\n• Sieh dir die Lösung eines Rätsels in den Einstellungen an, ohne Einfluss auf die Statistik.\n• Notizen automatisch löschen räumt jetzt Zeile, Spalte und Block auf. „Nur Block“ gibt es weiterhin.\n• Bessere VoiceOver-Unterstützung, unter anderem mit gesprochenen Zeiten.",
+  "releaseNotes": "Jedes Rätsel ist jetzt rein logisch lösbar, und die App spricht vier weitere Sprachen.\n\n• Jedes Rätsel wird nach Lösungstechnik eingestuft, keines braucht Raten.\n• Jetzt auf Deutsch, Französisch, Spanisch und Japanisch.\n• Sieh dir die Lösung eines Rätsels in den Einstellungen an, ohne Einfluss auf die Statistik.\n• Notizen automatisch löschen räumt jetzt Zeile, Spalte und Block auf und verhindert Notizen, die eine eingetragene Zahl ausschließt. „Nur Block“ gibt es weiterhin.\n• Größere Bedienelemente auf dem iPad und ein Layout, das in jede Fenstergröße passt.\n• Bessere VoiceOver-Unterstützung, unter anderem mit gesprochenen Zeiten.",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"
