@@ -358,7 +358,7 @@ Official references:
 **Effort:** Medium  
 **Dependency:** Stable Offline Sudoku naming
 
-**Status:** Done in 1.2.0 (i18next catalog, Intl formatting, per-locale
+**Status:** Done in 1.3.0 (i18next catalog, Intl formatting, per-locale
 screenshot capture).
 
 **Goal:** make app and store strings locale-driven before adding translations.
@@ -388,7 +388,7 @@ screenshot capture).
 **Effort:** Medium  
 **Dependency:** BF-301 and BF-001 territory baseline
 
-**Status:** German, French, Spanish (es-ES, es-MX) and Japanese ship in 1.2.0
+**Status:** German, French, Spanish (es-ES, es-MX) and Japanese ship in 1.3.0
 with AI translations; a fluent review is still open. Brazilian Portuguese is the
 next candidate.
 

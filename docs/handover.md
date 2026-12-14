@@ -10,21 +10,22 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 
 - Product name: **Offline Sudoku**.
 - Installed home-screen name: **Sudoku**.
-- Live version: `1.1.3` on the App Store. `1.2.0` is committed and not yet
-  submitted (logic-only puzzles, five languages, solution view, VoiceOver and
-  window-size layout work).
+- Approved on the App Store: `1.2.0` (build 26, August 2026: Home and Stats
+  redesign, direct hints, history). `1.3.0` is in progress (logic-only puzzles,
+  five languages, solution view, VoiceOver, window-size and iPad layout, notes
+  a placed number rules out are blocked, over-the-air updates).
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
 - Release mode: manual after approval (`automaticRelease: false`).
 - Android: production AdMob units and Play Console declarations are done; the
   first upload, Play Billing product and listing remain.
 - No backend or account system. Core play and persistence are offline-first.
-- Over-the-air updates: EAS Update is configured from `1.2.0` on. Builds on the
+- Over-the-air updates: EAS Update is configured from `1.3.0` on. Builds on the
   `production` channel take updates published with
   `eas update --channel production --environment production`. The runtime
   version follows the app version, so an update only reaches builds with the
   same marketing version, and a version bump needs a store build first. Builds
-  before `1.2.0` have no `expo-updates` and can't take updates. Native changes
+  before `1.3.0` have no `expo-updates` and can't take updates. Native changes
   (new native modules, SDK upgrades, app config) always need a store build.
 
 See [`APP_STORE_LAUNCH.md`](./APP_STORE_LAUNCH.md) for the operational release
