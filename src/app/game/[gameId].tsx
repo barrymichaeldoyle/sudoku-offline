@@ -93,7 +93,7 @@ export default function GameScreen() {
   // onLayout so a text-size change resizes the board without a relayout.
   // When height is scarce the progress bar drops its label row (see GameProgressBar).
   const progressRow = progressBarEnabled ? (compactChrome ? 16 : 40) : 0;
-  const reserved = Math.round((44 + progressRow) * Math.min(fontScale, 1.5));
+  const reserved = Math.round(((large ? 60 : 44) + progressRow) * Math.min(fontScale, 1.5));
   // Wide and short (an unfolded iPhone Duo held sideways, iPad in landscape): the
   // controls take a column beside the board, sized to stay comfortable to tap.
   const sideColumnWidth = Math.round(
@@ -208,7 +208,13 @@ export default function GameScreen() {
           </View>
           <View
             className={sideBySide ? "justify-center gap-3" : "gap-3"}
-            style={sideBySide ? { width: sideColumnWidth } : undefined}
+            style={
+              sideBySide
+                ? { width: sideColumnWidth }
+                : large && boardSize > 0
+                  ? { width: boardSize, alignSelf: "center" }
+                  : undefined
+            }
           >
             <GameControls />
             <NumberPad grid={sideBySide} />
@@ -249,6 +255,7 @@ export default function GameScreen() {
 
 /** Pill that opens the restart confirmation; mirrors the InputModeToggle's look. */
 function ResetButton({ onPress, disabled }: { onPress: () => void; disabled?: boolean }) {
+  const { large } = useLayoutSize();
   const { t } = useTranslation();
   return (
     <Pressable
@@ -258,12 +265,15 @@ function ResetButton({ onPress, disabled }: { onPress: () => void; disabled?: bo
       accessibilityLabel={t("game.restartLabel")}
       accessibilityState={{ disabled: !!disabled }}
       className={clsx(
-        "bg-surface-muted flex-row items-center gap-2 rounded-full px-3 py-1.5",
+        "bg-surface-muted flex-row items-center gap-2 rounded-full px-3",
+        large ? "min-h-11 py-2" : "py-1.5",
         disabled ? "opacity-40" : "active:opacity-70",
       )}
     >
       <SimpleIcon name="restart" tone="muted" size={16} />
-      <Text className="text-ink text-center text-xs font-semibold">{t("game.restartButton")}</Text>
+      <Text className={clsx("text-ink text-center font-semibold", large ? "text-sm" : "text-xs")}>
+        {t("game.restartButton")}
+      </Text>
     </Pressable>
   );
 }

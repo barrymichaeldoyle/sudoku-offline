@@ -95,8 +95,8 @@ export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
               "items-center justify-center rounded-xl",
               large
                 ? showRemainingCounts
-                  ? "py-4"
-                  : "py-6"
+                  ? "min-h-20 py-4"
+                  : "min-h-20 py-5"
                 : showRemainingCounts
                   ? "py-2"
                   : "py-3.5",

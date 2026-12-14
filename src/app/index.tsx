@@ -236,15 +236,16 @@ export default function Home() {
       <ScrollView
         className="flex-1"
         contentContainerClassName={clsx(
-          "grow justify-center px-5",
-          compact ? "pt-3 pb-4" : "pt-4 pb-6",
+          "grow px-5",
+          large ? "justify-start" : "justify-center",
+          compact ? "pt-3 pb-4" : large ? "pt-12 pb-10" : "pt-4 pb-6",
         )}
       >
         <View
           className={clsx(
             "w-full self-center",
             large ? "max-w-[820px]" : "max-w-[640px]",
-            compact ? "gap-3" : large ? "gap-7" : "gap-5",
+            compact ? "gap-3" : large ? "gap-10" : "gap-5",
           )}
         >
           <View className={clsx("items-center", compact ? "gap-2" : large ? "gap-4" : "gap-3")}>
@@ -329,7 +330,7 @@ export default function Home() {
 
           <View className="gap-3">
             <SectionHeading>{t("home.puzzlesHeading")}</SectionHeading>
-            {large ? (
+            {large && !largeText ? (
               // Tablet: a 2x2 card grid that fills the wider canvas, instead of
               // a thin single-column list floating in the middle.
               <View className="flex-row flex-wrap gap-3">
@@ -450,7 +451,7 @@ function DifficultyRow({
       className={clsx(
         "flex-row items-center gap-3 active:opacity-70",
         large
-          ? "border-line bg-surface grow rounded-2xl border px-5 py-5"
+          ? "border-line bg-surface grow min-h-[144px] rounded-2xl border px-5 py-6"
           : ["px-5", compact ? "py-3" : "py-4", divider && "border-line border-t"],
         disabled && "opacity-50",
       )}
@@ -463,10 +464,10 @@ function DifficultyRow({
         )}
       />
       <View className="flex-1 gap-1">
-        <Text className={clsx("text-ink font-semibold", large ? "text-lg" : "text-base")}>
+        <Text className={clsx("text-ink font-semibold", large ? "text-xl" : "text-base")}>
           {label}
         </Text>
-        <Text className="text-ink-soft text-sm">
+        <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>
           {game ? t("home.resume", { detail: progressDetail(game, settings) }) : description}
         </Text>
         {game ? (
@@ -610,7 +611,7 @@ function DailyCard({
         accessibilityHint={canViewResult ? t("home.viewResultHint") : undefined}
         className={clsx(
           "border-success/30 bg-success/10 flex-1 justify-between gap-3 rounded-2xl border",
-          large ? "p-5" : "p-4",
+          large ? "min-h-[184px] justify-between p-6" : "p-4",
           canViewResult ? "active:opacity-80" : "opacity-95",
           disabled && "opacity-50",
         )}
@@ -628,7 +629,7 @@ function DailyCard({
           {chip}
         </View>
         <View className="gap-0.5">
-          <Text className={clsx("text-ink font-semibold", large ? "text-xl" : "text-base")}>
+          <Text className={clsx("text-ink font-semibold", large ? "text-2xl" : "text-base")}>
             {title}
           </Text>
           <Text className={clsx("text-success font-medium", large ? "text-base" : "text-sm")}>
@@ -668,7 +669,7 @@ function DailyCard({
         "bg-surface flex-1 gap-2 rounded-2xl border active:opacity-80",
         // A violet-tinted frame sets the extreme track apart from the habit one.
         track === "challenge" ? "border-difficulty-extreme/30" : "border-line",
-        large ? "p-5" : "p-4",
+        large ? "min-h-[184px] justify-between p-6" : "p-4",
         disabled && "opacity-50",
       )}
     >
@@ -677,7 +678,7 @@ function DailyCard({
         {chip}
       </View>
       <View className="gap-0.5">
-        <Text className={clsx("text-ink font-semibold", large ? "text-xl" : "text-base")}>
+        <Text className={clsx("text-ink font-semibold", large ? "text-2xl" : "text-base")}>
           {title}
         </Text>
         <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>{meta}</Text>

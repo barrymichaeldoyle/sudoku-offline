@@ -80,12 +80,13 @@ export default function StatsScreen() {
   const [statsReloadKey, setStatsReloadKey] = useState(0);
   const [recentReloadKey, setRecentReloadKey] = useState(0);
   const announceFilterResults = useRef(false);
-  // Wide screens (iPad) use a wider column and a single 4-across stat row so the
-  // content fills the canvas instead of floating as a narrow strip.
+  // Keep puzzle totals and difficulty beside daily play and recent games on
+  // wide windows. Large text returns to one column to preserve reading space.
   const { fontScale } = useWindowDimensions();
   const { large } = useLayoutSize();
   const largeText = fontScale >= 1.6;
   const historyOnly = SCREENSHOT_MODE && view === "history";
+  const columns = large && !largeText && !historyOnly;
 
   useFocusEffect(
     useCallback(() => {
@@ -201,15 +202,18 @@ export default function StatsScreen() {
           className="flex-1"
           contentContainerClassName={clsx(
             "grow p-6",
-            largeText ? "justify-start" : "justify-center",
+            large || largeText ? "justify-start" : "justify-center",
           )}
         >
           <View
-            className={clsx("w-full gap-8 self-center", large ? "max-w-[820px]" : "max-w-[640px]")}
+            className={clsx(
+              "w-full gap-8 self-center",
+              columns ? "max-w-[1120px] flex-row gap-10" : "max-w-[640px]",
+            )}
           >
             {/* Puzzles: ordinary play, kept apart from the daily tracks. */}
             {historyOnly ? null : (
-              <View className="gap-5">
+              <View className={clsx("gap-5", columns && "flex-1")}>
                 <SectionHeading>{t("stats.puzzlesHeading")}</SectionHeading>
 
                 <FigureRow>
@@ -282,81 +286,88 @@ export default function StatsScreen() {
               </View>
             )}
 
-            {/* Daily Puzzles: the streak plus each track on its own. */}
-            {historyOnly ? null : (
-              <View className="gap-5">
-                <SectionHeading>{t("stats.dailyHeading")}</SectionHeading>
+            <View className={clsx("gap-8", columns && "flex-1")}>
+              {/* Daily Puzzles: the streak plus each track on its own. */}
+              {historyOnly ? null : (
+                <View className="gap-5">
+                  <SectionHeading>{t("stats.dailyHeading")}</SectionHeading>
 
-                <FigureRow>
-                  <Figure
-                    value={formatNumber(stats.daily.streak.current)}
-                    label={t("stats.currentStreak")}
-                    tone="primary"
-                  />
-                  <Figure
-                    value={formatNumber(stats.daily.streak.longest)}
-                    label={t("stats.longestStreak")}
-                  />
-                </FigureRow>
+                  <FigureRow>
+                    <Figure
+                      value={formatNumber(stats.daily.streak.current)}
+                      label={t("stats.currentStreak")}
+                      tone="primary"
+                    />
+                    <Figure
+                      value={formatNumber(stats.daily.streak.longest)}
+                      label={t("stats.longestStreak")}
+                    />
+                  </FigureRow>
 
-                <View className="gap-0">
-                  {(() => {
-                    const total = Math.max(
-                      1,
-                      DAILY_TRACKS.reduce((sum, tr) => sum + stats.daily.byTrack[tr].completed, 0),
-                    );
-                    return DAILY_TRACKS.map((track, index) => {
-                      const stat = stats.daily.byTrack[track];
-                      const label = dailyTrackName(track);
-                      const note = dailyTrackNote(track);
-                      const times =
-                        settings.timerEnabled && stat.bestSeconds != null
-                          ? bestAndAverage(stat.bestSeconds, stat.averageSeconds ?? 0)
-                          : null;
-                      return (
-                        <MeterRow
-                          key={track}
-                          first={index === 0}
-                          label={label}
-                          note={note}
-                          spoken={[
-                            label,
-                            note,
-                            t("stats.doneCount", { count: stat.completed }),
-                            times?.spoken,
-                          ]
-                            .filter(Boolean)
-                            .join(t("listSeparator"))}
-                          colorClass={DAILY_TRACK_DOT[track]}
-                          count={stat.completed}
-                          countLabel={t("stats.done", { count: stat.completed })}
-                          share={stat.completed / total}
-                          detail={times?.visible}
-                        />
+                  <View className="gap-0">
+                    {(() => {
+                      const total = Math.max(
+                        1,
+                        DAILY_TRACKS.reduce(
+                          (sum, tr) => sum + stats.daily.byTrack[tr].completed,
+                          0,
+                        ),
                       );
-                    });
-                  })()}
+                      return DAILY_TRACKS.map((track, index) => {
+                        const stat = stats.daily.byTrack[track];
+                        const label = dailyTrackName(track);
+                        const note = dailyTrackNote(track);
+                        const times =
+                          settings.timerEnabled && stat.bestSeconds != null
+                            ? bestAndAverage(stat.bestSeconds, stat.averageSeconds ?? 0)
+                            : null;
+                        return (
+                          <MeterRow
+                            key={track}
+                            first={index === 0}
+                            label={label}
+                            note={note}
+                            spoken={[
+                              label,
+                              note,
+                              t("stats.doneCount", { count: stat.completed }),
+                              times?.spoken,
+                            ]
+                              .filter(Boolean)
+                              .join(t("listSeparator"))}
+                            colorClass={DAILY_TRACK_DOT[track]}
+                            count={stat.completed}
+                            countLabel={t("stats.done", { count: stat.completed })}
+                            share={stat.completed / total}
+                            detail={times?.visible}
+                          />
+                        );
+                      });
+                    })()}
+                  </View>
                 </View>
-              </View>
-            )}
+              )}
 
-            <RecentGamesSection
-              games={recentGames}
-              filter={recentFilter}
-              hasMore={recentHasMore}
-              loading={recentLoading}
-              error={recentError}
-              settings={settings}
-              onFilterChange={changeRecentFilter}
-              onShowMore={() => setRecentLimit((limit) => Math.min(100, limit + RECENT_PAGE_SIZE))}
-              onRetry={() => setRecentReloadKey((key) => key + 1)}
-              onOpen={(game) => void openRecentGame(game)}
-            />
+              <RecentGamesSection
+                games={recentGames}
+                filter={recentFilter}
+                hasMore={recentHasMore}
+                loading={recentLoading}
+                error={recentError}
+                settings={settings}
+                onFilterChange={changeRecentFilter}
+                onShowMore={() =>
+                  setRecentLimit((limit) => Math.min(100, limit + RECENT_PAGE_SIZE))
+                }
+                onRetry={() => setRecentReloadKey((key) => key + 1)}
+                onOpen={(game) => void openRecentGame(game)}
+              />
 
-            {/* Calm, non-gameplay surface — a single native card below the stats.
+              {/* Calm, non-gameplay surface — a single native card below the stats.
                 Self-gates on premium / no-fill, so it just renders nothing when
                 there's no ad or the user has Remove Ads. */}
-            {historyOnly ? null : <NativeAdCard unitId={NATIVE_AD_UNIT_IDS.stats} />}
+              {historyOnly ? null : <NativeAdCard unitId={NATIVE_AD_UNIT_IDS.stats} />}
+            </View>
           </View>
         </ScrollView>
       )}
