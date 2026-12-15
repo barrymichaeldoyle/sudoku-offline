@@ -10,8 +10,9 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 
 - Product name: **Offline Sudoku**.
 - Installed home-screen name: **Sudoku**.
-- Approved on the App Store: `1.2.0` (build 26, August 2026: Home and Stats
-  redesign, direct hints, history). `1.3.0` is in progress (logic-only puzzles,
+- Live on the App Store: `1.2.0` (build 26, August 2026: Home and Stats
+  redesign, direct hints, history). `1.3.0` (build 28) was submitted for review
+  on 2026-12-15, set to manual release with phased rollout (logic-only puzzles,
   five languages, solution view, VoiceOver, window-size and iPad layout, notes
   a placed number rules out are blocked, over-the-air updates).
 - iOS: available on the App Store.

@@ -138,14 +138,9 @@ sizes and the frame in `scripts/generate-store-screenshots.mjs`. Captions are
 measured and shrunk to fit, since German and French run longer than English.
 `es-MX` gets a copy of the `es-ES` set.
 
-The upload order is:
-
-1. Clean, classic Sudoku
-2. No ads while you play
-3. Easy on the eyes
-4. A little help when stuck
-5. Review recent games
-6. Build a daily streak
+The upload order is the file-name order in `SHOT_NAMES`
+(`scripts/store-screenshot-captions.mjs`): game, dark, stats, home, hints,
+history.
 
 The compositor validates that all 12 raw captures exist before replacing any
 generated files. It also removes obsolete numbered images from the raw and
@@ -188,13 +183,14 @@ metadata does not use em dashes.
 4. Review the new App Store Connect age-rating questions, including social
    media capabilities, and confirm the existing App Privacy answers still
    match AdMob, EAS Insights, purchases, and the absence of tracking.
-5. Create the new version entry in App Store Connect, select the tested build,
-   push the localized copy with `pnpm metadata:push`, and upload the six final
-   images from each device folder in `assets/store/screenshots/<locale>/` to the
-   matching localization. A localization without its own screenshots shows the
-   primary language's, so skip none. The Remove Ads product has German, French, Spanish
-   (Spain and Mexico) and Japanese names waiting in "Prepare for Submission":
-   on its page, click Add for Review so they go in with this version.
+5. Run `pnpm metadata:push`. It creates the version entry if it doesn't exist,
+   pushes the localized copy, release settings, age rating and review details,
+   and syncs the six framed images per device from
+   `assets/store/screenshots/<locale>/` to every localization (`store.config.js`
+   maps `iphone` to the 6.5" slot and `ipad` to the 13" slot, in file-name
+   order). Then select the tested build on the version page. Apple rejects any
+   store name that contains another app's name, including "Sudoku clásico sin
+   conexión", so check a new title before relying on it.
 6. Verify agreements, tax, banking, pricing, territories, the Remove Ads
    product, support URL, privacy URL, and marketing URL are all active.
 7. Complete App Review contact details and notes, choose manual release with
