@@ -415,7 +415,7 @@ export const es: Catalog = {
     privacyTitle: "Política de privacidad",
     privacyDescription: "Qué guarda la app y cómo se usa",
     linkHint: "{{description}}. Se abre en el navegador.",
-    appName: "Sudoku clásico sin conexión",
+    appName: "Sudoku sin conexión",
     aboutBody:
       "Los sudokus y tu progreso siguen disponibles sin conexión a internet. No hace falta una cuenta.",
     version: "Versión {{version}}",
@@ -424,7 +424,7 @@ export const es: Catalog = {
   landing: {
     loading: "Cargando sudoku…",
     heading: "Te han retado a un sudoku",
-    body: "Consigue Sudoku clásico sin conexión para jugar este mismo sudoku e intentar superar su resultado.",
+    body: "Consigue Sudoku sin conexión para jugar este mismo sudoku e intentar superar su resultado.",
     getApp: "Descargar en el App Store",
     openApp: "¿Ya tienes la app? Ábrela",
   },
