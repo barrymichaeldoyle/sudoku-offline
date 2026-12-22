@@ -115,8 +115,8 @@ const DEVICES = {
 
 /**
  * The region of each raw capture lifted out of the device, in raw pixels. The
- * layout does not change with language, so one rectangle serves every locale;
- * re-measure these after a layout change (pnpm capture:screenshots shows the
+ * layout rarely changes with language, so one rectangle serves every locale
+ * unless `byLocale` overrides it; re-measure these after a layout change (pnpm capture:screenshots shows the
  * result for every locale). `scale` overrides the device's lift scale (iPad
  * panels need more to read at store size); `anchor: "bottom"` grows the panel
  * upward only.
@@ -124,7 +124,15 @@ const DEVICES = {
 const LIFTS = {
   iphone: {
     "1-game": { x: 34, y: 894, w: 1136, h: 1136, anchor: "bottom" }, // the board
-    "3-stats": { x: 20, y: 1880, w: 1166, h: 580 }, // streaks + Daily Puzzle row
+    // Streaks + Daily Puzzle row. Labels above it wrap in German, French and
+    // Spanish, so the section sits higher in the other two languages.
+    "3-stats": {
+      x: 20,
+      y: 1880,
+      w: 1166,
+      h: 580,
+      byLocale: { "en-US": { y: 1840, h: 570 }, ja: { y: 1840, h: 570 } },
+    },
     "4-home": { x: 36, y: 780, w: 1134, h: 336 }, // the two daily cards
     "6-history": { x: 40, y: 370, w: 1126, h: 770 }, // Recent Games, first three
   },
@@ -487,7 +495,11 @@ async function main() {
       const raw = (name) => resolve(RAW_ROOT, locale, `${device}-${name}.png`);
       for (const shot of shotsFor(locale)) {
         const raws = { main: await dataUri(raw(shot.name)) };
-        const extras = { lift: LIFTS[device][shot.name] ?? null, hintCell: null };
+        const lift = LIFTS[device][shot.name];
+        const extras = {
+          lift: lift ? { ...lift, ...lift.byLocale?.[locale] } : null,
+          hintCell: null,
+        };
         if (shot.name === "2-dark") {
           raws.light = await dataUri(raw("1-game"));
         }
