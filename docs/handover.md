@@ -13,8 +13,8 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 - Live on the App Store: `1.3.0` (build 28, December 2026: logic-only puzzles,
   five languages, solution view, VoiceOver, window-size and iPad layout, notes
   a placed number rules out are blocked, over-the-air updates).
-- In development on `main`: `1.4.0`, not built or submitted yet (indigo and gold
-  look, new icon and store screenshots, overlay and contrast fixes, Expo 58.1).
+- Next: `1.4.0` (build 30), uploaded to TestFlight on 2026-12-22 with its
+  listing, not submitted for review yet (indigo and gold look, new icon and store screenshots, overlay and contrast fixes, Expo 58.1).
   Don't publish an over-the-air update for `1.3.0` from `main`: the native code
   has changed since build 28.
 - iOS: available on the App Store.
