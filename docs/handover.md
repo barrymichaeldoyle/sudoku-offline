@@ -15,6 +15,10 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
   on 2026-12-15, set to manual release with phased rollout (logic-only puzzles,
   five languages, solution view, VoiceOver, window-size and iPad layout, notes
   a placed number rules out are blocked, over-the-air updates).
+- In development on `main`: `1.4.0`, not built or submitted yet (indigo and gold
+  look, new icon and store screenshots, overlay and contrast fixes, Expo 58.1).
+  Don't publish an over-the-air update for `1.3.0` from `main`: the native code
+  has changed since build 28.
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
 - Release mode: manual after approval (`automaticRelease: false`).
