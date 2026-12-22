@@ -14,7 +14,7 @@
     "ダークモード",
     "メモ"
   ],
-  "releaseNotes": "すべてのパズルが論理だけで解けるようになり、4つの言語に対応しました。\n\n・すべてのパズルを解法で格付けし、推測が必要なパズルはなくなりました。\n・日本語、ドイツ語、フランス語、スペイン語に対応しました。\n・設定からパズルの解答を見られます。記録には影響しません。\n・メモの自動消去が、行・列・ブロックのすべてに効くようになりました。置いた数字でありえなくなったメモは書けません。「ブロックのみ」も引き続き選べます。\n・iPadでは操作ボタンが大きくなり、どのウィンドウサイズにも合うレイアウトになりました。\n・VoiceOverへの対応を改善し、時間を読み上げるようになりました。",
+  "releaseNotes": "デザインを一新し、読みやすくなりました。\n\n・ライトとダークの配色と、アプリアイコンを新しくしました。\n・ライトテーマの文字とメモが見やすくなりました。\n・クリア時に、時間、ミス、ヒントの数をひと目で確認できます。\n・確認画面を開くと、後ろの盤面が暗くなるようになりました。",
   "privacyPolicyUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/privacy.html",
   "supportUrl": "https://barrymichaeldoyle.github.io/sudoku-offline/support.html",
   "marketingUrl": "https://barrymichaeldoyle.com/sudoku"

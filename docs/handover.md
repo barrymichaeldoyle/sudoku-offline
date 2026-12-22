@@ -10,9 +10,7 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 
 - Product name: **Offline Sudoku**.
 - Installed home-screen name: **Sudoku**.
-- Live on the App Store: `1.2.0` (build 26, August 2026: Home and Stats
-  redesign, direct hints, history). `1.3.0` (build 28) was submitted for review
-  on 2026-12-15, set to manual release with phased rollout (logic-only puzzles,
+- Live on the App Store: `1.3.0` (build 28, December 2026: logic-only puzzles,
   five languages, solution view, VoiceOver, window-size and iPad layout, notes
   a placed number rules out are blocked, over-the-air updates).
 - In development on `main`: `1.4.0`, not built or submitted yet (indigo and gold
@@ -21,7 +19,8 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
   has changed since build 28.
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
-- Release mode: manual after approval (`automaticRelease: false`).
+- Release mode: `automaticRelease: false` (manual after approval) in
+  `store.config.json`. `1.3.0` was switched to release on approval.
 - Android: production AdMob units and Play Console declarations are done; the
   first upload, Play Billing product and listing remain.
 - No backend or account system. Core play and persistence are offline-first.

@@ -171,8 +171,7 @@ metadata does not use em dashes.
    `store.config.json`, higher than the last approved one. App Store Connect
    rejects a build whose version was already approved (ITMS-90186 and
    ITMS-90062), even if that version was never released. The next release
-   is `1.4.0`; `1.3.0` was submitted on 2026-12-15 and `1.2.0` was approved in
-   August 2026.
+   is `1.4.0`; `1.3.0` was approved and released in December 2026.
 2. Run `pnpm ci:check`, then `pnpm release:ios` to build with the production EAS
    profile and submit the binary to App Store Connect and TestFlight. EAS
    auto-increments the build number.
