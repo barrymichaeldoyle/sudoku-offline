@@ -3,11 +3,14 @@ import type { InputMode, NoteCleanupScope, ThemePreference } from "@/domain/sett
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Platform, Switch, useWindowDimensions } from "react-native";
+import { Alert, Platform, useWindowDimensions } from "react-native";
 
+import { BrandSwitch } from "@/components/BrandSwitch";
+import { GroupedList } from "@/components/GroupedList";
 import { RemoveAdsButton } from "@/components/RemoveAdsButton";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
+import { Segmented } from "@/components/Segmented";
 import { SimpleIcon } from "@/components/SimpleIcon";
 import { resetStats } from "@/data/repositories/statsRepository";
 import { ENTITLEMENT_REMOVE_ADS, IAP_ENABLED } from "@/domain/entitlements";
@@ -151,7 +154,7 @@ export default function SettingsScreen() {
     const label = t(`settings.toggle.${key}.label`);
     const hint = t(`settings.toggle.${key}.hint`);
     return (
-      <View key={key} className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
+      <View key={key} className="gap-3 px-4 py-3">
         <View className="flex-row items-center justify-between gap-3">
           {/* Read once, through the switch: otherwise the label, the hint, and
               then the switch repeating the label are three separate stops. */}
@@ -164,7 +167,7 @@ export default function SettingsScreen() {
             <Text className="text-ink text-base font-medium">{label}</Text>
             <Text className="text-ink-soft text-sm">{hint}</Text>
           </View>
-          <Switch
+          <BrandSwitch
             value={settings[key]}
             onValueChange={(v) => setSetting(key, v)}
             accessibilityLabel={label}
@@ -172,37 +175,20 @@ export default function SettingsScreen() {
           />
         </View>
         {key === "autoNoteCleanup" && settings.autoNoteCleanup ? (
-          <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-            {CLEANUP_SCOPE_OPTIONS.map((scope) => {
-              const active = settings.autoNoteCleanupScope === scope;
+          <Segmented
+            stacked={largeText}
+            value={settings.autoNoteCleanupScope}
+            onChange={(scope) => setSetting("autoNoteCleanupScope", scope)}
+            options={CLEANUP_SCOPE_OPTIONS.map((scope) => {
               const scopeLabel = t(`settings.cleanupScope.${scope}.label`);
-              return (
-                <Pressable
-                  key={scope}
-                  onPress={() => setSetting("autoNoteCleanupScope", scope)}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: active }}
-                  accessibilityLabel={t("settings.cleanupScopeLabel", { scope: scopeLabel })}
-                  accessibilityHint={t(`settings.cleanupScope.${scope}.hint`)}
-                  className={
-                    active
-                      ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
-                      : "border-line bg-canvas flex-1 rounded-xl border px-3 py-2.5"
-                  }
-                >
-                  <Text
-                    className={
-                      active
-                        ? "text-on-primary text-center text-sm font-semibold"
-                        : "text-ink text-center text-sm font-medium"
-                    }
-                  >
-                    {scopeLabel}
-                  </Text>
-                </Pressable>
-              );
+              return {
+                value: scope,
+                label: scopeLabel,
+                a11yLabel: t("settings.cleanupScopeLabel", { scope: scopeLabel }),
+                a11yHint: t(`settings.cleanupScope.${scope}.hint`),
+              };
             })}
-          </View>
+          />
         ) : null}
       </View>
     );
@@ -240,143 +226,118 @@ export default function SettingsScreen() {
 
           <View className="gap-3">
             <SectionTitle>{t("settings.sectionTheme")}</SectionTitle>
-            <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-              {THEME_OPTIONS.map((theme) => {
-                const active = settings.theme === theme;
-                return (
-                  <Pressable
-                    key={theme}
-                    onPress={() => setSetting("theme", theme)}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: active }}
-                    accessibilityLabel={t(`settings.themeOption.${theme}`)}
-                    className={
-                      active
-                        ? "bg-primary flex-1 items-center rounded-xl py-3"
-                        : "border-line bg-surface flex-1 items-center rounded-xl border py-3"
-                    }
-                  >
-                    <Text
-                      className={active ? "text-on-primary font-semibold" : "text-ink font-medium"}
-                    >
-                      {t(`settings.theme.${theme}`)}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <Segmented
+              stacked={largeText}
+              value={settings.theme}
+              onChange={(theme) => setSetting("theme", theme)}
+              options={THEME_OPTIONS.map((theme) => ({
+                value: theme,
+                label: t(`settings.theme.${theme}`),
+                a11yLabel: t(`settings.themeOption.${theme}`),
+              }))}
+            />
           </View>
 
           <View className="gap-3">
             <SectionTitle>{t("settings.sectionGameplay")}</SectionTitle>
-            <View className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
-              <View className="gap-0.5">
-                <Text className="text-ink text-base font-medium">
-                  {t("settings.inputModeTitle")}
-                </Text>
-                <Text className="text-ink-soft text-sm">
-                  {t(`settings.inputModeDescription.${settings.inputMode}`)}
-                </Text>
+            <GroupedList>
+              <View key="input-mode" className="gap-3 px-4 py-3">
+                <View className="gap-0.5">
+                  <Text className="text-ink text-base font-medium">
+                    {t("settings.inputModeTitle")}
+                  </Text>
+                  <Text className="text-ink-soft text-sm">
+                    {t(`settings.inputModeDescription.${settings.inputMode}`)}
+                  </Text>
+                </View>
+                <Segmented
+                  stacked={largeText}
+                  value={settings.inputMode}
+                  onChange={setInputMode}
+                  options={INPUT_MODE_OPTIONS.map((mode) => ({
+                    value: mode,
+                    label: t(`inputMode.${mode}`),
+                    a11yLabel: t(`settings.inputModeOption.${mode}`),
+                  }))}
+                />
               </View>
-              <View className={largeText ? "gap-2" : "flex-row gap-2"}>
-                {INPUT_MODE_OPTIONS.map((mode) => {
-                  const active = settings.inputMode === mode;
-                  return (
-                    <Pressable
-                      key={mode}
-                      onPress={() => setInputMode(mode)}
-                      accessibilityRole="button"
-                      accessibilityState={{ selected: active }}
-                      accessibilityLabel={t(`settings.inputModeOption.${mode}`)}
-                      className={
-                        active
-                          ? "bg-primary flex-1 rounded-xl px-3 py-2.5"
-                          : "border-line bg-canvas flex-1 rounded-xl border px-3 py-2.5"
-                      }
-                    >
-                      <Text
-                        className={
-                          active
-                            ? "text-on-primary text-center text-sm font-semibold"
-                            : "text-ink text-center text-sm font-medium"
-                        }
-                      >
-                        {t(`inputMode.${mode}`)}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </View>
-            </View>
-            {GAMEPLAY_TOGGLES.map(renderToggle)}
+              {GAMEPLAY_TOGGLES.map(renderToggle)}
+            </GroupedList>
           </View>
 
           {TOGGLE_GROUPS.map((group) => (
             <View key={group.title} className="gap-3">
               <SectionTitle>{t(`settings.group.${group.title}`)}</SectionTitle>
-              {group.toggles.map(renderToggle)}
+              <GroupedList>{group.toggles.map(renderToggle)}</GroupedList>
             </View>
           ))}
 
           {Platform.OS === "web" ? null : (
             <View className="gap-3">
               <SectionTitle>{t("settings.sectionReminders")}</SectionTitle>
-              <View className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
+              <GroupedList>
                 <View
-                  accessible={false}
-                  importantForAccessibility="no-hide-descendants"
-                  accessibilityElementsHidden
-                  className="flex-1 gap-0.5"
+                  key="reminder"
+                  className="flex-row items-center justify-between gap-3 px-4 py-3"
                 >
-                  <Text className="text-ink text-base font-medium">
-                    {t("settings.reminderTitle")}
-                  </Text>
-                  <Text className="text-ink-soft text-sm">{t("settings.reminderDescription")}</Text>
+                  <View
+                    accessible={false}
+                    importantForAccessibility="no-hide-descendants"
+                    accessibilityElementsHidden
+                    className="flex-1 gap-0.5"
+                  >
+                    <Text className="text-ink text-base font-medium">
+                      {t("settings.reminderTitle")}
+                    </Text>
+                    <Text className="text-ink-soft text-sm">
+                      {t("settings.reminderDescription")}
+                    </Text>
+                  </View>
+                  <BrandSwitch
+                    value={settings.dailyReminderEnabled}
+                    onValueChange={(v) => void onToggleReminder(v)}
+                    disabled={reminderBusy}
+                    accessibilityLabel={t("settings.reminderTitle")}
+                    accessibilityHint={t("settings.reminderDescription")}
+                    accessibilityState={{ busy: reminderBusy, disabled: reminderBusy }}
+                  />
                 </View>
-                <Switch
-                  value={settings.dailyReminderEnabled}
-                  onValueChange={(v) => void onToggleReminder(v)}
-                  disabled={reminderBusy}
-                  accessibilityLabel={t("settings.reminderTitle")}
-                  accessibilityHint={t("settings.reminderDescription")}
-                  accessibilityState={{ busy: reminderBusy, disabled: reminderBusy }}
-                />
-              </View>
-              {settings.dailyReminderEnabled ? (
-                <View className="border-line bg-surface gap-3 rounded-2xl border px-4 py-3">
-                  <Text className="text-ink text-base font-medium">
-                    {t("settings.reminderTime")}
-                  </Text>
-                  <View className="flex-row flex-wrap gap-2">
-                    {REMINDER_TIMES.map((minutes) => {
-                      const active = settings.dailyReminderTimeMinutes === minutes;
-                      const label = formatClockTime(minutes);
-                      return (
-                        <Pressable
-                          key={minutes}
-                          onPress={() => onChangeReminderTime(minutes)}
-                          accessibilityRole="button"
-                          accessibilityState={{ selected: active }}
-                          accessibilityLabel={t("settings.remindAt", { time: label })}
-                          className={
-                            active
-                              ? "bg-primary rounded-xl px-4 py-2.5"
-                              : "border-line bg-canvas rounded-xl border px-4 py-2.5"
-                          }
-                        >
-                          <Text
+                {settings.dailyReminderEnabled ? (
+                  <View key="reminder-time" className="gap-3 px-4 py-3">
+                    <Text className="text-ink text-base font-medium">
+                      {t("settings.reminderTime")}
+                    </Text>
+                    <View className="flex-row flex-wrap gap-2">
+                      {REMINDER_TIMES.map((minutes) => {
+                        const active = settings.dailyReminderTimeMinutes === minutes;
+                        const label = formatClockTime(minutes);
+                        return (
+                          <Pressable
+                            key={minutes}
+                            onPress={() => onChangeReminderTime(minutes)}
+                            accessibilityRole="button"
+                            accessibilityState={{ selected: active }}
+                            accessibilityLabel={t("settings.remindAt", { time: label })}
                             className={
-                              active ? "text-on-primary font-semibold" : "text-ink font-medium"
+                              active
+                                ? "bg-primary rounded-xl px-4 py-2.5"
+                                : "border-line bg-canvas rounded-xl border px-4 py-2.5"
                             }
                           >
-                            {label}
-                          </Text>
-                        </Pressable>
-                      );
-                    })}
+                            <Text
+                              className={
+                                active ? "text-on-primary font-semibold" : "text-ink font-medium"
+                              }
+                            >
+                              {label}
+                            </Text>
+                          </Pressable>
+                        );
+                      })}
+                    </View>
                   </View>
-                </View>
-              ) : null}
+                ) : null}
+              </GroupedList>
             </View>
           )}
 
@@ -384,8 +345,8 @@ export default function SettingsScreen() {
             <View className="gap-3">
               <SectionTitle>{t("settings.sectionPurchases")}</SectionTitle>
               {isPremium ? (
-                <View className="gap-3">
-                  <View className="border-line bg-surface gap-0.5 rounded-2xl border px-4 py-3">
+                <GroupedList>
+                  <View key="ads-removed" className="gap-0.5 px-4 py-3">
                     <Text className="text-ink text-base font-medium">
                       {t("settings.adsRemoved")}
                     </Text>
@@ -393,7 +354,10 @@ export default function SettingsScreen() {
                       {t("settings.adsRemovedDescription")}
                     </Text>
                   </View>
-                  <View className="border-line bg-surface flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3">
+                  <View
+                    key="instant-hints"
+                    className="flex-row items-center justify-between gap-3 px-4 py-3"
+                  >
                     <View
                       accessible={false}
                       importantForAccessibility="no-hide-descendants"
@@ -407,14 +371,14 @@ export default function SettingsScreen() {
                         {t("settings.instantHintsDescription")}
                       </Text>
                     </View>
-                    <Switch
+                    <BrandSwitch
                       value={settings.instantHintsEnabled}
                       onValueChange={(v) => setSetting("instantHintsEnabled", v)}
                       accessibilityLabel={t("settings.instantHints")}
                       accessibilityHint={t("settings.instantHintsDescription")}
                     />
                   </View>
-                </View>
+                </GroupedList>
               ) : (
                 <>
                   <RemoveAdsButton source="settings" />

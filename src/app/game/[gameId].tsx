@@ -5,9 +5,10 @@ import { clsx } from "clsx";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AppState, Share, Switch, useWindowDimensions, View as NativeView } from "react-native";
+import { AppState, Share, useWindowDimensions, View as NativeView } from "react-native";
 
 import { SudokuBoard } from "@/components/Board/SudokuBoard";
+import { BrandSwitch } from "@/components/BrandSwitch";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { GameControls } from "@/components/GameControls";
 import { HardwareKeyboardCapture } from "@/components/HardwareKeyboardCapture";
@@ -24,6 +25,7 @@ import {
   loadReminderPromptSeen,
   setReminderPromptSeen,
 } from "@/data/repositories/settingsRepository";
+import { SCREENSHOT_MODE } from "@/domain/screenshotMode";
 import { describeChallengeOutcome, type ChallengeTarget } from "@/domain/shareLink";
 import { formatShareText } from "@/domain/shareText";
 import { completionPercent, isGivenCell } from "@/domain/sudoku/board";
@@ -58,6 +60,12 @@ import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
 /** Marks the completion card's challenge verdict with its standing. */
+/**
+ * Spare height (pt) above the board before the controls grow. The roomy sizes
+ * add about 30pt, so this leaves the board its full width after they do.
+ */
+const ROOMY_PAD_SLACK = 44;
+
 const CHALLENGE_STANDING_ICONS: Record<"win" | "tie" | "loss", SimpleIconName> = {
   win: "medal",
   tie: "handshake",
@@ -93,13 +101,24 @@ export default function GameScreen() {
   // onLayout so a text-size change resizes the board without a relayout.
   // When height is scarce the progress bar drops its label row (see GameProgressBar).
   const progressRow = progressBarEnabled ? (compactChrome ? 16 : 40) : 0;
-  const reserved = Math.round(((large ? 60 : 44) + progressRow) * Math.min(fontScale, 1.5));
+  // Outside compact chrome the stats row sits in this column too, above the
+  // progress bar: label + value, plus the space that separates it from the bar.
+  const statsRow = compactChrome ? 0 : large ? 78 : 66;
+  const reserved = Math.round(
+    ((large ? 60 : 44) + progressRow + statsRow) * Math.min(fontScale, 1.5),
+  );
   // Wide and short (an unfolded iPhone Duo held sideways, iPad in landscape): the
   // controls take a column beside the board, sized to stay comfortable to tap.
   const sideColumnWidth = Math.round(
     Math.min(Math.max(windowWidth * 0.36, 280), large ? 440 : 340),
   );
   const boardSize = Math.floor(Math.min(boardArea.width, boardArea.height - reserved));
+  // A tall phone leaves spare height above the width-limited board. Spend it on
+  // taller controls and number keys (bigger thumb targets) instead of an empty
+  // band. Two thresholds so the decision can't oscillate: growing the keys
+  // shrinks the board area, so once on, it only turns off if the board would
+  // have to shrink.
+  const [roomyPad, setRoomyPad] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
 
   useEffect(() => {
@@ -148,6 +167,7 @@ export default function GameScreen() {
     );
   }
 
+  const padRoomy = roomyPad && !large && !compactChrome;
   const paused = timerEnabled && game.status === "paused" && !justCompleted;
   // A finished board is read-only: the inputs are locked while the player
   // reviews it, but Reset stays live so they can start the puzzle over.
@@ -160,8 +180,15 @@ export default function GameScreen() {
   // Hardware-keyboard input is live only while the board itself is editable —
   // any overlay (pause, reset, hint prompt, wrong-solution, completion) unmounts the
   // capture so keystrokes can't edit the board behind it.
+  // Never in screenshot builds: the simulator's connected hardware keyboard
+  // makes iPadOS float its shortcut bar over the number pad while it's focused.
   const keyboardCaptureActive =
-    !completed && !paused && !hintPromptVisible && !showResetConfirm && !incorrectComplete;
+    !SCREENSHOT_MODE &&
+    !completed &&
+    !paused &&
+    !hintPromptVisible &&
+    !showResetConfirm &&
+    !incorrectComplete;
 
   return (
     <Screen className="bg-canvas flex-1">
@@ -190,10 +217,17 @@ export default function GameScreen() {
               setBoardArea((current) =>
                 current.width === width && current.height === height ? current : { width, height },
               );
+              const slack = height - reserved - width;
+              setRoomyPad((on) => (on ? slack >= 0 : slack >= ROOMY_PAD_SLACK));
             }}
           >
             {boardSize > 0 ? (
               <View style={{ width: boardSize }} className="gap-2">
+                {compactChrome ? null : (
+                  <View className="mb-3">
+                    <GameStats />
+                  </View>
+                )}
                 <GameProgressBar />
                 <View className="flex-row items-center justify-between">
                   <ResetButton disabled={!hasProgress} onPress={() => setShowResetConfirm(true)} />
@@ -216,8 +250,8 @@ export default function GameScreen() {
                   : undefined
             }
           >
-            <GameControls />
-            <NumberPad grid={sideBySide} />
+            <GameControls roomy={padRoomy} />
+            <NumberPad grid={sideBySide} roomy={padRoomy} />
           </View>
         </View>
         {/* Sits inside the content column (not the Screen) so the header above
@@ -312,7 +346,7 @@ function ResetConfirmOverlay({
               {t("game.keepTimeDescription", { zero: formatDuration(0) })}
             </Text>
           </View>
-          <Switch
+          <BrandSwitch
             value={keepTime}
             onValueChange={setKeepTime}
             accessibilityLabel={t("game.keepTime")}
@@ -424,7 +458,7 @@ function IncorrectCompleteOverlay({
               {t("game.keepTimeDescription", { zero: formatDuration(0) })}
             </Text>
           </View>
-          <Switch
+          <BrandSwitch
             value={keepTime}
             onValueChange={setKeepTime}
             accessibilityLabel={t("game.keepTimeOnRestart")}
@@ -446,7 +480,12 @@ function IncorrectCompleteOverlay({
   );
 }
 
-function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: () => void }) {
+/**
+ * Difficulty (or daily track), time and mistakes: a small uppercase label over a
+ * bold value, each column centered. tabular-nums keeps the timer and mistakes
+ * from shifting.
+ */
+function GameStats() {
   const game = useGameStore((s) => s.game);
   const running = useGameStore((s) => s.running);
   const hintInteractionActive = useGameStore((s) => s.hintPromptVisible);
@@ -455,7 +494,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const timerEnabled = useSettingsStore((s) => s.settings.timerEnabled);
   const mistakeTrackingEnabled = useSettingsStore((s) => s.settings.mistakeTrackingEnabled);
   const elapsed = useElapsedSeconds();
-  const { large, compactChrome } = useLayoutSize();
+  const { large } = useLayoutSize();
   const { t } = useTranslation();
 
   // Daily puzzles surface their track ("Daily Puzzle"/"Daily Challenge") in place
@@ -488,14 +527,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
   const levelValue =
     dailyTrack != null ? dailyTrackStatValue(dailyTrack) : difficultyLabel(game.difficulty);
 
-  // When height is scarce (a folded iPhone Duo, a small iPhone, or the board
-  // beside the controls on a wide screen) the stats move into
-  // the top bar in place of the title, giving the board the height the second
-  // row took. The title is redundant once you are playing.
-  // Stats are an evenly spaced label-above-value row: a small uppercase label
-  // over a bold value, each column centered. tabular-nums keeps the timer and
-  // mistakes from shifting.
-  const stats = (
+  return (
     <View className="flex-row">
       <StatItem label={dailyTrack ? t("game.statDaily") : t("game.statDifficulty")}>
         {/* The longest value here ("Challenge") has a third of the width to
@@ -564,9 +596,25 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
       ) : null}
     </View>
   );
+}
+
+/**
+ * Top bar: back, title, settings. When height is scarce (a folded iPhone Duo, a
+ * small iPhone, or the board beside the controls on a wide screen) the stats
+ * take the title's place, giving the board the height their own row would take.
+ * Otherwise the stats sit with the board (see GameScreen), so on a tall phone
+ * the spare height opens under this bar instead of between the stats and grid.
+ */
+function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: () => void }) {
+  const { large, compactChrome } = useLayoutSize();
+  const { t } = useTranslation();
+  const hasGame = useGameStore((s) => s.game != null);
+  if (!hasGame) {
+    return null;
+  }
 
   return (
-    <View className={compactChrome ? undefined : "gap-4"}>
+    <View>
       {/* Top bar: back · centered title · settings. The flex-1 side zones keep
           the title centered regardless of the two buttons' widths. */}
       <View className="flex-row items-center">
@@ -574,7 +622,9 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           <NavBackButton onPress={onBack} />
         </View>
         {compactChrome ? (
-          <View className="flex-1">{stats}</View>
+          <View className="flex-1">
+            <GameStats />
+          </View>
         ) : (
           <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>
             {t("home.title")}
@@ -591,8 +641,6 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
           </Pressable>
         </View>
       </View>
-
-      {compactChrome ? null : stats}
     </View>
   );
 }

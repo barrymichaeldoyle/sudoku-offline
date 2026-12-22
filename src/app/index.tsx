@@ -610,7 +610,7 @@ function DailyCard({
           .join(listSeparator)}
         accessibilityHint={canViewResult ? t("home.viewResultHint") : undefined}
         className={clsx(
-          "border-success/30 bg-success/10 flex-1 justify-between gap-3 rounded-2xl border",
+          "border-success/40 bg-surface flex-1 justify-between gap-3 rounded-2xl border",
           large ? "min-h-[184px] justify-between p-6" : "p-4",
           canViewResult ? "active:opacity-80" : "opacity-95",
           disabled && "opacity-50",
@@ -618,10 +618,12 @@ function DailyCard({
       >
         <View className="min-h-5 flex-row items-center justify-between gap-1.5">
           <View className="flex-row items-center gap-1.5">
-            <SimpleIcon name="check" tone="success" size={16} />
+            <View className="bg-success h-5 w-5 items-center justify-center rounded-full">
+              <SimpleIcon name="check" tone="onPrimary" size={13} />
+            </View>
             <Text
               maxFontSizeMultiplier={1.5}
-              className="text-success text-xs font-bold tracking-widest uppercase"
+              className={clsx("text-success font-semibold", large ? "text-base" : "text-sm")}
             >
               {t("home.solved")}
             </Text>
@@ -632,9 +634,7 @@ function DailyCard({
           <Text className={clsx("text-ink font-semibold", large ? "text-2xl" : "text-base")}>
             {title}
           </Text>
-          <Text className={clsx("text-success font-medium", large ? "text-base" : "text-sm")}>
-            {footer}
-          </Text>
+          <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>{footer}</Text>
         </View>
       </Pressable>
     );

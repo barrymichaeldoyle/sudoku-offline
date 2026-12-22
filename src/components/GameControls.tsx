@@ -18,6 +18,8 @@ type ControlButtonProps = {
   /** Shows a tick badge in the top-right corner without affecting layout. */
   checked?: boolean;
   disabled?: boolean;
+  /** Taller button, for a phone with spare height above the board. */
+  roomy?: boolean;
   onPress: () => void;
 };
 
@@ -29,6 +31,7 @@ function ControlButton({
   active,
   checked,
   disabled,
+  roomy,
   onPress,
 }: ControlButtonProps) {
   const { large } = useLayoutSize();
@@ -42,7 +45,7 @@ function ControlButton({
       accessibilityState={{ disabled: !!disabled, selected: !!active || !!checked }}
       className={clsx(
         "flex-1 items-center justify-center rounded-xl",
-        large ? "gap-1 py-5" : "py-3",
+        large ? "gap-1 py-5" : roomy ? "gap-0.5 py-4" : "py-3",
         active ? "bg-primary" : "bg-surface-muted",
         disabled && "opacity-40",
       )}
@@ -70,7 +73,7 @@ function ControlButton({
   );
 }
 
-export function GameControls() {
+export function GameControls({ roomy = false }: { roomy?: boolean } = {}) {
   const inputMode = useSettingsStore((s) => s.settings.inputMode);
   const eraseArmed = useGameStore((s) => s.eraseArmed);
   const notesMode = useGameStore((s) => s.notesMode);
@@ -90,18 +93,21 @@ export function GameControls() {
   return (
     <View className="flex-row gap-2">
       <ControlButton
+        roomy={roomy}
         label={t("controls.undo")}
         icon="undo"
         disabled={completed || !canUndo}
         onPress={undo}
       />
       <ControlButton
+        roomy={roomy}
         label={t("controls.redo")}
         icon="redo"
         disabled={completed || !canRedo}
         onPress={redo}
       />
       <ControlButton
+        roomy={roomy}
         label={t("controls.erase")}
         a11yHint={inputMode === "number" ? t("controls.eraseHint") : undefined}
         icon="erase"
@@ -110,6 +116,7 @@ export function GameControls() {
         onPress={erase}
       />
       <ControlButton
+        roomy={roomy}
         label={t("controls.notes")}
         icon="notes"
         active={notesMode}
@@ -118,6 +125,7 @@ export function GameControls() {
         onPress={toggleNotesMode}
       />
       <ControlButton
+        roomy={roomy}
         label={
           hintCooldown > 0
             ? t("controls.hintCooldown", { seconds: hintCooldown })

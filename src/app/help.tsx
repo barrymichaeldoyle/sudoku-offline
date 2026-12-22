@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { Linking } from "react-native";
 
+import { GroupedList } from "@/components/GroupedList";
 import { Screen } from "@/components/Screen";
 import { ScreenHeader } from "@/components/ScreenHeader";
 import { SimpleIcon } from "@/components/SimpleIcon";
@@ -41,36 +42,46 @@ export default function HelpScreen() {
         <View className="w-full max-w-[640px] gap-7 self-center">
           <View className="gap-3">
             <SectionLabel>{t("help.howToPlay")}</SectionLabel>
-            {PLAY_GUIDE.map((item) => (
-              <View
-                key={item.title}
-                className="border-line bg-surface gap-1 rounded-2xl border px-4 py-3"
-              >
-                <Text className="text-ink text-base font-medium">{t(item.title)}</Text>
-                <Text className="text-ink-soft text-sm">{t(item.body)}</Text>
-              </View>
-            ))}
+            {/* Read-only guidance sits on the canvas, split by hairlines: a box
+                would signal a tap target (DESIGN_GUIDELINES §21.1). */}
+            <View className="px-1">
+              {PLAY_GUIDE.map((item, i) => (
+                <View
+                  key={item.title}
+                  className={i > 0 ? "border-line gap-1 border-t py-3.5" : "gap-1 pb-3.5"}
+                >
+                  <Text className="text-ink text-base font-semibold">{t(item.title)}</Text>
+                  <Text className="text-ink-soft text-[15px] leading-[22px]">{t(item.body)}</Text>
+                </View>
+              ))}
+            </View>
           </View>
 
           <View className="gap-3">
             <SectionLabel>{t("help.getHelp")}</SectionLabel>
-            <ExternalLink
-              title={t("help.supportTitle")}
-              description={t("help.supportDescription")}
-              onPress={() => void open(SUPPORT_URL)}
-            />
-            <ExternalLink
-              title={t("help.privacyTitle")}
-              description={t("help.privacyDescription")}
-              onPress={() => void open(PRIVACY_URL)}
-            />
+            <GroupedList>
+              <ExternalLink
+                key="support"
+                title={t("help.supportTitle")}
+                description={t("help.supportDescription")}
+                onPress={() => void open(SUPPORT_URL)}
+              />
+              <ExternalLink
+                key="privacy"
+                title={t("help.privacyTitle")}
+                description={t("help.privacyDescription")}
+                onPress={() => void open(PRIVACY_URL)}
+              />
+            </GroupedList>
           </View>
 
           <View className="gap-3">
             <SectionLabel>{t("help.about")}</SectionLabel>
-            <View className="border-line bg-surface gap-1 rounded-2xl border px-4 py-3">
-              <Text className="text-ink text-base font-medium">{t("help.appName")}</Text>
-              <Text className="text-ink-soft text-sm">{t("help.aboutBody")}</Text>
+            <View className="gap-1 px-1">
+              <Text className="text-ink text-base font-semibold">{t("help.appName")}</Text>
+              <Text className="text-ink-soft text-[15px] leading-[22px]">
+                {t("help.aboutBody")}
+              </Text>
               <Text selectable className="text-ink-dim pt-1 text-xs">
                 {t("help.version", { version })}
               </Text>
@@ -109,7 +120,7 @@ function ExternalLink({
       accessibilityRole="link"
       accessibilityLabel={title}
       accessibilityHint={t("help.linkHint", { description })}
-      className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-3 active:opacity-70"
+      className="flex-row items-center gap-3 px-4 py-3 active:opacity-70"
     >
       <View className="flex-1 gap-0.5">
         <Text className="text-ink text-base font-medium">{title}</Text>

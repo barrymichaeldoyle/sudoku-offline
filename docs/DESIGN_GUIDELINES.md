@@ -196,12 +196,12 @@ gridMinor              #C9C1B3
 cellDefault            #FFFFFF
 cellGiven              #F3EBDD
 cellSelected           #DDBB72
-cellPeer               #F4E7C4
-cellSameNumber         #E1ECE8
+cellPeer               #F2E7CC
+cellSameNumber         #DDE3F1
 cellError              #F8D7DA
 
 numberGiven            #1F2937
-numberUser             #2F3A5F
+numberUser             #3457B2
 numberNote             #667085
 numberError            #C75C5C
 
@@ -222,44 +222,53 @@ shadow                 rgba(31, 41, 55, 0.12)
 
 ## 3.2 Dark theme
 
-Recommended palette:
+"Indigo night", revised 2026-12-21. The old dark theme was a neutral slate
+with a sky-blue accent and an amber selection, which read as a different app.
+Surfaces now come from the brand indigo, the accent is the brand gold, and ink
+is warm cream: the same app with the lights down. Source of truth is the dark
+block in `src/global.css`.
 
 ```text
-background             #101828
-surface                #1D2939
-surfaceMuted           #27364A
+background             #12172A
+surface                #1B2139
+surfaceMuted           #262D49
 
-textPrimary            #F2F4F7
-textSecondary          #CBD5E1
-textMuted              #94A3B8
+textPrimary            #F4F1EA
+textSecondary          #B9BED2
+textMuted              #8A91AB
 
-gridMajor              #E4E7EC
-gridMinor              #475467
+gridMajor              #A9B0C9
+gridMinor              #343C5C
 
-cellDefault            #1D2939
-cellGiven              #27364A
-cellSelected           #FDB022
-cellPeer               #344054
-cellSameNumber         #244C5A
-cellError              #5A2630
+cellDefault            #1B2139
+cellGiven              #20263F
+cellSelected           #E2C27F
+cellPeer               #2A3356
+cellSameNumber         #34406E
+cellError              #4C2332
 
-numberGiven            #F2F4F7
-numberUser             #84CAFF
-numberNote             #CBD5E1
-numberError            #FDA29B
+numberGiven            #F4F1EA
+numberUser             #A9BCF5
+numberNote             #B9BED2
+numberError            #F2A097
 
-primary                #84CAFF
-primaryPressed         #53B1FD
-primaryText            #101828
+primary                #E2C27F
+primaryPressed         #D2AF66
+primaryText            #1A1F33
 
 accent                 #7C9A92
-warning                #FDB022
-error                  #FDA29B
-success                #75E0A7
+warning                #E2C27F
+error                  #F2A097
+success                #7FD3A5
 
-border                 #475467
+border                 #353D5E
 shadow                 rgba(0, 0, 0, 0.35)
 ```
+
+Board highlight roles are the same in both themes: gold for the selected cell,
+a quiet warm (light) or indigo (dark) tint for its row, column and box, and an
+indigo tint for every copy of the selected number. No other hue appears on the
+board apart from error red and the hint green.
 
 ---
 
@@ -1550,6 +1559,17 @@ Guidelines:
 - Lead with offline/no interruptions
 - Do not misrepresent ads
 
+Frame (scripts/generate-store-screenshots.mjs, revised 2026-12-21):
+
+- Light shots sit on the cream gradient. The dark-mode shot sits on navy, so
+  the carousel has one strong break and the dark UI doesn't read as a black
+  slab on cream.
+- The device fills about 80% of the width; a headline that would shrink below
+  86% of its size wraps onto two lines instead.
+- The hint shot rings the revealed cell and adds a magnified view of it. The
+  cell is found from the capture (the selected gold cell), not hard-coded.
+- No decorative rule under the caption.
+
 Preferred screenshot messages:
 
 ```text
@@ -1811,11 +1831,11 @@ Use this as the default design direction:
 ```text
 Light mode:
 Warm cream background, white board surface, indigo grid, gold selected cell,
-soft sage same-number highlight.
+indigo same-number highlight, ink-blue user numbers.
 
 Dark mode:
-Deep navy background, slate board surface, soft blue user numbers, warm amber
-selected cell, muted grid lines.
+Deep indigo background and board, gold accent and selected cell, periwinkle
+user numbers, warm cream ink.
 
 Overall:
 Calm, readable, minimal, offline-first.

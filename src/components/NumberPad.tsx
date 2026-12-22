@@ -29,8 +29,12 @@ const LOCKED_SHAKE = new Keyframe({
 /**
  * `grid` lays the nine numbers out 3 by 3 for a narrow side column (the board
  * beside the controls, on a wide but short window). The default is one row.
+ * `roomy` makes taller keys with bigger digits, for a phone with spare height.
  */
-export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
+export function NumberPad({
+  grid = false,
+  roomy = false,
+}: { grid?: boolean; roomy?: boolean } = {}) {
   const { t } = useTranslation();
   const game = useGameStore((s) => s.game);
   const inputMode = useSettingsStore((s) => s.settings.inputMode);
@@ -98,8 +102,12 @@ export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
                   ? "min-h-20 py-4"
                   : "min-h-20 py-5"
                 : showRemainingCounts
-                  ? "py-2"
-                  : "py-3.5",
+                  ? roomy
+                    ? "py-3"
+                    : "py-2"
+                  : roomy
+                    ? "py-5"
+                    : "py-3.5",
               isSelected ? "bg-primary" : "bg-surface-muted",
               locked && "opacity-40",
             )}
@@ -108,7 +116,7 @@ export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
               allowFontScaling={false}
               className={clsx(
                 "font-semibold leading-tight",
-                large ? "text-4xl" : "text-2xl",
+                large ? "text-4xl" : roomy ? "text-3xl" : "text-2xl",
                 isSelected ? "text-on-primary" : locked ? "text-ink-soft" : "text-ink",
               )}
             >
@@ -119,7 +127,7 @@ export function NumberPad({ grid = false }: { grid?: boolean } = {}) {
                 allowFontScaling={false}
                 className={clsx(
                   "font-semibold leading-none",
-                  large ? "text-sm" : "text-[10px]",
+                  large ? "text-sm" : roomy ? "text-xs" : "text-[10px]",
                   isSelected ? "text-on-primary" : locked ? "text-ink-dim" : "text-ink-soft",
                 )}
               >

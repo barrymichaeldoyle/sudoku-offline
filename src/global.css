@@ -72,15 +72,15 @@
   --color-cell: #ffffff;
   --color-cell-given: #f3ebdd;
   --color-cell-selected: #ddbb72; /* gold */
-  --color-cell-peer: #f4e7c4;
-  --color-cell-same: #e1ece8; /* sage tint */
+  --color-cell-peer: #f2e7cc; /* quiet warm tint: the row, column and box around the selection */
+  --color-cell-same: #dde3f1; /* indigo tint: every copy of the selected number */
   --color-cell-error: #f8d7da;
   --color-cell-selected-ink: #1f2937; /* number on the bright selected cell */
 
   /* Board numbers */
   --color-num-given: #1f2937; /* near-black: the fixed clues */
-  --color-num-user: #2563eb; /* clear blue: the player's entries, distinct from givens */
-  --color-num-user-selected: #1d4ed8; /* deeper blue: user entry on the bright selected fill (reads on gold + amber) */
+  --color-num-user: #3457b2; /* ink blue (brand indigo, lifted): the player's entries, distinct from givens */
+  --color-num-user-selected: #22397a; /* deep indigo: user entry on the gold selected fill */
   --color-num-hint-selected: #166534; /* deeper green: hint value on the bright selected fill (reads on gold + amber) */
   --color-num-note: #667085;
   --color-num-error: #c75c5c;
@@ -89,29 +89,34 @@
   --color-line: #d8d0c2;
 }
 
+/*
+ * Dark theme: "indigo night". Surfaces are built from the brand indigo rather
+ * than a neutral slate, the accent is the brand gold (not a separate blue), and
+ * ink is warm cream, so dark mode reads as the same app with the lights down.
+ */
 @media (prefers-color-scheme: dark) {
   :root {
     /* Surfaces */
-    --color-canvas: #101828; /* deep navy */
-    --color-surface: #1d2939; /* slate */
-    --color-surface-muted: #27364a;
+    --color-canvas: #12172a; /* deep indigo */
+    --color-surface: #1b2139;
+    --color-surface-muted: #262d49;
 
     /* Text (ink) */
-    --color-ink: #f2f4f7;
-    --color-ink-soft: #cbd5e1;
-    --color-ink-dim: #94a3b8;
+    --color-ink: #f4f1ea; /* warm cream */
+    --color-ink-soft: #b9bed2;
+    --color-ink-dim: #8a91ab;
 
     /* Brand */
-    --color-primary: #84caff; /* soft blue */
-    --color-primary-press: #53b1fd;
-    --color-on-primary: #101828;
+    --color-primary: #e2c27f; /* gold */
+    --color-primary-press: #d2af66;
+    --color-on-primary: #1a1f33;
 
     --color-accent: #7c9a92;
-    --color-warning: #fdb022;
-    --color-danger: #fda29b;
-    --color-success: #75e0a7;
+    --color-warning: #e2c27f;
+    --color-danger: #f2a097;
+    --color-success: #7fd3a5;
 
-    /* Difficulty ramp — brighter so each hue reads on the deep navy canvas. */
+    /* Difficulty ramp — brighter so each hue reads on the deep indigo canvas. */
     --color-difficulty-easy: #5fcf90; /* green */
     --color-difficulty-medium: #f5c451; /* gold */
     --color-difficulty-hard: #f59042; /* orange */
@@ -119,27 +124,27 @@
     --color-difficulty-extreme: #b78af0; /* violet */
 
     /* Board grid */
-    --color-grid-major: #e4e7ec;
-    --color-grid-minor: #475467;
+    --color-grid-major: #a9b0c9;
+    --color-grid-minor: #343c5c;
 
     /* Board cells */
-    --color-cell: #1d2939;
-    --color-cell-given: #27364a;
-    --color-cell-selected: #fdb022; /* warm amber */
-    --color-cell-peer: #344054;
-    --color-cell-same: #244c5a;
-    --color-cell-error: #5a2630;
-    --color-cell-selected-ink: #1f2937; /* dark number stays readable on amber */
+    --color-cell: #1b2139;
+    --color-cell-given: #20263f;
+    --color-cell-selected: #e2c27f; /* gold, as in light */
+    --color-cell-peer: #2a3356;
+    --color-cell-same: #34406e; /* indigo lift */
+    --color-cell-error: #4c2332;
+    --color-cell-selected-ink: #1a1f33; /* dark number on the gold fill */
 
     /* Board numbers */
-    --color-num-given: #f2f4f7;
-    --color-num-user: #84caff;
-    --color-num-user-selected: #1d4ed8; /* same deep blue: the dark amber selected fill is light, so it reads here too */
-    --color-num-hint-selected: #166534; /* same deep green: reads on the light amber fill in both themes */
-    --color-num-note: #cbd5e1;
-    --color-num-error: #fda29b;
+    --color-num-given: #f4f1ea;
+    --color-num-user: #a9bcf5; /* periwinkle: the light-on-dark ink blue */
+    --color-num-user-selected: #22397a; /* deep indigo on the gold fill, as in light */
+    --color-num-hint-selected: #166534; /* deep green on the gold fill, as in light */
+    --color-num-note: #b9bed2;
+    --color-num-error: #f2a097;
 
     /* Lines */
-    --color-line: #475467;
+    --color-line: #353d5e;
   }
 }
