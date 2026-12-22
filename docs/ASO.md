@@ -509,12 +509,18 @@ is in here?", which is a second-look question and belongs further down.
 
 The next release listing should communicate:
 
-1. Classic Sudoku, offline, no ads while playing
-2. Dark mode
+1. Classic Sudoku with no guessing, offline, no ads while solving
+2. Light and dark themes
 3. Daily habit and streaks
-4. Difficulty range and resuming
+4. Two daily puzzles, plus the difficulty range
 5. Hints
-6. Recent game history
+6. Past games
+
+**Copy revised 2026-12-22.** The order is unchanged. Shot 1 now leads with "no
+guessing", the claim competitors rarely make, and carries the no-ads promise,
+which had dropped out of the set. Every other caption was rewritten to describe
+the part of the screen its frame enlarges; shot 4 had talked about resuming while
+enlarging the daily cards.
 
 **Revised 2026-08-14**, superseding the 2026-07-28 ordering. Three changes:
 
@@ -537,124 +543,21 @@ Source of truth is `SHOTS` in `scripts/generate-store-screenshots.mjs`, paired
 with the scene list in `scripts/capture-store-screenshots.sh`. The two must stay
 in sync: the shot name selects the raw capture `raw/<device>-<name>.png`.
 
-### Screenshot 1
+Caption text for every language lives in `scripts/store-screenshot-captions.mjs`.
+The English set:
 
-Headline:
+| Shot | Headline | Subheadline | Visual |
+| --- | --- | --- | --- |
+| 1 | Sudoku with no guessing | Works offline. No ads while you solve. | The board, enlarged: highlights on, notes in one cell, light theme |
+| 2 | Light by day, dark by night | Match your device or pick a theme | One phone split diagonally between the light and dark themes |
+| 3 | Build a daily streak | Best and average times for every level | Stats, with the streak panel enlarged |
+| 4 | Two new puzzles every day | Plus four levels, from Easy to Expert | Home, with the daily cards enlarged: today's Daily Puzzle solved, the Challenge open |
+| 5 | Stuck? Get a hint | It fills one cell with the right number | A board with a revealed hint, ringed and magnified |
+| 6 | Look back on past games | Time, mistakes and hints for each one | Recent Games, with the first three enlarged |
 
-```text
-Clean, classic Sudoku
-```
-
-Subheadline:
-
-```text
-Works offline, with no ads while you play
-```
-
-Visual:
-
-- Active puzzle screen, light theme
-- Highlight state visible, notes visible in one cell
-- No banners
-
-This slot carries the offline and no-ads promises together, because slot 1 must
-also show the board. Splitting those two claims across the first two shots costs
-the board its place in the search-results row.
-
-### Screenshot 2
-
-Headline:
-
-```text
-Easy on the eyes
-```
-
-Subheadline:
-
-```text
-Dark mode for late-night solving
-```
-
-Visual:
-
-- Dark theme board
-
-### Screenshot 3
-
-Headline:
-
-```text
-Build a daily streak
-```
-
-Subheadline:
-
-```text
-Track your times and progress
-```
-
-Visual:
-
-- Stats screen
-
-### Screenshot 4
-
-Headline:
-
-```text
-Pick up where you left off
-```
-
-Subheadline:
-
-```text
-Four difficulties, plus a daily puzzle
-```
-
-Visual:
-
-- Home screen with resume state on two difficulties
-- Daily Puzzle and Daily Challenge cards with a live streak
-- Light theme
-
-### Screenshot 5
-
-Headline:
-
-```text
-A little help when stuck
-```
-
-Subheadline:
-
-```text
-Reveal one correct cell and keep solving
-```
-
-Visual:
-
-- Active board with a revealed hint selected
-- Normal board controls remain visible
-
-### Screenshot 6
-
-Headline:
-
-```text
-Review recent games
-```
-
-Subheadline:
-
-```text
-Filter results and revisit solved boards
-```
-
-Visual:
-
-- Recent Games section in Stats
-- Stable filter menu and several retained results
-- Clear solved-board affordances
+Shot 1 carries the offline and no-ads promises together, because it must also
+show the board. Splitting those claims across the first two shots costs the board
+its place in the search-results row.
 
 ## Screenshot rules
 
@@ -688,30 +591,19 @@ The app icon should communicate:
 - Offline/focused
 - Premium simplicity
 
-Preferred visual concept:
+Current icon (2026-12-21, `scripts/generate-icons.mjs`):
 
-- Rounded square
-- Soft 3x3 Sudoku grid
-- One highlighted cell
-- No tiny numbers
-- No text
-- Calm blue/indigo/cream palette
+- Navy gradient tile, which stands out on the white store page
+- Cream board with faint 9x9 lines and bold 3x3 lines
+- One gold cell holding a large 7, drawn as a shape rather than font text
 
 Avoid:
 
-- Busy full 9x9 grid
-- Tiny unreadable numbers
+- Rows of tiny, unreadable numbers
 - Wi-Fi-off symbol as the main mark unless tested
 - Cartoon mascots
 - Casino-style colours
-- Text inside the icon
-
-Icon variants to test later:
-
-1. Cream background, indigo grid, gold highlighted cell
-2. Dark navy background, blue grid, warm highlighted cell
-3. Minimal grid with one pencil-mark dot pattern
-4. More literal 9x9 grid cropped into icon
+- Words inside the icon
 
 ---
 
