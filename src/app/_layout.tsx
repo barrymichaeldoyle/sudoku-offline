@@ -4,7 +4,7 @@ import "@/global.css";
 import "@/i18n";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, AppState, Platform } from "react-native";
+import { ActivityIndicator, AppState, Platform, useColorScheme } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { initializeApp } from "@/data/init";
@@ -23,6 +23,10 @@ const SKIP_DB_BOOT = Platform.OS === "web";
 export default function RootLayout() {
   const [ready, setReady] = useState(SKIP_DB_BOOT);
   const [error, setError] = useState<string | null>(null);
+  // Follows the in-app theme override (services/theme.ts), not just the OS. Left
+  // unset, iOS picks the status bar text color from the OS theme, which is
+  // unreadable when the player's chosen theme differs from it.
+  const statusBarStyle = useColorScheme() === "dark" ? "light" : "dark";
 
   // iOS restarts the app when the system language changes; Android does not, so
   // re-read the device locale whenever the app comes back to the foreground.
@@ -48,7 +52,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       {ready ? (
         <>
-          <Stack screenOptions={{ headerShown: false }} />
+          <Stack screenOptions={{ headerShown: false, statusBarStyle }} />
           {SKIP_DB_BOOT ? null : <NotificationBridge />}
         </>
       ) : (
