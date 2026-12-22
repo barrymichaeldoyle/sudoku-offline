@@ -54,8 +54,12 @@ export const CAPTIONS = {
   },
 };
 
-/** Fonts per locale. Helvetica has no Japanese glyphs; Hiragino Sans ships with macOS. */
+/**
+ * Fonts per locale. Plus Jakarta Sans (assets/store/fonts, OFL) covers the Latin
+ * locales; it has no Japanese glyphs, so Japanese uses Hiragino Sans, which
+ * ships with macOS.
+ */
 export const FONTS = {
-  default: "Helvetica Neue, Helvetica, Arial, sans-serif",
+  default: "Plus Jakarta Sans",
   ja: "Hiragino Sans, Hiragino Kaku Gothic ProN, sans-serif",
 };

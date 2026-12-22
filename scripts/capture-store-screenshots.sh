@@ -109,6 +109,17 @@ open_url() { # open_url <udid> <url> — retries: right after a fresh install th
   xcrun simctl openurl "$udid" "$url" # final attempt, surfacing the error
 }
 
+close_other_apps() { # close_other_apps <udid> — another app left running on the
+  # simulator puts a "◀ <App>" back link in the status bar of every capture
+  local udid=$1 app
+  for app in $(xcrun simctl spawn "$udid" launchctl list | grep -oE 'UIKitApplication:[^[]+' | cut -d: -f2); do
+    case "$app" in
+      com.apple.* | *.xctrunner | "$BUNDLE_ID") ;; # system UI, UI-test runners, us
+      *) xcrun simctl terminate "$udid" "$app" 2>/dev/null || true ;;
+    esac
+  done
+}
+
 capture_device() { # capture_device <udid> <prefix> <locale spec>
   local udid=$1 prefix=$2 spec=$3
   local store_locale="${spec%%:*}" rest="${spec#*:}"
@@ -120,6 +131,7 @@ capture_device() { # capture_device <udid> <prefix> <locale spec>
   # Metro and cannot put development-client UI into a store screenshot. The
   # language arguments apply to this launch only, so the simulator's own
   # language is left alone; deep links then open inside this running instance.
+  close_other_apps "$udid"
   xcrun simctl terminate "$udid" "$BUNDLE_ID" 2>/dev/null || true
   sleep 1
   xcrun simctl launch "$udid" "$BUNDLE_ID" -AppleLanguages "($language)" -AppleLocale "$region" >/dev/null
