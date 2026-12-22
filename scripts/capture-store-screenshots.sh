@@ -8,7 +8,7 @@
 # routes enabled, boots the simulators if needed, installs that build, and
 # captures each route without Metro or development-client UI.
 #
-# It drives the hidden sudokuoffline://shots/* deep links (src/app/shots/) and
+# It drives the hidden puzzlebook://shots/* deep links (src/app/shots/) and
 # writes the raws to assets/store/screenshots/raw/<locale>/, handling the simulator /
 # devtools footguns that otherwise need manual taps:
 #   - pre-approves the custom URL scheme so SpringBoard never asks
@@ -22,8 +22,8 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-BUNDLE_ID="com.barrymichaeldoyle.sudokuoffline"
-SCHEME="sudokuoffline"
+BUNDLE_ID="com.barrymichaeldoyle.sudokuoffline.book"
+SCHEME="puzzlebook"
 RAW_ROOT="$PWD/assets/store/screenshots/raw"
 BUILD_DIR="${TMPDIR%/}/sudoku-store-screenshots"
 APP_SRC="$BUILD_DIR/Build/Products/Release-iphonesimulator/Sudoku.app"
@@ -168,8 +168,13 @@ EXPO_PUBLIC_SCREENSHOT_MODE=1 xcodebuild \
   exit 1
 }
 
-install_app "$IPHONE_UDID" iPhone "$APP_SRC"
-install_app "$IPAD_UDID" iPad "$APP_SRC"
+CAPTURE_APP="$BUILD_DIR/PuzzleBook.app"
+ditto "$APP_SRC" "$CAPTURE_APP"
+plutil -replace CFBundleIdentifier -string "$BUNDLE_ID" "$CAPTURE_APP/Info.plist"
+plutil -replace CFBundleURLTypes -json "[{\"CFBundleURLSchemes\":[\"$SCHEME\"]}]" "$CAPTURE_APP/Info.plist"
+codesign --force --sign - "$CAPTURE_APP"
+install_app "$IPHONE_UDID" iPhone "$CAPTURE_APP"
+install_app "$IPAD_UDID" iPad "$CAPTURE_APP"
 
 for udid in "$IPHONE_UDID" "$IPAD_UDID"; do prepare_device "$udid"; done
 for spec in "${LOCALES[@]}"; do

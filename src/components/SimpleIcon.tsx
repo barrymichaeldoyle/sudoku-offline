@@ -1,6 +1,7 @@
 import type { ComponentProps, ComponentType } from "react";
 
 import {
+  ArrowRight,
   ArrowUpRight,
   ChartColumn,
   Check,
@@ -35,6 +36,7 @@ import {
 import { useCSSVariable } from "@/tw";
 
 export type SimpleIconName =
+  | "arrow"
   | "back"
   | "check"
   | "close"
@@ -74,6 +76,7 @@ type SimpleIconProps = {
 type LucideComponent = ComponentType<ComponentProps<typeof Cog>>;
 
 const ICONS: Record<SimpleIconName, LucideComponent> = {
+  arrow: ArrowRight,
   back: ChevronLeft,
   check: Check,
   close: X,

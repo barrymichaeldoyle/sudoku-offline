@@ -8,6 +8,7 @@ import {
   AccessibilityInfo,
   findNodeHandle,
   Modal,
+  Platform,
   Pressable as NativePressable,
   ScrollView as NativeScrollView,
   StyleSheet,
@@ -22,6 +23,7 @@ import {
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
+import Svg, { Path, Text as Digit } from "react-native-svg";
 
 import { SimpleIcon } from "@/components/SimpleIcon";
 import { formatHistoryDate } from "@/domain/history";
@@ -35,7 +37,7 @@ import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
 import i18n from "@/i18n";
 import { formatSpokenDuration } from "@/i18n/format";
 import { haptics } from "@/services/haptics";
-import { Pressable, Text, View } from "@/tw";
+import { Pressable, Text, View, useCSSVariable } from "@/tw";
 import { Animated } from "@/tw/animated";
 
 type RecentGamesSectionProps = {
@@ -49,6 +51,7 @@ type RecentGamesSectionProps = {
   loading: boolean;
   error?: boolean;
   onFilterChange: (filter: RecentGameFilter) => void;
+  onViewAll?: () => void;
   onShowMore: () => void;
   onRetry?: () => void;
   onOpen: (game: RecentGame) => void;
@@ -110,6 +113,7 @@ export function RecentGamesSection({
   loading,
   error = false,
   onFilterChange,
+  onViewAll,
   onShowMore,
   onRetry,
   onOpen,
@@ -117,6 +121,8 @@ export function RecentGamesSection({
   const triggerRef = useRef<ViewInstance>(null);
   const optionRefs = useRef<Partial<Record<RecentGameFilter, ViewInstance | null>>>({});
   const { width: screenWidth, height: screenHeight, fontScale } = useWindowDimensions();
+  const gallery = screenWidth >= 600 && fontScale < 1.6;
+  const twoColumns = screenWidth >= 780 && fontScale < 1.3;
   const [filterMenuOpen, setFilterMenuOpen] = useState(false);
   const [filterAnchor, setFilterAnchor] = useState<FilterAnchor | null>(null);
   const contentOpacity = useSharedValue(1);
@@ -188,44 +194,59 @@ export function RecentGamesSection({
         <Text
           accessibilityRole="header"
           maxFontSizeMultiplier={1.5}
-          className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+          className={
+            gallery
+              ? "text-ink font-rounded text-2xl font-bold"
+              : "text-ink-soft text-xs font-semibold tracking-widest uppercase"
+          }
         >
           {t("recent.title")}
         </Text>
-        <View className="flex-row items-center gap-2">
-          {/* The trigger's own label already says "Filter", so this is visual only. */}
-          <Text
-            accessible={false}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-            maxFontSizeMultiplier={1.5}
-            className="text-ink-soft text-sm"
-          >
-            {t("recent.filter")}
-          </Text>
-          <NativePressable
-            ref={triggerRef}
-            onPress={openFilterMenu}
+        {onViewAll ? (
+          <Pressable
             accessibilityRole="button"
-            accessibilityLabel={t("recent.filterLabel")}
-            accessibilityValue={{ text: selectedFilterLabel }}
-            accessibilityHint={t("recent.filterHint")}
-            accessibilityState={{ expanded: filterMenuOpen }}
-            hitSlop={6}
-            style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
+            onPress={onViewAll}
+            className="min-h-11 flex-row items-center gap-2"
           >
-            <View className="border-line bg-surface-muted min-h-9 w-28 flex-row items-center justify-between rounded-xl border px-3 py-2">
-              <Text
-                numberOfLines={1}
-                maxFontSizeMultiplier={1.5}
-                className="text-ink text-sm font-semibold"
-              >
-                {selectedFilterLabel}
-              </Text>
-              <SimpleIcon name="down" tone="muted" size={16} />
-            </View>
-          </NativePressable>
-        </View>
+            <Text className="text-primary text-lg font-semibold">{t("recent.showAll")}</Text>
+            <SimpleIcon name="arrow" tone="primary" />
+          </Pressable>
+        ) : (
+          <View className="flex-row items-center gap-2">
+            {/* The trigger's own label already says "Filter", so this is visual only. */}
+            <Text
+              accessible={false}
+              accessibilityElementsHidden
+              importantForAccessibility="no"
+              maxFontSizeMultiplier={1.5}
+              className="text-ink-soft text-sm"
+            >
+              {t("recent.filter")}
+            </Text>
+            <NativePressable
+              ref={triggerRef}
+              onPress={openFilterMenu}
+              accessibilityRole="button"
+              accessibilityLabel={t("recent.filterLabel")}
+              accessibilityValue={{ text: selectedFilterLabel }}
+              accessibilityHint={t("recent.filterHint")}
+              accessibilityState={{ expanded: filterMenuOpen }}
+              hitSlop={6}
+              style={({ pressed }) => ({ opacity: pressed ? 0.68 : 1 })}
+            >
+              <View className="border-line bg-surface-muted min-h-9 w-28 flex-row items-center justify-between rounded-xl border px-3 py-2">
+                <Text
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.5}
+                  className="text-ink text-sm font-semibold"
+                >
+                  {selectedFilterLabel}
+                </Text>
+                <SimpleIcon name="down" tone="muted" size={16} />
+              </View>
+            </NativePressable>
+          </View>
+        )}
       </View>
       <Modal
         visible={filterMenuOpen && filterAnchor != null}
@@ -303,17 +324,25 @@ export function RecentGamesSection({
         style={contentStyle}
         layout={ROW_LAYOUT}
         accessibilityState={{ busy: loading }}
-        className="gap-3"
+        className={
+          twoColumns && games.length ? "flex-row flex-wrap justify-between gap-y-4" : "gap-3"
+        }
       >
         {games.length > 0 ? (
-          games.map((game) => (
+          (onViewAll ? games.slice(0, 6) : games).map((game) => (
             <Animated.View
               key={game.id}
+              style={twoColumns ? { width: "49%" } : undefined}
               entering={ROW_ENTER}
               exiting={ROW_EXIT}
               layout={ROW_LAYOUT}
             >
-              <RecentGameRow game={game} settings={settings} onPress={() => onOpen(game)} />
+              <RecentGameRow
+                gallery={gallery}
+                game={game}
+                settings={settings}
+                onPress={() => onOpen(game)}
+              />
             </Animated.View>
           ))
         ) : (
@@ -359,7 +388,7 @@ export function RecentGamesSection({
           </Animated.View>
         )}
       </Animated.View>
-      {hasMore ? (
+      {hasMore && !onViewAll ? (
         <Pressable
           onPress={onShowMore}
           disabled={loading}
@@ -380,11 +409,50 @@ export function RecentGamesSection({
   );
 }
 
+function MiniGrid({ givens, solution }: { givens: string; solution: string }) {
+  const ink = useCSSVariable("--color-ink");
+  const blue = useCSSVariable("--color-num-user");
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={108} height={108} viewBox="0 0 108 108">
+        <Path
+          d="M0 0H108V108H0Z M36 0V108 M72 0V108 M0 36H108 M0 72H108"
+          fill="none"
+          stroke={ink}
+        />
+        {Array.from({ length: 9 }, (_, row) => {
+          const start = row * 9;
+          const digits = solution.slice(start, start + 9);
+          return [true, false].map((given) => (
+            <Digit
+              key={String(row) + given}
+              x={3}
+              y={row * 12 + 9}
+              fontFamily={Platform.OS === "ios" ? "Courier" : "monospace"}
+              fontSize={10}
+              letterSpacing={6}
+              fill={given ? ink : blue}
+            >
+              {[...digits]
+                .map((digit, index) =>
+                  Number(givens[start + index]) > 0 === given ? digit : "\u00a0",
+                )
+                .join("")}
+            </Digit>
+          ));
+        })}
+      </Svg>
+    </View>
+  );
+}
+
 function RecentGameRow({
+  gallery,
   game,
   settings,
   onPress,
 }: {
+  gallery: boolean;
   game: RecentGame;
   settings: RecentGamesSectionProps["settings"];
   onPress: () => void;
@@ -428,12 +496,23 @@ function RecentGameRow({
       accessibilityHint={game.canReopen ? t("recent.rowHint") : undefined}
       className={clsx(
         "border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-3",
+        gallery && "grow",
         game.canReopen ? "active:opacity-70" : "opacity-60",
       )}
     >
-      <View className={clsx("h-2.5 w-2.5 rounded-full", DIFFICULTY_DOT[game.difficulty])} />
+      {gallery && game.givens && game.solution ? (
+        <MiniGrid givens={game.givens} solution={game.solution} />
+      ) : (
+        <View className={clsx("h-2.5 w-2.5 rounded-full", DIFFICULTY_DOT[game.difficulty])} />
+      )}
       <View className="flex-1 gap-0.5">
-        <Text className="text-ink text-base font-medium">{title}</Text>
+        <Text
+          className={
+            gallery ? "text-ink font-rounded text-xl font-bold" : "text-ink text-base font-medium"
+          }
+        >
+          {title}
+        </Text>
         <Text className="text-ink-soft text-sm tabular-nums">{details.join(" · ")}</Text>
         {game.canReopen ? null : (
           <Text className="text-ink-dim text-xs">{t("recent.summaryOnly")}</Text>

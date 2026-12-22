@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import { AppState, Share, useWindowDimensions, View as NativeView } from "react-native";
 
 import { SudokuBoard } from "@/components/Board/SudokuBoard";
+import { BookTitle } from "@/components/BookTitle";
 import { BrandSwitch } from "@/components/BrandSwitch";
 import { ConfettiBurst } from "@/components/ConfettiBurst";
 import { GameControls } from "@/components/GameControls";
@@ -104,13 +105,13 @@ export default function GameScreen() {
   // Outside compact chrome the stats row sits in this column too, above the
   // progress bar: label + value, plus the space that separates it from the bar.
   const statsRow = compactChrome ? 0 : large ? 78 : 66;
-  const reserved = Math.round(
-    ((large ? 60 : 44) + progressRow + statsRow) * Math.min(fontScale, 1.5),
-  );
+  const reserved = sideBySide
+    ? 0
+    : Math.round(((large ? 60 : 44) + progressRow + statsRow) * Math.min(fontScale, 1.5));
   // Wide and short (an unfolded iPhone Duo held sideways, iPad in landscape): the
   // controls take a column beside the board, sized to stay comfortable to tap.
   const sideColumnWidth = Math.round(
-    Math.min(Math.max(windowWidth * 0.36, 280), large ? 440 : 340),
+    Math.min(Math.max(windowWidth * 0.36, 254), large ? 440 : 350),
   );
   const boardSize = Math.floor(Math.min(boardArea.width, boardArea.height - reserved));
   // A tall phone leaves spare height above the width-limited board. Spend it on
@@ -190,10 +191,24 @@ export default function GameScreen() {
     !showResetConfirm &&
     !incorrectComplete;
 
+  const tools = (
+    <>
+      <GameProgressBar />
+      <View className="flex-row items-center justify-between">
+        <ResetButton disabled={!hasProgress} onPress={() => setShowResetConfirm(true)} />
+        <InputModeToggle />
+      </View>
+    </>
+  );
   return (
     <Screen className="bg-canvas flex-1">
       {keyboardCaptureActive ? <HardwareKeyboardCapture /> : null}
-      <View className="w-full flex-1 gap-3 self-center p-4">
+      <View
+        className={clsx(
+          "w-full flex-1 self-center",
+          large && sideBySide ? "gap-6 p-8" : sideBySide ? "gap-1 px-3 py-1" : "gap-3 p-4",
+        )}
+      >
         {/* Lifted above the completion scrim (z-10) so its back/settings stay
             tappable while the results card is up; back goes Home once finished
             so a tap there does the obvious thing instead of a dead click. */}
@@ -204,7 +219,15 @@ export default function GameScreen() {
           />
         </View>
         {beatTarget && game.status !== "completed" ? <ChallengeBanner target={beatTarget} /> : null}
-        <View className={sideBySide ? "flex-1 flex-row gap-4" : "flex-1 gap-3"}>
+        <View
+          className={
+            sideBySide
+              ? large
+                ? "flex-1 flex-row gap-10"
+                : "flex-1 flex-row gap-4"
+              : "flex-1 gap-3"
+          }
+        >
           <View
             // Bottom-aligned so the grid→actions gap equals the actions→numbers
             // gap (both the column's gap-3); leftover slack sits above the grid.
@@ -228,11 +251,7 @@ export default function GameScreen() {
                     <GameStats />
                   </View>
                 )}
-                <GameProgressBar />
-                <View className="flex-row items-center justify-between">
-                  <ResetButton disabled={!hasProgress} onPress={() => setShowResetConfirm(true)} />
-                  <InputModeToggle />
-                </View>
+                {!sideBySide && tools}
                 <View style={{ width: boardSize, height: boardSize }}>
                   <SudokuBoard size={boardSize} />
                   {paused ? <PausedOverlay boardSize={boardSize} /> : null}
@@ -250,8 +269,22 @@ export default function GameScreen() {
                   : undefined
             }
           >
-            <GameControls roomy={padRoomy} />
-            <NumberPad grid={sideBySide} roomy={padRoomy} />
+            {sideBySide ? (
+              <ScrollView
+                contentContainerClassName={
+                  large ? "grow justify-center gap-6" : "grow justify-center gap-2"
+                }
+              >
+                {tools}
+                <GameControls />
+                <NumberPad grid />
+              </ScrollView>
+            ) : (
+              <>
+                <GameControls roomy={padRoomy} />
+                <NumberPad roomy={padRoomy} />
+              </>
+            )}
           </View>
         </View>
         {/* Sits inside the content column (not the Screen) so the header above
@@ -626,9 +659,7 @@ function GameHeader({ onBack, onSettings }: { onBack: () => void; onSettings: ()
             <GameStats />
           </View>
         ) : (
-          <Text className={clsx("text-ink font-bold", large ? "text-2xl" : "text-lg")}>
-            {t("home.title")}
-          </Text>
+          <BookTitle size={large ? 36 : 29} />
         )}
         <View className={compactChrome ? "items-end" : "flex-1 items-end"}>
           <Pressable

@@ -1,4 +1,4 @@
-import { layoutSizeFor } from "./useLayoutSize";
+import { bookLayoutFor, layoutSizeFor } from "./useLayoutSize";
 
 // Window sizes in points. iPhone Duo figures are its displays at 3x:
 // outer 1398x2034 px, inner 1878x2670 px.
@@ -88,5 +88,16 @@ describe("layoutSizeFor", () => {
         expect(result.sideBySide && result.compactHeight).toBe(false);
       }
     }
+  });
+});
+
+describe("book layout", () => {
+  it("changes with usable window space, not the device", () => {
+    expect(bookLayoutFor(466, 678, 1)).toBe("single");
+    expect(bookLayoutFor(626, 890, 1)).toBe("single");
+    expect(bookLayoutFor(890, 626, 1)).toBe("spread");
+    expect(bookLayoutFor(1032, 1376, 1)).toBe("portrait");
+    expect(bookLayoutFor(1376, 1032, 1)).toBe("spread");
+    expect(bookLayoutFor(1376, 1032, 1.6)).toBe("single");
   });
 });

@@ -27,7 +27,7 @@ export default function OnboardingScreen() {
       <ScrollView contentContainerClassName="grow justify-center p-6">
         <View className="w-full max-w-[420px] gap-10 self-center">
           <View className="items-center gap-3">
-            <AppMark size="lg" />
+            <AppMark />
             <Text className="text-ink text-3xl font-bold">{t("onboarding.welcome")}</Text>
             <View className="items-center gap-0">
               <Text className="text-ink-soft text-center text-base">

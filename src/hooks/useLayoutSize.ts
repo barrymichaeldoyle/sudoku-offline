@@ -50,6 +50,13 @@ export function layoutSizeFor(width: number, height: number): LayoutSize {
   };
 }
 
+export function bookLayoutFor(width: number, height: number, fontScale: number) {
+  if (fontScale >= 1.4) return "single";
+  if (width >= 740 && width >= height * 1.1) return "spread";
+  if (width >= 720 && height >= 850) return "portrait";
+  return "single";
+}
+
 export function useLayoutSize(): LayoutSize {
   const { width, height } = useWindowDimensions();
   return layoutSizeFor(width, height);

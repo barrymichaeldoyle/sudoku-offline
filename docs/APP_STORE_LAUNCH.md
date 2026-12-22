@@ -123,12 +123,12 @@ pnpm capture:screenshots
 It builds one Release simulator app with
 `EXPO_PUBLIC_SCREENSHOT_MODE=1`, boots the iPhone 17 Pro (raw `1206x2622`) and
 iPad Pro 13" (raw `2064x2752`) simulators if needed, installs that build on
-both, and drives the devices through six seeded states
+both under a separate `.book` bundle ID to protect saved games, and drives the devices through six seeded states
 (`home`, `game`, `hint`, `history`, and `stats` in light plus `game` in dark)
 once per language, launching the app with `-AppleLanguages` so the simulator's
 own language is left alone. It writes the raws to
 `assets/store/screenshots/raw/<locale>/`, then runs
-`pnpm generate:screenshots` to composite them onto the cream caption frame at
+`pnpm generate:screenshots` to composite them onto butter-yellow, forest and mint frames at
 the required App Store sizes (iPhone `1284x2778`, iPad `2064x2752`). Along the
 way it pins a clean 09:41 status bar, pre-approves the URL scheme so
 SpringBoard's "Open in Sudoku?" prompt never appears. The embedded Release
@@ -138,17 +138,16 @@ sizes and the frame in `scripts/generate-store-screenshots.mjs`. Captions are
 measured and shrunk to fit, since German and French run longer than English.
 `es-MX` gets a copy of the `es-ES` set.
 
-The upload order is the file-name order in `SHOT_NAMES`
-(`scripts/store-screenshot-captions.mjs`): game, dark, stats, home, hints,
-history.
+The upload order in `store.config.js` is game, home, dark, stats, hints,
+history. The filename numbers identify the capture sequence, not the upload order.
 
-The compositor validates that all 12 raw captures exist before replacing any
-generated files. It also removes obsolete numbered images from the raw and
+The compositor validates that all 60 raw captures exist before replacing any
+generated files. It also removes obsolete numbered images from the
 generated device folders so an old screenshot cannot be uploaded by mistake,
 and strips alpha channels from the final PNGs for App Store Connect.
 
-The shots route seeds a fixed, photogenic state (stats, a 7-day streak, both
-dailies solved, recent retained boards, a known in-progress game, a revealed
+The shots route seeds a fixed, photogenic state (stats, a 7-day streak, the
+Daily Puzzle solved, recent retained boards, a known in-progress game, a revealed
 hint, and no ad cards); the seed and route live
 in `src/data/screenshot/seed.ts` and `src/app/shots/[screen].tsx`, and both are
 inert without `EXPO_PUBLIC_SCREENSHOT_MODE=1`. Adding a locale later means a

@@ -108,6 +108,7 @@ export function NumberPad({
                   : roomy
                     ? "py-5"
                     : "py-3.5",
+              grid && large && "min-h-24",
               isSelected ? "bg-primary" : "bg-surface-muted",
               locked && "opacity-40",
             )}
@@ -146,9 +147,9 @@ export function NumberPad({
   // two buttons stuck at a row's width after the switch.
   if (grid) {
     return (
-      <View key="grid" className="gap-1.5">
+      <View key="grid" className={large ? "gap-3" : "gap-1.5"}>
         {[0, 3, 6].map((start) => (
-          <View key={`row-${start}`} className="flex-row gap-1.5">
+          <View key={`row-${start}`} className={large ? "flex-row gap-3" : "flex-row gap-1.5"}>
             {NUMBERS.slice(start, start + 3).map(renderNumber)}
           </View>
         ))}

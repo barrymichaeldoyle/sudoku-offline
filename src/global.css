@@ -32,22 +32,23 @@
  */
 @theme {
   /* Surfaces */
-  --color-canvas: #f7f3ea; /* app background — warm cream */
+  --color-cover-paper: #ffe68e;
+  --color-canvas: #fff8e9; /* app background — warm cream */
   --color-surface: #ffffff; /* cards, board, modals */
-  --color-surface-muted: #efe9dd; /* secondary buttons, list rows */
+  --color-surface-muted: #f2ead6; /* secondary buttons, list rows */
 
   /* Text (ink) */
-  --color-ink: #1f2937; /* primary text */
-  --color-ink-soft: #566075; /* secondary text */
-  --color-ink-dim: #687083; /* muted text / placeholders */
+  --color-ink: #103624; /* primary text */
+  --color-ink-soft: #44594f; /* secondary text */
+  --color-ink-dim: #626c62; /* muted text / placeholders */
 
   /* Brand */
-  --color-primary: #2f3a5f; /* indigo */
-  --color-primary-press: #25304f;
+  --color-primary: #123d28; /* forest */
+  --color-primary-press: #092e1c;
   --color-on-primary: #ffffff;
 
   --color-accent: #7c9a92; /* sage */
-  --color-warning: #ddbb72; /* gold */
+  --color-warning: #ffd45e; /* gold */
   --color-danger: #b03f3f;
   --color-success: #2f7553;
 
@@ -65,24 +66,24 @@
   --color-difficulty-extreme: #8a5cc7; /* violet */
 
   /* Board grid */
-  --color-grid-major: #2f3a5f; /* 3x3 box boundaries + board frame */
-  --color-grid-minor: #c9c1b3; /* individual cell lines */
+  --color-grid-major: #123d28; /* 3x3 box boundaries + board frame */
+  --color-grid-minor: #b9b6a4; /* individual cell lines */
 
   /* Board cells */
-  --color-cell: #ffffff;
+  --color-cell: #fffdf4;
   --color-cell-given: #f3ebdd;
-  --color-cell-selected: #ddbb72; /* gold */
-  --color-cell-peer: #f2e7cc; /* quiet warm tint: the row, column and box around the selection */
-  --color-cell-same: #dde3f1; /* indigo tint: every copy of the selected number */
+  --color-cell-selected: #ffd45e; /* gold */
+  --color-cell-peer: #fff0bc; /* quiet warm tint: the row, column and box around the selection */
+  --color-cell-same: #d3e9df; /* mint tint: every copy of the selected number */
   --color-cell-error: #f8d7da;
-  --color-cell-selected-ink: #1f2937; /* number on the bright selected cell */
+  --color-cell-selected-ink: #103624; /* number on the bright selected cell */
 
   /* Board numbers */
-  --color-num-given: #1f2937; /* near-black: the fixed clues */
+  --color-num-given: #103624; /* near-black: the fixed clues */
   --color-num-user: #3457b2; /* ink blue (brand indigo, lifted): the player's entries, distinct from givens */
   --color-num-user-selected: #22397a; /* deep indigo: user entry on the gold selected fill */
   --color-num-hint-selected: #0f5128; /* deeper green: hint value on the bright selected fill (reads on gold + amber) */
-  --color-num-note: #566075;
+  --color-num-note: #44594f;
   --color-num-error: #b03f3f;
 
   /* Lines */
@@ -93,34 +94,31 @@
   --color-scrim: rgba(20, 26, 49, 0.55);
 }
 
-/*
- * Dark theme: "indigo night". Surfaces are built from the brand indigo rather
- * than a neutral slate, the accent is the brand gold (not a separate blue), and
- * ink is warm cream, so dark mode reads as the same app with the lights down.
- */
+/* Night edition: forest paper and warm yellow accents. */
 @media (prefers-color-scheme: dark) {
   :root {
     /* Surfaces */
-    --color-canvas: #12172a; /* deep indigo */
-    --color-surface: #1b2139;
-    --color-surface-muted: #262d49;
+    --color-cover-paper: #284b3c;
+    --color-canvas: #11271f;
+    --color-surface: #1a332b;
+    --color-surface-muted: #29453a;
 
     /* Text (ink) */
     --color-ink: #f4f1ea; /* warm cream */
-    --color-ink-soft: #b9bed2;
-    --color-ink-dim: #8a91ab;
+    --color-ink-soft: #c6d6cc;
+    --color-ink-dim: #9cb6a9;
 
     /* Brand */
-    --color-primary: #e2c27f; /* gold */
+    --color-primary: #ffe28a; /* gold */
     --color-primary-press: #d2af66;
-    --color-on-primary: #1a1f33;
+    --color-on-primary: #11271f;
 
     --color-accent: #7c9a92;
-    --color-warning: #e2c27f;
+    --color-warning: #ffe28a;
     --color-danger: #f2a097;
     --color-success: #7fd3a5;
 
-    /* Difficulty ramp — brighter so each hue reads on the deep indigo canvas. */
+    /* Difficulty ramp — brighter so each hue reads on the forest canvas. */
     --color-difficulty-easy: #5fcf90; /* green */
     --color-difficulty-medium: #f5c451; /* gold */
     --color-difficulty-hard: #f59042; /* orange */
@@ -128,28 +126,28 @@
     --color-difficulty-extreme: #b78af0; /* violet */
 
     /* Board grid */
-    --color-grid-major: #a9b0c9;
-    --color-grid-minor: #343c5c;
+    --color-grid-major: #b8cabb;
+    --color-grid-minor: #496355;
 
     /* Board cells */
-    --color-cell: #1b2139;
-    --color-cell-given: #20263f;
-    --color-cell-selected: #e2c27f; /* gold, as in light */
-    --color-cell-peer: #2a3356;
-    --color-cell-same: #34406e; /* indigo lift */
+    --color-cell: #1a332b;
+    --color-cell-given: #213e31;
+    --color-cell-selected: #ffe28a; /* gold, as in light */
+    --color-cell-peer: #374f3c;
+    --color-cell-same: #315f55; /* teal lift */
     --color-cell-error: #4c2332;
-    --color-cell-selected-ink: #1a1f33; /* dark number on the gold fill */
+    --color-cell-selected-ink: #11271f; /* dark number on the gold fill */
 
     /* Board numbers */
     --color-num-given: #f4f1ea;
     --color-num-user: #a9bcf5; /* periwinkle: the light-on-dark ink blue */
     --color-num-user-selected: #22397a; /* deep indigo on the gold fill, as in light */
     --color-num-hint-selected: #0f5128; /* deep green on the gold fill, as in light */
-    --color-num-note: #b9bed2;
+    --color-num-note: #c6d6cc;
     --color-num-error: #f2a097;
 
     /* Lines */
-    --color-line: #353d5e;
+    --color-line: #416051;
 
     --color-scrim: rgba(5, 7, 16, 0.72);
   }

@@ -46,6 +46,8 @@ export type RecentGame = {
    * the newer board and must not be opened as though it were the old result.
    */
   canReopen: boolean;
+  givens: string | null;
+  solution: string | null;
 };
 
 export type RecentGameFilter = "all" | "daily" | "easy" | "medium" | "hard" | "expert";
@@ -85,6 +87,8 @@ type RecentGameRow = {
   hints_used: number;
   completed_at: string;
   can_reopen: number;
+  givens: string | null;
+  solution: string | null;
 };
 
 function emptyByDifficulty(): Record<Difficulty, DifficultyStat> {
@@ -213,6 +217,7 @@ export async function getRecentGames({
   const rows = await db.getAllAsync<RecentGameRow>(
     `SELECT cg.id,
             cg.game_id,
+            g.givens, g.solution,
             cg.difficulty,
             COALESCE(cg.date_key, g.shared_daily_date_key) AS date_key,
             COALESCE(dp.track, g.shared_daily_track) AS daily_track,
@@ -244,6 +249,8 @@ export async function getRecentGames({
     hintsUsed: row.hints_used,
     completedAt: row.completed_at,
     canReopen: row.can_reopen === 1,
+    givens: row.can_reopen === 1 ? row.givens : null,
+    solution: row.can_reopen === 1 ? row.solution : null,
   }));
 }
 

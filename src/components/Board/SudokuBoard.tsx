@@ -70,8 +70,14 @@ export function SudokuBoard({ size }: { size?: number }) {
   // small numbers in large cells. Floored at the phone defaults so small screens
   // are unchanged. Undefined when unmeasured (cells fall back to fixed sizes).
   const cellSize = size != null ? size / BOARD_SIZE : null;
-  const fontSize = cellSize != null ? Math.max(24, Math.round(cellSize * 0.5)) : undefined;
-  const noteFontSize = cellSize != null ? Math.max(10, Math.round(cellSize * 0.2)) : undefined;
+  const fontSize =
+    cellSize != null
+      ? Math.round(Math.min(cellSize * 0.64, Math.max(24, cellSize * 0.5)))
+      : undefined;
+  const noteFontSize =
+    cellSize != null
+      ? Math.round(Math.min(cellSize * 0.29, Math.max(10, cellSize * 0.2)))
+      : undefined;
 
   return (
     <View
@@ -81,8 +87,8 @@ export function SudokuBoard({ size }: { size?: number }) {
       style={size != null ? { width: size, height: size } : undefined}
       className={
         size != null
-          ? "border-grid-major bg-cell overflow-hidden rounded-2xl border-2"
-          : "border-grid-major bg-cell aspect-square w-full overflow-hidden rounded-2xl border-2"
+          ? "border-grid-major bg-cell overflow-hidden rounded-md border-2"
+          : "border-grid-major bg-cell aspect-square w-full overflow-hidden rounded-md border-2"
       }
     >
       {ROWS.map((row) => (

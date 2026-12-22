@@ -7,9 +7,9 @@ import { useTranslation } from "react-i18next";
 import { Alert, useWindowDimensions } from "react-native";
 
 import { AppMark } from "@/components/AppMark";
+import { BookTitle, useBookType } from "@/components/BookTitle";
 import { Screen } from "@/components/Screen";
 import { SimpleIcon } from "@/components/SimpleIcon";
-import { SectionHeading } from "@/components/StatsPrimitives";
 import { getCompletedDailyDateKeys, getDailyProgress } from "@/data/repositories/dailyRepository";
 import {
   abandonGame,
@@ -19,12 +19,7 @@ import {
 import { getRandomPuzzleByDifficulty } from "@/data/repositories/puzzleRepository";
 import { computeStreak } from "@/domain/streak";
 import { completionPercent } from "@/domain/sudoku/board";
-import {
-  DAILY_TRACK_DOT,
-  dailyTrackName,
-  DIFFICULTY_DOT,
-  difficultyLabel,
-} from "@/domain/sudoku/difficultyPresentation";
+import { dailyTrackName, difficultyLabel } from "@/domain/sudoku/difficultyPresentation";
 import {
   NEW_GAME_DIFFICULTIES,
   type Difficulty,
@@ -33,8 +28,8 @@ import {
 } from "@/domain/sudoku/types";
 import { formatDuration } from "@/domain/time";
 import { useAnnounceWhen } from "@/hooks/useAnnounceWhen";
-import { useLayoutSize } from "@/hooks/useLayoutSize";
-import i18n from "@/i18n";
+import { bookLayoutFor, useLayoutSize } from "@/hooks/useLayoutSize";
+import i18n, { getCurrentLocale } from "@/i18n";
 import { formatPercent, formatSpokenDuration } from "@/i18n/format";
 import { track } from "@/services/analyticsService";
 import { getDailyPuzzle, getLocalDateKey } from "@/services/dailyService";
@@ -49,14 +44,21 @@ type DailyCardState = {
 };
 
 export default function Home() {
+  const type = useBookType();
   const router = useRouter();
   const { t } = useTranslation();
-  // Short screens (e.g. iPhone SE, 667pt) tighten spacing so the home screen
-  // fits without scrolling; taller phones keep the roomier layout. Wide screens
-  // (iPad, ≥700pt) scale the brand mark and title up so they don't look small
-  // inside the centered column.
-  const { height, fontScale } = useWindowDimensions();
-  const compact = height < 720;
+  const [expanded, setExpanded] = useState(false);
+  const { height, width, fontScale } = useWindowDimensions();
+  const layout = bookLayoutFor(width, height, fontScale);
+  const spread = layout === "spread";
+  const portrait = layout === "portrait";
+  const book = layout !== "single";
+  const [today, setToday] = useState(() => new Date());
+  const date = new Intl.DateTimeFormat(getCurrentLocale().formatTag, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(today);
   const { large } = useLayoutSize();
   const largeText = fontScale >= 1.6;
   // `daily=1` arrives from a daily-reminder notification tap (see
@@ -67,6 +69,8 @@ export default function Home() {
   const hydrated = useSettingsStore((s) => s.hydrated);
   const onboardingComplete = useSettingsStore((s) => s.onboardingComplete);
   const [resumables, setResumables] = useState<Partial<Record<Difficulty, GameState>>>({});
+  const savedCount = Object.keys(resumables).length;
+  const coverHeight = height * (expanded ? 0.2 : Math.max(0.2, 0.36 - savedCount * 0.04));
   const [dailyCards, setDailyCards] = useState<Record<DailyTrack, DailyCardState>>({
     daily: { game: null, completed: false },
     challenge: { game: null, completed: false },
@@ -84,6 +88,7 @@ export default function Home() {
       void homeReloadKey;
       let cancelled = false;
       const loadHome = async () => {
+        setToday(new Date());
         setHomeLoading(true);
         setHomeError(false);
         try {
@@ -232,151 +237,179 @@ export default function Home() {
   }
 
   return (
-    <Screen className="bg-canvas flex-1">
+    <Screen className="bg-cover-paper flex-1">
       <ScrollView
         className="flex-1"
-        contentContainerClassName={clsx(
-          "grow px-5",
-          large ? "justify-start" : "justify-center",
-          compact ? "pt-3 pb-4" : large ? "pt-12 pb-10" : "pt-4 pb-6",
-        )}
+        contentContainerClassName={
+          book ? "grow justify-center p-8" : "grow justify-center px-6 py-3"
+        }
       >
         <View
           className={clsx(
             "w-full self-center",
-            large ? "max-w-[820px]" : "max-w-[640px]",
-            compact ? "gap-3" : large ? "gap-10" : "gap-5",
+            spread
+              ? "max-w-[1320px] flex-row items-center gap-12"
+              : portrait
+                ? "max-w-[940px] gap-10"
+                : "max-w-[540px]",
           )}
         >
-          <View className={clsx("items-center", compact ? "gap-2" : large ? "gap-4" : "gap-3")}>
-            <AppMark size={compact ? "sm" : large ? "lg" : "md"} />
-            <View className="items-center gap-1">
-              <Text
-                maxFontSizeMultiplier={2}
-                className={clsx(
-                  "text-ink text-center font-bold tracking-tight",
-                  compact ? "text-3xl" : large ? "text-5xl" : "text-4xl",
-                )}
-              >
-                {t("home.title")}
-              </Text>
-              <Text
-                maxFontSizeMultiplier={2}
-                className={clsx(
-                  "text-ink-soft text-center font-medium",
-                  large ? "text-lg" : "text-sm",
-                )}
-              >
-                {t("home.tagline")}
-              </Text>
+          <View className={spread ? "flex-1" : "w-full"}>
+            <BookTitle
+              size={
+                book
+                  ? Math.min(width * (spread ? 0.13 : 0.21), height * 0.18, 210)
+                  : Math.min((width - 48) * 0.31, height * 0.14, 162)
+              }
+            />
+            <View className="mb-3">
+              <AppMark
+                height={
+                  book
+                    ? Math.min(height * (spread ? 0.56 : 0.36), width * (spread ? 0.42 : 0.65), 560)
+                    : Math.min((width - 48) * 0.9, coverHeight, 440)
+                }
+              />
             </View>
           </View>
+          <View className={spread ? "flex-1" : "w-full"}>
+            <View className={portrait ? "flex-row gap-12" : "w-full"}>
+              <View className={portrait ? "flex-1 gap-4" : "w-full"}>
+                <View className="flex-row flex-wrap items-center justify-between gap-1 pb-3">
+                  <Text
+                    className={clsx(
+                      "text-ink font-rounded font-bold",
+                      large ? "text-2xl" : "text-lg",
+                    )}
+                  >
+                    {date}
+                  </Text>
+                  {streak > 0 && (
+                    <Text className="text-ink font-rounded font-semibold">
+                      {t("home.streak", { count: streak })}
+                    </Text>
+                  )}
+                </View>
+                {homeError ? (
+                  <View
+                    accessibilityLiveRegion="polite"
+                    className="border-danger/40 bg-surface items-center gap-2 rounded-2xl border px-4 py-3"
+                  >
+                    <Text className="text-ink text-center font-medium">{t("home.loadError")}</Text>
+                    <Pressable
+                      onPress={() => setHomeReloadKey((key) => key + 1)}
+                      accessibilityRole="button"
+                      accessibilityLabel={t("common.retry")}
+                      accessibilityHint={t("home.retryHint")}
+                      className="px-4 py-1 active:opacity-70"
+                    >
+                      <Text className="text-primary font-semibold">{t("common.retry")}</Text>
+                    </Pressable>
+                  </View>
+                ) : homeLoading && !homeLoaded ? (
+                  <Text
+                    accessibilityLiveRegion="polite"
+                    className="text-ink-soft text-center text-sm"
+                  >
+                    {t("home.loadingGames")}
+                  </Text>
+                ) : null}
 
-          {homeError ? (
+                <View className="gap-2">
+                  <DailyCard
+                    track="daily"
+                    title={dailyTrackName("daily")}
+                    progress={dailyCards.daily}
+                    streak={streak}
+                    settings={settings}
+                    disabled={(!homeLoaded && homeLoading) || homeError || busy}
+                    onPress={() =>
+                      dailyCards.daily.completed && dailyCards.daily.game
+                        ? openGame(dailyCards.daily.game)
+                        : startFromPuzzle(
+                            () => getDailyPuzzle("daily"),
+                            "daily",
+                            dailyCards.daily.game,
+                          )
+                    }
+                  />
+                  <DailyCard
+                    track="challenge"
+                    title={dailyTrackName("challenge")}
+                    progress={dailyCards.challenge}
+                    settings={settings}
+                    disabled={(!homeLoaded && homeLoading) || homeError || busy}
+                    onPress={() =>
+                      dailyCards.challenge.completed && dailyCards.challenge.game
+                        ? openGame(dailyCards.challenge.game)
+                        : startFromPuzzle(
+                            () => getDailyPuzzle("challenge"),
+                            "challenge",
+                            dailyCards.challenge.game,
+                          )
+                    }
+                  />
+                </View>
+              </View>
+              <View className={portrait ? "flex-1" : "w-full"}>
+                {book ? (
+                  <Text
+                    accessibilityRole="header"
+                    style={type}
+                    className="text-ink border-ink border-b pb-3 text-3xl"
+                  >
+                    {t("game.newGame")}
+                  </Text>
+                ) : (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityState={{ expanded }}
+                    onPress={() => setExpanded(!expanded)}
+                    className="border-ink flex-row items-center gap-2 border-t border-b py-3 active:opacity-70"
+                  >
+                    <Text style={type} className="text-ink flex-1 text-2xl">
+                      {t("game.newGame")}
+                    </Text>
+                    <View style={{ transform: [{ rotate: expanded ? "180deg" : "0deg" }] }}>
+                      <SimpleIcon tone="ink" name="down" size={24} />
+                    </View>
+                  </Pressable>
+                )}
+                {NEW_GAME_DIFFICULTIES.filter(
+                  (difficulty) => book || expanded || resumables[difficulty],
+                ).map((difficulty, index) => (
+                  <DifficultyRow
+                    key={difficulty}
+                    difficulty={difficulty}
+                    game={resumables[difficulty] ?? null}
+                    settings={settings}
+                    compact={!large}
+                    divider={index > 0}
+                    disabled={(!homeLoaded && homeLoading) || homeError || busy}
+                    onPress={() => pressDifficulty(difficulty)}
+                    onNewGame={() => startNewGame(difficulty)}
+                  />
+                ))}
+              </View>
+            </View>
             <View
-              accessibilityLiveRegion="polite"
-              className="border-danger/40 bg-surface items-center gap-2 rounded-2xl border px-4 py-3"
+              className={clsx(
+                book && "border-ink border-t",
+                "mt-2 justify-between gap-3",
+                !largeText && "flex-row",
+              )}
             >
-              <Text className="text-ink text-center font-medium">{t("home.loadError")}</Text>
-              <Pressable
-                onPress={() => setHomeReloadKey((key) => key + 1)}
-                accessibilityRole="button"
-                accessibilityLabel={t("common.retry")}
-                accessibilityHint={t("home.retryHint")}
-                className="px-4 py-1 active:opacity-70"
-              >
-                <Text className="text-primary font-semibold">{t("common.retry")}</Text>
-              </Pressable>
+              <MiniButton
+                label={t("home.stats")}
+                icon="stats"
+                onPress={() => router.push("/stats")}
+              />
+              <MiniButton
+                label={t("home.settings")}
+                icon="settings"
+                onPress={() => router.push("/settings")}
+              />
             </View>
-          ) : homeLoading && !homeLoaded ? (
-            <Text accessibilityLiveRegion="polite" className="text-ink-soft text-center text-sm">
-              {t("home.loadingGames")}
-            </Text>
-          ) : null}
-
-          <View className={clsx("gap-3", !largeText && "flex-row")}>
-            <DailyCard
-              track="daily"
-              title={dailyTrackName("daily")}
-              subtitle={t("home.dailySubtitle")}
-              progress={dailyCards.daily}
-              streak={streak}
-              settings={settings}
-              disabled={(!homeLoaded && homeLoading) || homeError || busy}
-              onPress={() =>
-                dailyCards.daily.completed && dailyCards.daily.game
-                  ? openGame(dailyCards.daily.game)
-                  : startFromPuzzle(() => getDailyPuzzle("daily"), "daily", dailyCards.daily.game)
-              }
-            />
-            <DailyCard
-              track="challenge"
-              title={dailyTrackName("challenge")}
-              subtitle={t("home.challengeSubtitle")}
-              progress={dailyCards.challenge}
-              settings={settings}
-              disabled={(!homeLoaded && homeLoading) || homeError || busy}
-              onPress={() =>
-                dailyCards.challenge.completed && dailyCards.challenge.game
-                  ? openGame(dailyCards.challenge.game)
-                  : startFromPuzzle(
-                      () => getDailyPuzzle("challenge"),
-                      "challenge",
-                      dailyCards.challenge.game,
-                    )
-              }
-            />
-          </View>
-
-          <View className="gap-3">
-            <SectionHeading>{t("home.puzzlesHeading")}</SectionHeading>
-            {large && !largeText ? (
-              // Tablet: a 2x2 card grid that fills the wider canvas, instead of
-              // a thin single-column list floating in the middle.
-              <View className="flex-row flex-wrap gap-3">
-                {NEW_GAME_DIFFICULTIES.map((difficulty) => (
-                  <DifficultyRow
-                    key={difficulty}
-                    difficulty={difficulty}
-                    game={resumables[difficulty] ?? null}
-                    settings={settings}
-                    large
-                    disabled={(!homeLoaded && homeLoading) || homeError || busy}
-                    onPress={() => pressDifficulty(difficulty)}
-                    onNewGame={() => startNewGame(difficulty)}
-                  />
-                ))}
-              </View>
-            ) : (
-              <View className="border-line bg-surface overflow-hidden rounded-2xl border">
-                {NEW_GAME_DIFFICULTIES.map((difficulty, i) => (
-                  <DifficultyRow
-                    key={difficulty}
-                    difficulty={difficulty}
-                    game={resumables[difficulty] ?? null}
-                    settings={settings}
-                    compact={compact}
-                    divider={i > 0}
-                    disabled={(!homeLoaded && homeLoading) || homeError || busy}
-                    onPress={() => pressDifficulty(difficulty)}
-                    onNewGame={() => startNewGame(difficulty)}
-                  />
-                ))}
-              </View>
-            )}
-          </View>
-
-          <View className={clsx("gap-3", !largeText && "flex-row")}>
-            <MiniButton
-              label={t("home.stats")}
-              icon="stats"
-              onPress={() => router.push("/stats")}
-            />
-            <MiniButton
-              label={t("home.settings")}
-              icon="settings"
-              onPress={() => router.push("/settings")}
-            />
           </View>
         </View>
       </ScrollView>
@@ -401,7 +434,6 @@ function DifficultyRow({
   difficulty,
   game,
   settings,
-  large = false,
   compact = false,
   divider = false,
   disabled = false,
@@ -411,7 +443,6 @@ function DifficultyRow({
   difficulty: Difficulty;
   game: GameState | null;
   settings: { timerEnabled: boolean; mistakeTrackingEnabled: boolean };
-  large?: boolean;
   compact?: boolean;
   divider?: boolean;
   disabled?: boolean;
@@ -447,37 +478,22 @@ function DifficultyRow({
           onNewGame();
         }
       }}
-      style={large ? { width: "48.5%" } : undefined}
       className={clsx(
         "flex-row items-center gap-3 active:opacity-70",
-        large
-          ? "border-line bg-surface grow min-h-[144px] rounded-2xl border px-5 py-6"
-          : ["px-5", compact ? "py-3" : "py-4", divider && "border-line border-t"],
+        compact ? "py-2" : "py-4",
+        divider && "border-ink/25 border-t",
         disabled && "opacity-50",
       )}
     >
-      <View
-        className={clsx(
-          "rounded-full",
-          large ? "h-3 w-3" : "h-2.5 w-2.5",
-          DIFFICULTY_DOT[difficulty],
-        )}
-      />
-      <View className="flex-1 gap-1">
-        <Text className={clsx("text-ink font-semibold", large ? "text-xl" : "text-base")}>
+      <View className={clsx("flex-1 gap-1", game && "flex-row flex-wrap items-baseline gap-x-3")}>
+        <Text
+          className={clsx("text-ink font-rounded font-bold", compact ? "text-base" : "text-xl")}
+        >
           {label}
         </Text>
-        <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>
-          {game ? t("home.resume", { detail: progressDetail(game, settings) }) : description}
+        <Text className={clsx("text-ink", compact ? "text-sm" : "text-base")}>
+          {game ? progressDetail(game, settings) : description}
         </Text>
-        {game ? (
-          <View className="bg-surface-muted mt-0.5 h-1 overflow-hidden rounded-full">
-            <View
-              className={clsx("h-full rounded-full", DIFFICULTY_DOT[difficulty])}
-              style={{ width: `${completionPercent(game.values, game.givens)}%` }}
-            />
-          </View>
-        ) : null}
       </View>
       {game ? (
         <Pressable
@@ -487,11 +503,11 @@ function DifficultyRow({
           accessibilityRole="button"
           accessibilityLabel={t("home.newGameLabel", { difficulty: label })}
           className={clsx(
-            "border-line bg-surface-muted rounded-full border px-3 py-1.5",
+            "border-ink/40 rounded-full border px-3 py-1.5",
             disabled ? "opacity-50" : "active:opacity-70",
           )}
         >
-          <Text className="text-ink text-xs font-semibold">{t("home.newButton")}</Text>
+          <Text className="text-ink text-sm font-semibold">{t("home.newButton")}</Text>
         </Pressable>
       ) : (
         <SimpleIcon name="forward" tone="muted" size={20} />
@@ -500,59 +516,9 @@ function DifficultyRow({
   );
 }
 
-/**
- * The live-streak pill on the Daily Puzzle card. The run length is the point,
- * so the numeral carries it: a flame emoji only competes with the figure and
- * drags a foreign palette into a warm, deliberately limited one.
- */
-function StreakChip({ count }: { count: number }) {
-  const { large } = useLayoutSize();
-  const { t } = useTranslation();
-  return (
-    <View className="bg-warning/25 flex-row items-baseline gap-1 rounded-full px-2.5 py-0.5">
-      <Text
-        maxFontSizeMultiplier={1.5}
-        className={clsx(
-          "text-ink font-rounded font-bold tabular-nums",
-          large ? "text-base" : "text-sm",
-        )}
-      >
-        {count}
-      </Text>
-      <Text
-        maxFontSizeMultiplier={1.5}
-        className="text-ink-soft text-[10px] font-semibold tracking-wider uppercase"
-      >
-        {t("home.streakUnit", { count })}
-      </Text>
-    </View>
-  );
-}
-
-/**
- * The Challenge card's counterpart to the streak chip: a permanent violet
- * difficulty badge. It fills the same slot in every state, so the two daily
- * cards read as deliberately different things (habit vs. hard mode) rather
- * than the challenge looking like it lost its streak.
- */
-function ExtremeChip() {
-  const { large } = useLayoutSize();
-  return (
-    <View className="bg-difficulty-extreme/15 flex-row items-center rounded-full px-2 py-0.5">
-      <Text
-        maxFontSizeMultiplier={1.5}
-        className={clsx("text-ink font-bold", large ? "text-sm" : "text-xs")}
-      >
-        {difficultyLabel("extreme")}
-      </Text>
-    </View>
-  );
-}
-
 function DailyCard({
   track,
   title,
-  subtitle,
   progress,
   streak = 0,
   settings,
@@ -561,137 +527,88 @@ function DailyCard({
 }: {
   track: DailyTrack;
   title: string;
-  subtitle: string;
   progress: DailyCardState;
-  /** Current daily streak; rendered as a flame chip when > 0. Daily track only. */
   streak?: number;
   settings: { timerEnabled: boolean; mistakeTrackingEnabled: boolean };
   disabled?: boolean;
   onPress: () => void;
 }) {
-  const { large } = useLayoutSize();
   const { t } = useTranslation();
-  const accent = DAILY_TRACK_DOT[track];
-  const completed = progress.completed;
-  const inProgress = progress.game != null;
-  // Screen readers hear the card as a list of whole facts. Each one is its own
-  // message, so translations never have to glue fragments together.
-  const listSeparator = t("listSeparator");
-  const identity = track === "challenge" ? [title, t("home.extremeDifficulty")] : [title];
-  const streakFact = streak > 0 ? t("home.streak", { count: streak }) : null;
-  // Each card's identity badge: the daily wears its live streak, the challenge
-  // its difficulty. Rendered in the same header slot in every state.
-  const chip =
-    track === "challenge" ? <ExtremeChip /> : streak > 0 ? <StreakChip count={streak} /> : null;
-
-  // A finished daily gets its own celebratory, success-tinted treatment so it
-  // reads as an accomplishment rather than an unfinished task. It stays tappable
-  // to revisit the result + solved grid when we still have the game.
-  if (completed) {
-    const canViewResult = progress.game != null;
-    const solveTime =
-      settings.timerEnabled && progress.game
-        ? formatDuration((progress.game as GameState).elapsedSeconds)
-        : null;
-    const status = canViewResult ? t("home.viewResult") : t("home.doneForToday");
-    const footer = solveTime ? t("home.footerWithTime", { time: solveTime, status }) : status;
-    const spokenTime =
-      settings.timerEnabled && progress.game
-        ? formatSpokenDuration((progress.game as GameState).elapsedSeconds)
-        : null;
-    return (
-      <Pressable
-        onPress={onPress}
-        disabled={disabled || !canViewResult}
-        accessibilityRole="button"
-        accessibilityState={{ disabled: disabled || !canViewResult, busy: disabled }}
-        accessibilityLabel={[...identity, t("home.completedToday"), spokenTime, streakFact]
-          .filter(Boolean)
-          .join(listSeparator)}
-        accessibilityHint={canViewResult ? t("home.viewResultHint") : undefined}
-        className={clsx(
-          "border-success/40 bg-surface flex-1 justify-between gap-3 rounded-2xl border",
-          large ? "min-h-[184px] justify-between p-6" : "p-4",
-          canViewResult ? "active:opacity-80" : "opacity-95",
-          disabled && "opacity-50",
-        )}
-      >
-        <View className="min-h-6 flex-row items-center justify-between gap-1.5">
-          <View className="flex-row items-center gap-1.5">
-            <View className="bg-success h-5 w-5 items-center justify-center rounded-full">
-              <SimpleIcon name="check" tone="onPrimary" size={13} />
-            </View>
-            <Text
-              maxFontSizeMultiplier={1.5}
-              className={clsx("text-success font-semibold", large ? "text-base" : "text-sm")}
-            >
-              {t("home.solved")}
-            </Text>
-          </View>
-          {chip}
-        </View>
-        <View className="gap-0.5">
-          <Text className={clsx("text-ink font-semibold", large ? "text-2xl" : "text-base")}>
-            {title}
-          </Text>
-          <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>{footer}</Text>
-        </View>
-      </Pressable>
-    );
-  }
-
-  // Not started with a streak on the line: swap the generic subtitle for a
-  // nudge, since skipping today resets the run to zero.
-  const meta = inProgress
-    ? t("home.resume", { detail: progressDetail(progress.game as GameState, settings) })
-    : streak > 0
-      ? t("home.keepStreak")
-      : subtitle;
-  const percent = inProgress
-    ? formatPercent(completionPercent(progress.game!.values, progress.game!.givens))
-    : null;
-
+  const type = useBookType();
+  const { large } = useLayoutSize();
+  const { game, completed } = progress;
+  const primary = track === "daily";
+  const inactive = disabled || (completed && !game);
+  const time = game && settings.timerEnabled ? formatDuration(game.elapsedSeconds) : null;
+  const status = completed ? (game ? t("home.viewResult") : t("home.doneForToday")) : null;
+  const detail = status
+    ? time
+      ? t("home.footerWithTime", { time, status })
+      : status
+    : game
+      ? t("home.resume", { detail: progressDetail(game, settings) })
+      : null;
+  const facts = [
+    title,
+    !primary && t("home.extremeDifficulty"),
+    completed
+      ? t("home.completedToday")
+      : game
+        ? t("home.percentComplete", {
+            percent: formatPercent(completionPercent(game.values, game.givens)),
+          })
+        : t("home.notStarted"),
+    game && settings.timerEnabled && formatSpokenDuration(game.elapsedSeconds),
+    streak > 0 && t("home.streak", { count: streak }),
+  ];
   return (
     <Pressable
-      onPress={onPress}
-      disabled={disabled}
       accessibilityRole="button"
-      accessibilityState={{ disabled, busy: disabled }}
-      accessibilityLabel={[
-        ...identity,
-        percent ? t("home.percentComplete", { percent }) : t("home.notStarted"),
-        streakFact,
-      ]
-        .filter(Boolean)
-        .join(listSeparator)}
-      accessibilityHint={inProgress ? t("home.dailyResumeHint") : t("home.dailyStartHint")}
+      onPress={onPress}
+      disabled={inactive}
+      accessibilityState={{ disabled: inactive, busy: disabled }}
+      accessibilityLabel={facts.filter(Boolean).join(t("listSeparator"))}
+      accessibilityHint={
+        completed
+          ? game
+            ? t("home.viewResultHint")
+            : undefined
+          : game
+            ? t("home.dailyResumeHint")
+            : t("home.dailyStartHint")
+      }
       className={clsx(
-        "bg-surface flex-1 gap-3 rounded-2xl border active:opacity-80",
-        // A violet-tinted frame sets the extreme track apart from the habit one.
-        track === "challenge" ? "border-difficulty-extreme/30" : "border-line",
-        large ? "min-h-[184px] justify-between p-6" : "p-4",
+        "flex-row items-center gap-2 py-3 active:opacity-75",
+        primary && "bg-primary justify-center rounded-[32px] px-6",
         disabled && "opacity-50",
       )}
     >
-      <View className="min-h-6 flex-row items-center justify-between gap-1.5">
-        <View className={clsx("h-1.5 w-8 rounded-full", accent)} />
-        {chip}
-      </View>
-      <View className="gap-0.5">
-        <Text className={clsx("text-ink font-semibold", large ? "text-2xl" : "text-base")}>
+      <View className={primary ? "shrink items-center" : "flex-1"}>
+        <Text
+          style={type}
+          className={clsx(
+            large ? "text-3xl" : "text-2xl",
+            primary ? "text-on-primary text-center" : "text-ink",
+          )}
+        >
           {title}
         </Text>
-        <Text className={clsx("text-ink-soft", large ? "text-base" : "text-sm")}>{meta}</Text>
+        {detail && (
+          <Text
+            className={clsx(
+              "text-sm font-medium",
+              primary ? "text-on-primary text-center" : "text-ink",
+            )}
+          >
+            {detail}
+          </Text>
+        )}
       </View>
-      {/* Slim progress bar for an in-progress daily — a nudge to come back. */}
-      {inProgress ? (
-        <View className="bg-surface-muted h-1 overflow-hidden rounded-full">
-          <View
-            className={clsx("h-full rounded-full", accent)}
-            style={{ width: `${completionPercent(progress.game!.values, progress.game!.givens)}%` }}
-          />
-        </View>
-      ) : null}
+      <SimpleIcon
+        tone={primary ? "onPrimary" : "ink"}
+        name={completed ? "check" : "arrow"}
+        size={24}
+      />
     </Pressable>
   );
 }
@@ -711,12 +628,9 @@ function MiniButton({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      className={clsx(
-        "border-line bg-surface flex-1 flex-row items-center justify-center gap-2 rounded-2xl border active:opacity-80",
-        large ? "py-4" : "py-3.5",
-      )}
+      className={clsx("flex-row items-center gap-2 active:opacity-80", large ? "py-4" : "py-3.5")}
     >
-      <SimpleIcon name={icon} />
+      <SimpleIcon name={icon} tone="ink" size={20} />
       <Text className={clsx("text-ink font-semibold", large ? "text-lg" : "text-base")}>
         {label}
       </Text>

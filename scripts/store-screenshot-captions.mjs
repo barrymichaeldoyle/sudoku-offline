@@ -60,11 +60,11 @@ export const CAPTIONS = {
 };
 
 /**
- * Fonts per locale. Plus Jakarta Sans (assets/store/fonts, OFL) covers the Latin
+ * Fonts per locale. Fredoka (bundled with the app) covers the Latin
  * locales; it has no Japanese glyphs, so Japanese uses Hiragino Sans, which
  * ships with macOS.
  */
 export const FONTS = {
-  default: "Plus Jakarta Sans",
+  default: "Fredoka",
   ja: "Hiragino Sans, Hiragino Kaku Gothic ProN, sans-serif",
 };

@@ -21,12 +21,17 @@ import { Text, View } from "@/tw";
 
 /** Caps section label over a hairline rule. Groups without drawing a box. */
 export function SectionHeading({ children }: { children: string }) {
+  const { large } = useLayoutSize();
   return (
     <View className="border-line/70 border-b pb-2">
       <Text
         accessibilityRole="header"
         maxFontSizeMultiplier={1.5}
-        className="text-ink-soft text-xs font-semibold tracking-widest uppercase"
+        className={
+          large
+            ? "text-ink font-rounded text-2xl font-bold"
+            : "text-ink-soft text-xs font-semibold tracking-widest uppercase"
+        }
       >
         {children}
       </Text>

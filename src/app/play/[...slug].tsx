@@ -205,7 +205,7 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
   return (
     <Screen className="bg-canvas flex-1">
       <View className="flex-1 items-center justify-center gap-5 p-8">
-        <AppMark size="lg" />
+        <AppMark />
         <View className="items-center gap-2">
           <Text className="text-ink text-center text-2xl font-bold">{t("landing.heading")}</Text>
           <Text className="text-ink-soft text-center text-base">{t("landing.body")}</Text>

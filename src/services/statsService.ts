@@ -19,6 +19,7 @@ export type GameStats = {
     byTrack: Record<DailyTrack, DailyTrackStat>;
     /** Streak for the normal "daily" track (the challenge track has none). */
     streak: Streak;
+    week: { dateKey: string; completed: boolean }[];
   };
 };
 
@@ -29,8 +30,15 @@ export async function getGameStats(): Promise<GameStats> {
     getDailyTrackStats(),
     getCompletedDailyDateKeys("daily"),
   ]);
-  const streak = computeStreak(dailyKeys, getLocalDateKey());
-  return { normal, daily: { byTrack, streak } };
+  const today = new Date();
+  const streak = computeStreak(dailyKeys, getLocalDateKey(today));
+  const week = Array.from({ length: 7 }, (_, index) => {
+    const dateKey = getLocalDateKey(
+      new Date(today.getFullYear(), today.getMonth(), today.getDate() - 6 + index),
+    );
+    return { dateKey, completed: dailyKeys.includes(dateKey) };
+  });
+  return { normal, daily: { byTrack, streak, week } };
 }
 
 export type DailyCompletionInfo = {

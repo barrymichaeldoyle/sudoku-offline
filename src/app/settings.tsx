@@ -1,9 +1,9 @@
 import type { InputMode, NoteCleanupScope, ThemePreference } from "@/domain/settings";
 
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { lazy, Suspense, useState } from "react";
+import { type ComponentRef, lazy, Suspense, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Alert, Platform, useWindowDimensions } from "react-native";
+import { Alert, Platform, ScrollView as NativeScrollView, useWindowDimensions } from "react-native";
 
 import { BrandSwitch } from "@/components/BrandSwitch";
 import { GroupedList } from "@/components/GroupedList";
@@ -74,7 +74,25 @@ export default function SettingsScreen() {
   const setInputMode = useGameStore((s) => s.setInputMode);
   const isPremium = useEntitlementStore((s) => s.entitlements[ENTITLEMENT_REMOVE_ADS] === true);
   const restorePurchases = useEntitlementStore((s) => s.restorePurchases);
-  const { fontScale } = useWindowDimensions();
+  const { width, fontScale } = useWindowDimensions();
+  const sidebar = width >= 780 && fontScale < 1.4;
+  const scroll = useRef<ComponentRef<typeof NativeScrollView>>(null);
+  const offsets = useRef(new Map<string, number>());
+  const sections = [
+    ...(openGame ? [t("settings.currentGame")] : []),
+    t("settings.sectionTheme"),
+    t("settings.sectionGameplay"),
+    ...TOGGLE_GROUPS.map((group) => t(`settings.group.${group.title}`)),
+    ...(Platform.OS === "web" ? [] : [t("settings.sectionReminders")]),
+    ...(IAP_ENABLED ? [t("settings.sectionPurchases")] : []),
+    t("settings.sectionHelp"),
+    t("settings.sectionData"),
+  ];
+  const locate =
+    (section: string) =>
+    ({ nativeEvent }: { nativeEvent: { layout: { y: number } } }) => {
+      offsets.current.set(section, nativeEvent.layout.y);
+    };
   const largeText = fontScale >= 1.6;
   const [reminderBusy, setReminderBusy] = useState(false);
   const [restoreBusy, setRestoreBusy] = useState(false);
@@ -198,164 +216,108 @@ export default function SettingsScreen() {
     <Screen className="bg-canvas flex-1">
       <ScreenHeader title={t("settings.title")} onBack={() => router.back()} />
 
-      <ScrollView contentContainerClassName="p-6">
-        <View className="w-full max-w-[640px] gap-6 self-center">
-          {openGame ? (
-            <View className="gap-3">
-              <SectionTitle>{t("settings.currentGame")}</SectionTitle>
+      <View className="flex-1 flex-row">
+        {sidebar && (
+          <ScrollView
+            className="bg-surface-muted max-w-[260px] flex-1"
+            contentContainerClassName="p-4"
+          >
+            {sections.map((section) => (
               <Pressable
-                onPress={() => router.push({ pathname: "/solution", params: { gameId } })}
+                key={section}
                 accessibilityRole="button"
-                accessibilityLabel={t("settings.showSolution")}
-                accessibilityHint={t("settings.showSolutionHint")}
-                className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
+                className="border-line min-h-12 justify-center border-b px-2 py-3 active:opacity-60"
+                onPress={() => scroll.current?.scrollTo({ y: offsets.current.get(section) ?? 0 })}
               >
-                <SimpleIcon name="eye" size={22} />
-                <View className="flex-1 gap-0.5">
-                  <Text className="text-ink text-base font-medium">
-                    {t("settings.showSolution")}
-                  </Text>
-                  <Text className="text-ink-soft text-sm">
-                    {t("settings.showSolutionDescription")}
-                  </Text>
-                </View>
-                <SimpleIcon name="forward" tone="muted" size={20} />
+                <Text className="text-ink font-rounded text-lg font-semibold">{section}</Text>
               </Pressable>
-            </View>
-          ) : null}
-
-          <View className="gap-3">
-            <SectionTitle>{t("settings.sectionTheme")}</SectionTitle>
-            <Segmented
-              stacked={largeText}
-              value={settings.theme}
-              onChange={(theme) => setSetting("theme", theme)}
-              options={THEME_OPTIONS.map((theme) => ({
-                value: theme,
-                label: t(`settings.theme.${theme}`),
-                a11yLabel: t(`settings.themeOption.${theme}`),
-              }))}
-            />
-          </View>
-
-          <View className="gap-3">
-            <SectionTitle>{t("settings.sectionGameplay")}</SectionTitle>
-            <GroupedList>
-              <View key="input-mode" className="gap-3 px-4 py-3">
-                <View className="gap-0.5">
-                  <Text className="text-ink text-base font-medium">
-                    {t("settings.inputModeTitle")}
-                  </Text>
-                  <Text className="text-ink-soft text-sm">
-                    {t(`settings.inputModeDescription.${settings.inputMode}`)}
-                  </Text>
-                </View>
-                <Segmented
-                  stacked={largeText}
-                  value={settings.inputMode}
-                  onChange={setInputMode}
-                  options={INPUT_MODE_OPTIONS.map((mode) => ({
-                    value: mode,
-                    label: t(`inputMode.${mode}`),
-                    a11yLabel: t(`settings.inputModeOption.${mode}`),
-                  }))}
-                />
-              </View>
-              {GAMEPLAY_TOGGLES.map(renderToggle)}
-            </GroupedList>
-          </View>
-
-          {TOGGLE_GROUPS.map((group) => (
-            <View key={group.title} className="gap-3">
-              <SectionTitle>{t(`settings.group.${group.title}`)}</SectionTitle>
-              <GroupedList>{group.toggles.map(renderToggle)}</GroupedList>
-            </View>
-          ))}
-
-          {Platform.OS === "web" ? null : (
-            <View className="gap-3">
-              <SectionTitle>{t("settings.sectionReminders")}</SectionTitle>
-              <GroupedList>
-                <View
-                  key="reminder"
-                  className="flex-row items-center justify-between gap-3 px-4 py-3"
+            ))}
+          </ScrollView>
+        )}
+        <NativeScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={{ padding: 24 }}>
+          <View className="w-full max-w-[640px] gap-6 self-center">
+            {openGame ? (
+              <View className="gap-3" onLayout={locate(t("settings.currentGame"))}>
+                <SectionTitle>{t("settings.currentGame")}</SectionTitle>
+                <Pressable
+                  onPress={() => router.push({ pathname: "/solution", params: { gameId } })}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("settings.showSolution")}
+                  accessibilityHint={t("settings.showSolutionHint")}
+                  className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
                 >
-                  <View
-                    accessible={false}
-                    importantForAccessibility="no-hide-descendants"
-                    accessibilityElementsHidden
-                    className="flex-1 gap-0.5"
-                  >
+                  <SimpleIcon name="eye" size={22} />
+                  <View className="flex-1 gap-0.5">
                     <Text className="text-ink text-base font-medium">
-                      {t("settings.reminderTitle")}
+                      {t("settings.showSolution")}
                     </Text>
                     <Text className="text-ink-soft text-sm">
-                      {t("settings.reminderDescription")}
+                      {t("settings.showSolutionDescription")}
                     </Text>
                   </View>
-                  <BrandSwitch
-                    value={settings.dailyReminderEnabled}
-                    onValueChange={(v) => void onToggleReminder(v)}
-                    disabled={reminderBusy}
-                    accessibilityLabel={t("settings.reminderTitle")}
-                    accessibilityHint={t("settings.reminderDescription")}
-                    accessibilityState={{ busy: reminderBusy, disabled: reminderBusy }}
+                  <SimpleIcon name="forward" tone="muted" size={20} />
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View className="gap-3" onLayout={locate(t("settings.sectionTheme"))}>
+              <SectionTitle>{t("settings.sectionTheme")}</SectionTitle>
+              <Segmented
+                stacked={largeText}
+                value={settings.theme}
+                onChange={(theme) => setSetting("theme", theme)}
+                options={THEME_OPTIONS.map((theme) => ({
+                  value: theme,
+                  label: t(`settings.theme.${theme}`),
+                  a11yLabel: t(`settings.themeOption.${theme}`),
+                }))}
+              />
+            </View>
+
+            <View className="gap-3" onLayout={locate(t("settings.sectionGameplay"))}>
+              <SectionTitle>{t("settings.sectionGameplay")}</SectionTitle>
+              <GroupedList>
+                <View key="input-mode" className="gap-3 px-4 py-3">
+                  <View className="gap-0.5">
+                    <Text className="text-ink text-base font-medium">
+                      {t("settings.inputModeTitle")}
+                    </Text>
+                    <Text className="text-ink-soft text-sm">
+                      {t(`settings.inputModeDescription.${settings.inputMode}`)}
+                    </Text>
+                  </View>
+                  <Segmented
+                    stacked={largeText}
+                    value={settings.inputMode}
+                    onChange={setInputMode}
+                    options={INPUT_MODE_OPTIONS.map((mode) => ({
+                      value: mode,
+                      label: t(`inputMode.${mode}`),
+                      a11yLabel: t(`settings.inputModeOption.${mode}`),
+                    }))}
                   />
                 </View>
-                {settings.dailyReminderEnabled ? (
-                  <View key="reminder-time" className="gap-3 px-4 py-3">
-                    <Text className="text-ink text-base font-medium">
-                      {t("settings.reminderTime")}
-                    </Text>
-                    <View className="flex-row flex-wrap gap-2">
-                      {REMINDER_TIMES.map((minutes) => {
-                        const active = settings.dailyReminderTimeMinutes === minutes;
-                        const label = formatClockTime(minutes);
-                        return (
-                          <Pressable
-                            key={minutes}
-                            onPress={() => onChangeReminderTime(minutes)}
-                            accessibilityRole="button"
-                            accessibilityState={{ selected: active }}
-                            accessibilityLabel={t("settings.remindAt", { time: label })}
-                            className={
-                              active
-                                ? "bg-primary rounded-xl px-4 py-2.5"
-                                : "border-line bg-canvas rounded-xl border px-4 py-2.5"
-                            }
-                          >
-                            <Text
-                              className={
-                                active ? "text-on-primary font-semibold" : "text-ink font-medium"
-                              }
-                            >
-                              {label}
-                            </Text>
-                          </Pressable>
-                        );
-                      })}
-                    </View>
-                  </View>
-                ) : null}
+                {GAMEPLAY_TOGGLES.map(renderToggle)}
               </GroupedList>
             </View>
-          )}
 
-          {IAP_ENABLED ? (
-            <View className="gap-3">
-              <SectionTitle>{t("settings.sectionPurchases")}</SectionTitle>
-              {isPremium ? (
+            {TOGGLE_GROUPS.map((group) => (
+              <View
+                key={group.title}
+                className="gap-3"
+                onLayout={locate(t(`settings.group.${group.title}`))}
+              >
+                <SectionTitle>{t(`settings.group.${group.title}`)}</SectionTitle>
+                <GroupedList>{group.toggles.map(renderToggle)}</GroupedList>
+              </View>
+            ))}
+
+            {Platform.OS === "web" ? null : (
+              <View className="gap-3" onLayout={locate(t("settings.sectionReminders"))}>
+                <SectionTitle>{t("settings.sectionReminders")}</SectionTitle>
                 <GroupedList>
-                  <View key="ads-removed" className="gap-0.5 px-4 py-3">
-                    <Text className="text-ink text-base font-medium">
-                      {t("settings.adsRemoved")}
-                    </Text>
-                    <Text className="text-ink-soft text-sm">
-                      {t("settings.adsRemovedDescription")}
-                    </Text>
-                  </View>
                   <View
-                    key="instant-hints"
+                    key="reminder"
                     className="flex-row items-center justify-between gap-3 px-4 py-3"
                   >
                     <View
@@ -365,94 +327,175 @@ export default function SettingsScreen() {
                       className="flex-1 gap-0.5"
                     >
                       <Text className="text-ink text-base font-medium">
-                        {t("settings.instantHints")}
+                        {t("settings.reminderTitle")}
                       </Text>
                       <Text className="text-ink-soft text-sm">
-                        {t("settings.instantHintsDescription")}
+                        {t("settings.reminderDescription")}
                       </Text>
                     </View>
                     <BrandSwitch
-                      value={settings.instantHintsEnabled}
-                      onValueChange={(v) => setSetting("instantHintsEnabled", v)}
-                      accessibilityLabel={t("settings.instantHints")}
-                      accessibilityHint={t("settings.instantHintsDescription")}
+                      value={settings.dailyReminderEnabled}
+                      onValueChange={(v) => void onToggleReminder(v)}
+                      disabled={reminderBusy}
+                      accessibilityLabel={t("settings.reminderTitle")}
+                      accessibilityHint={t("settings.reminderDescription")}
+                      accessibilityState={{ busy: reminderBusy, disabled: reminderBusy }}
                     />
                   </View>
+                  {settings.dailyReminderEnabled ? (
+                    <View key="reminder-time" className="gap-3 px-4 py-3">
+                      <Text className="text-ink text-base font-medium">
+                        {t("settings.reminderTime")}
+                      </Text>
+                      <View className="flex-row flex-wrap gap-2">
+                        {REMINDER_TIMES.map((minutes) => {
+                          const active = settings.dailyReminderTimeMinutes === minutes;
+                          const label = formatClockTime(minutes);
+                          return (
+                            <Pressable
+                              key={minutes}
+                              onPress={() => onChangeReminderTime(minutes)}
+                              accessibilityRole="button"
+                              accessibilityState={{ selected: active }}
+                              accessibilityLabel={t("settings.remindAt", { time: label })}
+                              className={
+                                active
+                                  ? "bg-primary rounded-xl px-4 py-2.5"
+                                  : "border-line bg-canvas rounded-xl border px-4 py-2.5"
+                              }
+                            >
+                              <Text
+                                className={
+                                  active ? "text-on-primary font-semibold" : "text-ink font-medium"
+                                }
+                              >
+                                {label}
+                              </Text>
+                            </Pressable>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  ) : null}
                 </GroupedList>
-              ) : (
-                <>
-                  <RemoveAdsButton source="settings" />
-                  <Text className="text-ink-soft text-sm">{t("settings.purchaseDescription")}</Text>
-                </>
-              )}
+              </View>
+            )}
+
+            {IAP_ENABLED ? (
+              <View className="gap-3" onLayout={locate(t("settings.sectionPurchases"))}>
+                <SectionTitle>{t("settings.sectionPurchases")}</SectionTitle>
+                {isPremium ? (
+                  <GroupedList>
+                    <View key="ads-removed" className="gap-0.5 px-4 py-3">
+                      <Text className="text-ink text-base font-medium">
+                        {t("settings.adsRemoved")}
+                      </Text>
+                      <Text className="text-ink-soft text-sm">
+                        {t("settings.adsRemovedDescription")}
+                      </Text>
+                    </View>
+                    <View
+                      key="instant-hints"
+                      className="flex-row items-center justify-between gap-3 px-4 py-3"
+                    >
+                      <View
+                        accessible={false}
+                        importantForAccessibility="no-hide-descendants"
+                        accessibilityElementsHidden
+                        className="flex-1 gap-0.5"
+                      >
+                        <Text className="text-ink text-base font-medium">
+                          {t("settings.instantHints")}
+                        </Text>
+                        <Text className="text-ink-soft text-sm">
+                          {t("settings.instantHintsDescription")}
+                        </Text>
+                      </View>
+                      <BrandSwitch
+                        value={settings.instantHintsEnabled}
+                        onValueChange={(v) => setSetting("instantHintsEnabled", v)}
+                        accessibilityLabel={t("settings.instantHints")}
+                        accessibilityHint={t("settings.instantHintsDescription")}
+                      />
+                    </View>
+                  </GroupedList>
+                ) : (
+                  <>
+                    <RemoveAdsButton source="settings" />
+                    <Text className="text-ink-soft text-sm">
+                      {t("settings.purchaseDescription")}
+                    </Text>
+                  </>
+                )}
+                <Pressable
+                  onPress={onRestore}
+                  disabled={restoreBusy}
+                  accessibilityRole="button"
+                  accessibilityLabel={t("settings.restore")}
+                  accessibilityState={{ busy: restoreBusy, disabled: restoreBusy }}
+                  className={
+                    restoreBusy
+                      ? "border-line bg-surface items-center rounded-2xl border py-4 opacity-50"
+                      : "border-line bg-surface items-center rounded-2xl border py-4 active:opacity-80"
+                  }
+                >
+                  <Text className="text-ink text-base font-medium">
+                    {restoreBusy ? t("settings.restoring") : t("settings.restore")}
+                  </Text>
+                </Pressable>
+              </View>
+            ) : null}
+
+            <View className="gap-3" onLayout={locate(t("settings.sectionHelp"))}>
+              <SectionTitle>{t("settings.sectionHelp")}</SectionTitle>
               <Pressable
-                onPress={onRestore}
-                disabled={restoreBusy}
+                onPress={() => router.push("/help")}
                 accessibilityRole="button"
-                accessibilityLabel={t("settings.restore")}
-                accessibilityState={{ busy: restoreBusy, disabled: restoreBusy }}
+                accessibilityLabel={t("settings.helpLink")}
+                accessibilityHint={t("settings.helpDescription")}
+                className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
+              >
+                <SimpleIcon name="help" size={22} />
+                <View className="flex-1 gap-0.5">
+                  <Text className="text-ink text-base font-medium">{t("settings.helpLink")}</Text>
+                  <Text className="text-ink-soft text-sm">{t("settings.helpDescription")}</Text>
+                </View>
+                <SimpleIcon name="forward" tone="muted" size={20} />
+              </Pressable>
+            </View>
+
+            <View className="gap-3" onLayout={locate(t("settings.sectionData"))}>
+              <SectionTitle>{t("settings.sectionData")}</SectionTitle>
+              <Pressable
+                onPress={onResetStats}
+                disabled={resetBusy}
+                accessibilityRole="button"
+                accessibilityLabel={t("settings.resetStats")}
+                accessibilityHint={t("settings.resetDescription")}
+                accessibilityState={{ busy: resetBusy, disabled: resetBusy }}
                 className={
-                  restoreBusy
-                    ? "border-line bg-surface items-center rounded-2xl border py-4 opacity-50"
-                    : "border-line bg-surface items-center rounded-2xl border py-4 active:opacity-80"
+                  resetBusy
+                    ? "border-danger items-center gap-1 rounded-2xl border px-4 py-3.5 opacity-50"
+                    : "border-danger items-center gap-1 rounded-2xl border px-4 py-3.5 active:opacity-80"
                 }
               >
-                <Text className="text-ink text-base font-medium">
-                  {restoreBusy ? t("settings.restoring") : t("settings.restore")}
+                <Text className="text-danger text-base font-medium">
+                  {resetBusy ? t("settings.resetting") : t("settings.resetStats")}
+                </Text>
+                <Text className="text-ink-soft text-center text-sm">
+                  {t("settings.resetDescription")}
                 </Text>
               </Pressable>
             </View>
-          ) : null}
 
-          <View className="gap-3">
-            <SectionTitle>{t("settings.sectionHelp")}</SectionTitle>
-            <Pressable
-              onPress={() => router.push("/help")}
-              accessibilityRole="button"
-              accessibilityLabel={t("settings.helpLink")}
-              accessibilityHint={t("settings.helpDescription")}
-              className="border-line bg-surface flex-row items-center gap-3 rounded-2xl border px-4 py-4 active:opacity-80"
-            >
-              <SimpleIcon name="help" size={22} />
-              <View className="flex-1 gap-0.5">
-                <Text className="text-ink text-base font-medium">{t("settings.helpLink")}</Text>
-                <Text className="text-ink-soft text-sm">{t("settings.helpDescription")}</Text>
-              </View>
-              <SimpleIcon name="forward" tone="muted" size={20} />
-            </Pressable>
+            {DevTools ? (
+              <Suspense fallback={null}>
+                <DevTools />
+              </Suspense>
+            ) : null}
           </View>
-
-          <View className="gap-3">
-            <SectionTitle>{t("settings.sectionData")}</SectionTitle>
-            <Pressable
-              onPress={onResetStats}
-              disabled={resetBusy}
-              accessibilityRole="button"
-              accessibilityLabel={t("settings.resetStats")}
-              accessibilityHint={t("settings.resetDescription")}
-              accessibilityState={{ busy: resetBusy, disabled: resetBusy }}
-              className={
-                resetBusy
-                  ? "border-danger items-center gap-1 rounded-2xl border px-4 py-3.5 opacity-50"
-                  : "border-danger items-center gap-1 rounded-2xl border px-4 py-3.5 active:opacity-80"
-              }
-            >
-              <Text className="text-danger text-base font-medium">
-                {resetBusy ? t("settings.resetting") : t("settings.resetStats")}
-              </Text>
-              <Text className="text-ink-soft text-center text-sm">
-                {t("settings.resetDescription")}
-              </Text>
-            </Pressable>
-          </View>
-
-          {DevTools ? (
-            <Suspense fallback={null}>
-              <DevTools />
-            </Suspense>
-          ) : null}
-        </View>
-      </ScrollView>
+        </NativeScrollView>
+      </View>
     </Screen>
   );
 }

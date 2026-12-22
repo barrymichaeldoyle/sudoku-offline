@@ -3,8 +3,8 @@ const locales = require("./store/locales");
 
 const year = new Date().getFullYear();
 
-// Framed screenshots from `pnpm capture:screenshots`, uploaded in file-name order.
-const SHOT_NAMES = ["1-game", "2-dark", "3-stats", "4-home", "5-hints", "6-history"];
+// Framed screenshots from `pnpm capture:screenshots`, ordered for the store carousel.
+const SHOT_NAMES = ["1-game", "4-home", "2-dark", "3-stats", "5-hints", "6-history"];
 const SCREENSHOT_SLOTS = {
   APP_IPHONE_65: "iphone",
   APP_IPAD_PRO_3GEN_129: "ipad",
