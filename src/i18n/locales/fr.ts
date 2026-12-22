@@ -150,6 +150,7 @@ export const fr: Catalog = {
     statDaily: "Du jour",
     statTime: "Temps",
     statMistakes: "Erreurs",
+    statHints: "Indices",
     pause: "Mettre en pause",
     resume: "Reprendre la partie",
     pauseUnavailableHint: "Indisponible tant qu’un indice est ouvert",
@@ -205,8 +206,6 @@ export const fr: Catalog = {
     reminderPromptBody:
       "Recevez un rappel chaque jour pour terminer la Grille du jour et garder votre série.",
     turnOnReminder: "Activer le rappel",
-    summaryMistakes: "Erreurs : {{count}}",
-    summaryHints: "Indices : {{count}}",
     mistakesSpoken_one: "{{count}} erreur",
     mistakesSpoken_other: "{{count}} erreurs",
     hintsSpoken_one: "{{count}} indice",

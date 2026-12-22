@@ -147,6 +147,7 @@ export const es: Catalog = {
     statDaily: "Del día",
     statTime: "Tiempo",
     statMistakes: "Errores",
+    statHints: "Pistas",
     pause: "Pausar partida",
     resume: "Continuar partida",
     pauseUnavailableHint: "No disponible mientras haya una pista abierta",
@@ -201,8 +202,6 @@ export const es: Catalog = {
     reminderPromptBody:
       "Recibe un recordatorio para terminar el Sudoku del día cada día y mantener tu racha.",
     turnOnReminder: "Activar recordatorio",
-    summaryMistakes: "Errores: {{count}}",
-    summaryHints: "Pistas: {{count}}",
     mistakesSpoken_one: "{{count}} error",
     mistakesSpoken_other: "{{count}} errores",
     hintsSpoken_one: "{{count}} pista",

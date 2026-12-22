@@ -187,8 +187,8 @@ surface                #FFFFFF
 surfaceMuted           #EFE9DD
 
 textPrimary            #1F2937
-textSecondary          #667085
-textMuted              #98A2B3
+textSecondary          #566075
+textMuted              #687083
 
 gridMajor              #2F3A5F
 gridMinor              #C9C1B3
@@ -202,8 +202,8 @@ cellError              #F8D7DA
 
 numberGiven            #1F2937
 numberUser             #3457B2
-numberNote             #667085
-numberError            #C75C5C
+numberNote             #566075
+numberError            #b03f3f
 
 primary                #2F3A5F
 primaryPressed         #25304F
@@ -211,8 +211,8 @@ primaryText            #FFFFFF
 
 accent                 #7C9A92
 warning                #DDBB72
-error                  #C75C5C
-success                #5F9E7D
+error                  #b03f3f
+success                #2f7553
 
 border                 #D8D0C2
 shadow                 rgba(31, 41, 55, 0.12)
@@ -1520,27 +1520,16 @@ hints"). Never use a misleading close button or fake system alert.
 
 ## 20.1 App icon direction
 
-Preferred icon concept:
-
-- Rounded square
-- Simple Sudoku/grid mark
-- One highlighted cell
-- No text
-- No tiny numbers
-- Calm palette
-
-Good icon themes:
-
-1. Cream background, indigo grid, gold selected cell
-2. Dark navy background, soft blue grid, warm selected cell
-3. Minimal grid with pencil-mark dots
-4. Cropped 3x3 grid with one strong highlighted cell
+Current icon (scripts/generate-icons.mjs, 2026-12-21): a navy gradient tile, a
+cream board with faint 9x9 and bold 3x3 lines, and one gold cell holding a large
+7. The in-app mark (src/components/AppMark.tsx) shares its geometry and colours;
+change both together.
 
 Avoid:
 
-- Full busy 9x9 grid with tiny numbers
+- A grid full of tiny numbers
 - Wi-Fi-off symbol as the main visual
-- Text inside the icon
+- Words inside the icon
 - Cartoon mascot
 - Neon/casino colours
 
@@ -1561,41 +1550,18 @@ Guidelines:
 
 Frame (scripts/generate-store-screenshots.mjs, revised 2026-12-21):
 
-- Light shots sit on the cream gradient. The dark-mode shot sits on navy, so
-  the carousel has one strong break and the dark UI doesn't read as a black
-  slab on cream.
-- The device fills about 80% of the width; a headline that would shrink below
-  86% of its size wraps onto two lines instead.
+- Frames alternate navy and cream with a faint grid behind, so the first three
+  read as three distinct cards in search results.
+- Each frame enlarges one real piece of its screen out of the device. Regions
+  are measured in raw pixels (`LIFTS`); re-measure them after a layout change.
+- The dark-mode shot is one phone split diagonally between the themes, with a
+  gold seam.
 - The hint shot rings the revealed cell and adds a magnified view of it. The
   cell is found from the capture (the selected gold cell), not hard-coded.
-- No decorative rule under the caption.
+- Headlines are Plus Jakarta Sans ExtraBold and wrap onto two lines rather than
+  shrinking. Japanese uses Hiragino Sans.
 
-Preferred screenshot messages:
-
-```text
-Offline Sudoku
-Classic puzzles, no Wi-Fi needed
-```
-
-```text
-No ads while you play
-Stay focused from start to finish
-```
-
-```text
-Daily Sudoku
-Build a calm daily streak
-```
-
-```text
-Pencil notes made easy
-Fast notes, undo, hints and erase
-```
-
-```text
-Dark mode
-Easy on the eyes
-```
+Caption text and its rules: docs/ASO.md, "Screenshot Strategy".
 
 ---
 

@@ -616,7 +616,7 @@ function DailyCard({
           disabled && "opacity-50",
         )}
       >
-        <View className="min-h-5 flex-row items-center justify-between gap-1.5">
+        <View className="min-h-6 flex-row items-center justify-between gap-1.5">
           <View className="flex-row items-center gap-1.5">
             <View className="bg-success h-5 w-5 items-center justify-center rounded-full">
               <SimpleIcon name="check" tone="onPrimary" size={13} />
@@ -666,14 +666,14 @@ function DailyCard({
         .join(listSeparator)}
       accessibilityHint={inProgress ? t("home.dailyResumeHint") : t("home.dailyStartHint")}
       className={clsx(
-        "bg-surface flex-1 gap-2 rounded-2xl border active:opacity-80",
+        "bg-surface flex-1 gap-3 rounded-2xl border active:opacity-80",
         // A violet-tinted frame sets the extreme track apart from the habit one.
         track === "challenge" ? "border-difficulty-extreme/30" : "border-line",
         large ? "min-h-[184px] justify-between p-6" : "p-4",
         disabled && "opacity-50",
       )}
     >
-      <View className="min-h-5 flex-row items-center justify-between gap-1.5">
+      <View className="min-h-6 flex-row items-center justify-between gap-1.5">
         <View className={clsx("h-1.5 w-8 rounded-full", accent)} />
         {chip}
       </View>

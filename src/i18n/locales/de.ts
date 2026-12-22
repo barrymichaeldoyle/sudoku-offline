@@ -147,6 +147,7 @@ export const de: Catalog = {
     statDaily: "Täglich",
     statTime: "Zeit",
     statMistakes: "Fehler",
+    statHints: "Tipps",
     pause: "Spiel pausieren",
     resume: "Spiel fortsetzen",
     pauseUnavailableHint: "Nicht verfügbar, solange ein Tipp offen ist",
@@ -202,8 +203,6 @@ export const de: Catalog = {
     reminderPromptBody:
       "Lass dich jeden Tag ans Tagesrätsel erinnern und halte deine Serie am Leben.",
     turnOnReminder: "Erinnerung einschalten",
-    summaryMistakes: "Fehler: {{count}}",
-    summaryHints: "Tipps: {{count}}",
     mistakesSpoken_one: "{{count}} Fehler",
     mistakesSpoken_other: "{{count}} Fehler",
     hintsSpoken_one: "{{count}} Tipp",

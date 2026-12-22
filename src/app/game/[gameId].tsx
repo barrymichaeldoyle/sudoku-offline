@@ -59,13 +59,13 @@ import { useGameStore } from "@/state/useGameStore";
 import { useSettingsStore } from "@/state/useSettingsStore";
 import { Pressable, ScrollView, Text, View } from "@/tw";
 
-/** Marks the completion card's challenge verdict with its standing. */
 /**
  * Spare height (pt) above the board before the controls grow. The roomy sizes
  * add about 30pt, so this leaves the board its full width after they do.
  */
 const ROOMY_PAD_SLACK = 44;
 
+/** Marks the completion card's challenge verdict with its standing. */
 const CHALLENGE_STANDING_ICONS: Record<"win" | "tie" | "loss", SimpleIconName> = {
   win: "medal",
   tie: "handshake",
@@ -724,7 +724,7 @@ function PausedOverlay({ boardSize }: { boardSize: number }) {
 
   return (
     <View accessibilityViewIsModal onAccessibilityEscape={resume} className="absolute inset-0">
-      <View className="absolute inset-0 rounded-2xl bg-black/70" />
+      <View className="bg-scrim absolute inset-0 rounded-2xl" />
       <View
         className="border-line bg-surface absolute items-center justify-center gap-3 rounded-3xl border p-6"
         style={{ top: inset, bottom: inset, left: inset, right: inset }}
@@ -885,7 +885,8 @@ function OverlayScrim({ onEscape, children }: PropsWithChildren<{ onEscape: () =
     <View
       accessibilityViewIsModal
       onAccessibilityEscape={onEscape}
-      className="absolute inset-0 items-center justify-center bg-black/50 p-8"
+      // Above the header (z-20): a prompt blocks everything behind it.
+      className="bg-scrim absolute inset-0 z-30 items-center justify-center p-8"
     >
       <View className="border-line bg-surface max-h-full w-full max-w-[560px] shrink overflow-hidden rounded-3xl border">
         <ScrollView contentContainerClassName="gap-2 p-6" bounces={false}>
@@ -1077,21 +1078,23 @@ function CompletionOverlay({
       onAccessibilityEscape={() => setViewingBoard(true)}
       // Bleed horizontally and below the content column, but start beneath the
       // header so the results card can never overlap its title or controls.
-      className="absolute -inset-x-4 top-32 -bottom-4 z-10 items-center justify-start p-8"
+      className="absolute -inset-x-4 top-14 -bottom-4 z-10 items-center justify-center px-6 py-4"
     >
       {/* A tap on the dimmed area peeks the finished board rather than being a
           dead zone — same outcome as the "View Board" button. The card below is
           a sibling, so taps on it never fall through to this scrim. */}
+      {/* Fades the board into the canvas instead of darkening it: this layer
+          stops below the header, where a dark one would end in a hard edge. */}
       {/* Hidden from screen readers: it duplicates "View board" and would
           otherwise be the first thing read when the card appears. */}
       <Pressable
-        className="absolute inset-0 bg-black/50"
+        className="bg-canvas/85 absolute inset-0"
         onPress={() => setViewingBoard(true)}
         accessible={false}
         importantForAccessibility="no"
       />
       <View
-        className="border-line bg-surface max-h-full w-full overflow-hidden rounded-3xl border"
+        className="border-line bg-surface max-h-full w-full max-w-[560px] overflow-hidden rounded-3xl border"
         style={{ flexShrink: 1 }}
       >
         <ScrollView
@@ -1105,16 +1108,15 @@ function CompletionOverlay({
           <OverlayHeading className="text-ink text-center text-2xl font-bold">
             {heading}
           </OverlayHeading>
-          <Text
-            accessibilityLabel={completionSummary(game, settings, daily?.track ?? null, "spoken")}
-            className="text-ink-soft text-center"
-          >
-            {completionSummary(game, settings, daily?.track ?? null, "visible")}
-          </Text>
+          <CompletionFigures
+            game={game}
+            level={daily ? dailyTrackName(daily.track) : difficultyLabel(game.difficulty)}
+            spokenSummary={completionSummary(game, settings, daily?.track ?? null)}
+          />
           {daily?.streak && daily.streak.current > 0 ? (
             <View className="flex-row items-center justify-center gap-1.5">
               <SimpleIcon name="flame" tone="warning" size={16} />
-              <Text className="text-warning text-center text-base font-semibold">
+              <Text className="text-ink text-center text-base font-semibold">
                 {t("game.streak", { count: daily.streak.current })}
               </Text>
             </View>
@@ -1179,11 +1181,15 @@ function CompletionOverlay({
               })}
             />
           ) : null}
-          <OverlayButton
-            icon="home"
-            label={t("game.backToHome")}
+          <Pressable
             onPress={() => router.replace("/")}
-          />
+            accessibilityRole="button"
+            accessibilityLabel={t("game.backToHome")}
+            className="flex-row items-center justify-center gap-2 rounded-2xl py-3 active:opacity-60"
+          >
+            <SimpleIcon name="home" tone="muted" />
+            <Text className="text-ink-soft text-base font-medium">{t("game.backToHome")}</Text>
+          </Pressable>
           <NativeAdCard className="mt-4" />
           <RemoveAdsButton source="completion" variant="link" />
         </ScrollView>
@@ -1290,38 +1296,69 @@ function ChallengeBanner({ target }: { target: ChallengeTarget }) {
 }
 
 /**
- * The result line under the completion heading. "visible" is the compact form,
- * "Easy · 04:32 · Mistakes: 2 · Hints: 1"; "spoken" is the same facts for a
- * screen reader, which would read "·" as "dot" and the time as a clock time.
+ * The result, as figures: time, mistakes and hints under the level's name. Read
+ * by a screen reader as one sentence rather than as loose numbers.
  */
+function CompletionFigures({
+  game,
+  level,
+  spokenSummary,
+}: {
+  game: GameState;
+  level: string;
+  spokenSummary: string;
+}) {
+  const { t } = useTranslation();
+  const settings = useSettingsStore((s) => s.settings);
+  const figures = [
+    settings.timerEnabled
+      ? { label: t("game.statTime"), value: formatDuration(game.elapsedSeconds) }
+      : null,
+    settings.mistakeTrackingEnabled
+      ? { label: t("game.statMistakes"), value: String(game.mistakes) }
+      : null,
+    { label: t("game.statHints"), value: String(game.hintsUsed) },
+  ].filter((figure) => figure != null);
+
+  return (
+    <View accessible accessibilityLabel={spokenSummary}>
+      <Text className="text-ink-soft text-center">{level}</Text>
+      <View className="bg-canvas mt-3 flex-row rounded-2xl px-2 py-4">
+        {figures.map((figure) => (
+          <StatItem key={figure.label} label={figure.label}>
+            <Text
+              adjustsFontSizeToFit
+              numberOfLines={1}
+              minimumFontScale={0.7}
+              className="text-ink text-2xl font-bold"
+              style={{ fontVariant: ["tabular-nums"] }}
+            >
+              {figure.value}
+            </Text>
+          </StatItem>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+/** The same result as one spoken sentence, with the time read as a duration. */
 function completionSummary(
   game: GameState,
   settings: { timerEnabled: boolean; mistakeTrackingEnabled: boolean },
   dailyTrack: DailyTrack | null,
-  form: "visible" | "spoken",
 ): string {
-  const spoken = form === "spoken";
   const parts = [
     dailyTrack != null ? dailyTrackName(dailyTrack) : difficultyLabel(game.difficulty),
   ];
   if (settings.timerEnabled) {
-    parts.push(
-      spoken ? formatSpokenDuration(game.elapsedSeconds) : formatDuration(game.elapsedSeconds),
-    );
+    parts.push(formatSpokenDuration(game.elapsedSeconds));
   }
   if (settings.mistakeTrackingEnabled) {
-    parts.push(
-      spoken
-        ? i18n.t("game.mistakesSpoken", { count: game.mistakes })
-        : i18n.t("game.summaryMistakes", { count: game.mistakes }),
-    );
+    parts.push(i18n.t("game.mistakesSpoken", { count: game.mistakes }));
   }
-  parts.push(
-    spoken
-      ? i18n.t("game.hintsSpoken", { count: game.hintsUsed })
-      : i18n.t("game.summaryHints", { count: game.hintsUsed }),
-  );
-  return parts.join(i18n.t(spoken ? "listSeparator" : "common.dotSeparator"));
+  parts.push(i18n.t("game.hintsSpoken", { count: game.hintsUsed }));
+  return parts.join(i18n.t("listSeparator"));
 }
 
 function OverlayButton({

@@ -38,8 +38,8 @@
 
   /* Text (ink) */
   --color-ink: #1f2937; /* primary text */
-  --color-ink-soft: #667085; /* secondary text */
-  --color-ink-dim: #98a2b3; /* muted text / placeholders */
+  --color-ink-soft: #566075; /* secondary text */
+  --color-ink-dim: #687083; /* muted text / placeholders */
 
   /* Brand */
   --color-primary: #2f3a5f; /* indigo */
@@ -48,8 +48,8 @@
 
   --color-accent: #7c9a92; /* sage */
   --color-warning: #ddbb72; /* gold */
-  --color-danger: #c75c5c;
-  --color-success: #5f9e7d;
+  --color-danger: #b03f3f;
+  --color-success: #2f7553;
 
   /*
    * Difficulty ramp — a dedicated, evenly-spaced hue progression
@@ -81,12 +81,16 @@
   --color-num-given: #1f2937; /* near-black: the fixed clues */
   --color-num-user: #3457b2; /* ink blue (brand indigo, lifted): the player's entries, distinct from givens */
   --color-num-user-selected: #22397a; /* deep indigo: user entry on the gold selected fill */
-  --color-num-hint-selected: #166534; /* deeper green: hint value on the bright selected fill (reads on gold + amber) */
-  --color-num-note: #667085;
-  --color-num-error: #c75c5c;
+  --color-num-hint-selected: #0f5128; /* deeper green: hint value on the bright selected fill (reads on gold + amber) */
+  --color-num-note: #566075;
+  --color-num-error: #b03f3f;
 
   /* Lines */
   --color-line: #d8d0c2;
+
+  /* Dimming behind modal cards. Alpha is baked in: `bg-black/50` renders as
+   * nothing on native, so overlays must use this token. */
+  --color-scrim: rgba(20, 26, 49, 0.55);
 }
 
 /*
@@ -140,11 +144,13 @@
     --color-num-given: #f4f1ea;
     --color-num-user: #a9bcf5; /* periwinkle: the light-on-dark ink blue */
     --color-num-user-selected: #22397a; /* deep indigo on the gold fill, as in light */
-    --color-num-hint-selected: #166534; /* deep green on the gold fill, as in light */
+    --color-num-hint-selected: #0f5128; /* deep green on the gold fill, as in light */
     --color-num-note: #b9bed2;
     --color-num-error: #f2a097;
 
     /* Lines */
     --color-line: #353d5e;
+
+    --color-scrim: rgba(5, 7, 16, 0.72);
   }
 }

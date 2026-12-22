@@ -170,6 +170,7 @@ export const en = {
     statDaily: "Daily",
     statTime: "Time",
     statMistakes: "Mistakes",
+    statHints: "Hints",
     pause: "Pause game",
     resume: "Resume game",
     pauseUnavailableHint: "Unavailable while a hint is open",
@@ -224,8 +225,6 @@ export const en = {
     reminderPromptBody:
       "Get a reminder to finish the Daily Puzzle each day and keep your streak going.",
     turnOnReminder: "Turn on reminder",
-    summaryMistakes: "Mistakes: {{count}}",
-    summaryHints: "Hints: {{count}}",
     mistakesSpoken_one: "{{count}} mistake",
     mistakesSpoken_other: "{{count}} mistakes",
     hintsSpoken_one: "{{count}} hint",

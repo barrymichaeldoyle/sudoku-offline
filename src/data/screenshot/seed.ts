@@ -3,6 +3,7 @@ import { saveGame } from "@/data/repositories/gameRepository";
 import { seedSampleStats } from "@/data/repositories/statsRepository";
 import { findHintCell, type Hint } from "@/domain/sudoku/hints";
 import { CELL_COUNT, type CellValue, type GameState, type NoteMask } from "@/domain/sudoku/types";
+import { getLocalDateKey } from "@/services/dailyService";
 
 export const SCREENSHOT_GAME_ID = "screenshot-game";
 
@@ -149,29 +150,28 @@ function buildScreenshotCompletedGame({
   };
 }
 
-const SCREENSHOT_HISTORY_GAMES: GameState[] = [
+/** One retained game per day, newest first: enough to fill the history shot. */
+const SCREENSHOT_HISTORY_GAMES: GameState[] = (
+  [
+    ["hard", 612, 0, 1],
+    ["easy", 238, 0, 0],
+    ["expert", 1084, 2, 2],
+    ["medium", 421, 0, 0],
+    ["easy", 214, 1, 0],
+    ["hard", 734, 1, 0],
+    ["medium", 398, 0, 1],
+    ["expert", 1322, 0, 1],
+    ["easy", 251, 0, 0],
+  ] as const
+).map(([difficulty, elapsedSeconds, mistakes, hintsUsed], index) =>
   buildScreenshotCompletedGame({
-    id: "screenshot-history-hard",
-    difficulty: "hard",
-    elapsedSeconds: 612,
-    mistakes: 0,
-    hintsUsed: 1,
+    id: `screenshot-history-${index}`,
+    difficulty,
+    elapsedSeconds,
+    mistakes,
+    hintsUsed,
   }),
-  buildScreenshotCompletedGame({
-    id: "screenshot-history-easy",
-    difficulty: "easy",
-    elapsedSeconds: 238,
-    mistakes: 0,
-    hintsUsed: 0,
-  }),
-  buildScreenshotCompletedGame({
-    id: "screenshot-history-expert",
-    difficulty: "expert",
-    elapsedSeconds: 1084,
-    mistakes: 2,
-    hintsUsed: 2,
-  }),
-];
+);
 
 /**
  * Retry a DB write that loses a race with another in-flight statement. Arriving
@@ -198,7 +198,7 @@ async function seedScreenshotHistory(): Promise<void> {
   await withWriteLock(async () => {
     const db = await getDatabase();
     await db.withExclusiveTransactionAsync(async (txn) => {
-      // Keep the three retained boards at the top of the history screenshot.
+      // Keep the retained boards at the top of the history screenshot.
       // The larger stats fixture remains available below them for aggregates.
       await txn.runAsync(
         `UPDATE completed_games
@@ -240,8 +240,8 @@ async function seedScreenshotHistory(): Promise<void> {
 
 /**
  * Put the app into a fixed, photogenic state for store screenshots: seeded
- * stats + a 7-day streak + both dailies solved (via seedSampleStats), plus a
- * known in-progress game for the Continue card and the game screen. Fully
+ * stats + a 7-day streak with today's Daily Puzzle solved (via seedSampleStats)
+ * and today's Challenge still open, plus a known in-progress game for the Continue card and the game screen. Fully
  * deterministic, so every capture run (and every locale) looks identical.
  */
 export async function seedScreenshotData(): Promise<void> {
@@ -250,9 +250,21 @@ export async function seedScreenshotData(): Promise<void> {
   // re-insert (saveGame's guard refuses to revive terminal rows).
   await withLockRetry(() => wipeGames());
   await withLockRetry(() => seedSampleStats());
+  await withLockRetry(() => reopenTodaysChallenge());
   await withLockRetry(() => saveGame(buildScreenshotGame()));
   await withLockRetry(() => saveGame(buildScreenshotExpertGame()));
   await withLockRetry(() => seedScreenshotHistory());
+}
+
+/** Leaves today's Daily Challenge unplayed, so Home shows a puzzle to start. */
+async function reopenTodaysChallenge(): Promise<void> {
+  await withWriteLock(async () => {
+    const db = await getDatabase();
+    await db.runAsync(
+      "DELETE FROM daily_progress WHERE track = 'challenge' AND date_key = ?",
+      getLocalDateKey(),
+    );
+  });
 }
 
 async function wipeGames(): Promise<void> {
