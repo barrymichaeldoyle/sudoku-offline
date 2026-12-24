@@ -1,0 +1,5 @@
+Première version pour Android.
+
+• Chaque grille se résout par la logique, sans jamais deviner.
+• Une Grille du jour, un Défi du jour et quatre niveaux, de Facile à Expert.
+• Fonctionne hors ligne, sans publicité pendant que vous jouez.

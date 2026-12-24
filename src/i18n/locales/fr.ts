@@ -430,6 +430,7 @@ export const fr: Catalog = {
     heading: "On vous défie au Sudoku",
     body: "Installez Sudoku hors ligne pour jouer cette grille et tenter de battre ce résultat.",
     getApp: "Télécharger sur l’App Store",
+    getAppAndroid: "Disponible sur Google Play",
     openApp: "Vous avez déjà l’app ? L’ouvrir",
   },
   ads: {

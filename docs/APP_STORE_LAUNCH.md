@@ -93,16 +93,9 @@ Last reviewed: 2026-07-28.
 5. Record baseline impressions, product-page views, conversion, downloads,
    crashes, ratings, and proceeds before changing the listing.
 
-## Known Android release blockers
+## Android
 
-- Android still uses Google's AdMob test app ID and test rewarded/native units.
-- `eas.json` has no Android submission profile or Play service-account path.
-- The Play Billing `remove_ads` product and license-test setup are not documented
-  as complete.
-- The Play listing, Data Safety form, content rating, and testing track are not
-  set up.
-- `AGENTS.md` currently allows iOS-simulator verification only. Android release
-  work must explicitly add an Android verification path before shipping.
+See [`PLAY_STORE_LAUNCH.md`](./PLAY_STORE_LAUNCH.md).
 
 ---
 

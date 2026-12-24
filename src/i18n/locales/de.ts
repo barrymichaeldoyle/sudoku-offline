@@ -427,6 +427,7 @@ export const de: Catalog = {
     heading: "Du wurdest zu einem Sudoku herausgefordert",
     body: "Hol dir Offline Sudoku, um genau dieses Rätsel zu spielen und das Ergebnis zu schlagen.",
     getApp: "Im App Store laden",
+    getAppAndroid: "Jetzt bei Google Play",
     openApp: "Du hast die App schon? Öffnen",
   },
   ads: {

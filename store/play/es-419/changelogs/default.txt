@@ -1,0 +1,5 @@
+Primera versión para Android.
+
+• Cada sudoku se resuelve con lógica, sin adivinar.
+• Sudoku del día, Desafío del día y cuatro niveles, de Fácil a Experto.
+• Funciona sin conexión y sin anuncios mientras juegas.

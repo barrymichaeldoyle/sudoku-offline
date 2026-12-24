@@ -24,6 +24,7 @@ jest.mock("@/services/adService", () => ({
 jest.mock("@/state/useEntitlementStore", () => ({ hasRemoveAds: jest.fn(() => false) }));
 jest.mock("@/services/announce", () => ({ announce: jest.fn() }));
 
+import { saveGame } from "@/data/repositories/gameRepository";
 import { DEFAULT_SETTINGS } from "@/domain/settings";
 import { adService } from "@/services/adService";
 import { announce } from "@/services/announce";
@@ -559,6 +560,17 @@ describe("useGameStore reducers", () => {
     const game = useGameStore.getState().game!;
     expect(game.status).toBe("active");
     expect(useGameStore.getState().running).toBe(true);
+  });
+
+  it("autosaves the running clock along with the board", () => {
+    load();
+    useGameStore.setState({ running: true, lastStartedAt: Date.now() - 62_000 });
+    useGameStore.getState().pressCell(0);
+    useGameStore.getState().pressNumber(5);
+    jest.runOnlyPendingTimers();
+    expect(jest.mocked(saveGame).mock.lastCall?.[0]).toMatchObject({ elapsedSeconds: 62 });
+    // The live game keeps its uncommitted base, so the segment is not counted twice.
+    expect(useGameStore.getState().game?.elapsedSeconds).toBe(0);
   });
 
   describe("syncTimerFromSettings", () => {

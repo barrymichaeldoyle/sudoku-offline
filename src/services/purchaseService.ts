@@ -15,8 +15,8 @@ import { ENTITLEMENT_REMOVE_ADS, type EntitlementMap } from "@/domain/entitlemen
 
 /**
  * App Store / Play Store product id for the one-time, non-consumable "Remove
- * Ads" purchase. Must match the product configured in App Store Connect (and the
- * Play Console when Android ships). Distinct from the local entitlement key
+ * Ads" purchase. Must match the product configured in App Store Connect and Play
+ * Console. Distinct from the local entitlement key
  * (`ENTITLEMENT_REMOVE_ADS`) we cache in SQLite — this is the *store* id.
  */
 export const REMOVE_ADS_PRODUCT_ID = "com.barrymichaeldoyle.sudokuoffline.remove_ads";
@@ -45,6 +45,16 @@ export type PurchaseService = {
 let connection: Promise<void> | null = null;
 /** Resolver for the purchase currently awaiting a store callback, if any. */
 let pendingPurchaseResolve: ((ok: boolean) => void) | null = null;
+
+/**
+ * The paid-for "Remove Ads" purchase among those the store reports, if any. Play
+ * also reports purchases whose payment has not cleared yet; those grant nothing.
+ */
+function findOwned(purchases: Purchase[]): Purchase | undefined {
+  return purchases.find(
+    (p) => p.productId === REMOVE_ADS_PRODUCT_ID && p.purchaseState !== "pending",
+  );
+}
 
 /** Finish the transaction (clears the store queue) and cache the entitlement. */
 async function grant(purchase: Purchase): Promise<void> {
@@ -92,8 +102,15 @@ export const purchaseService: PurchaseService = {
 
   async refreshEntitlements() {
     await ensureConnected();
-    const purchases = await getAvailablePurchases();
-    if (purchases.some((p) => p.productId === REMOVE_ADS_PRODUCT_ID)) {
+    const owned = findOwned(await getAvailablePurchases());
+    if (!owned) {
+      return;
+    }
+    // Play refunds a purchase that is not acknowledged within three days, and
+    // does not replay one that cleared while the app was closed, so finish it here.
+    if ("isAcknowledgedAndroid" in owned && owned.isAcknowledgedAndroid === false) {
+      await grant(owned);
+    } else {
       await setEntitlement(ENTITLEMENT_REMOVE_ADS, true);
     }
   },
@@ -130,8 +147,7 @@ export const purchaseService: PurchaseService = {
     } catch {
       // Best-effort sync; fall through to reading what the store has on file.
     }
-    const purchases = await getAvailablePurchases();
-    const owned = purchases.find((p) => p.productId === REMOVE_ADS_PRODUCT_ID);
+    const owned = findOwned(await getAvailablePurchases());
     if (owned) {
       await grant(owned);
     }

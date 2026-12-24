@@ -1,0 +1,44 @@
+Sudoku clásico de 9x9 que funciona en cualquier sitio, sin wifi y sin anuncios mientras juegas. Cada sudoku se resuelve solo con lógica, así que nunca tienes que adivinar.
+
+Juega el Sudoku del día para hacer tu racha, acepta el Desafío del día o elige un nivel de Fácil a Experto.
+
+Sudokus que se resuelven con lógica
+- Cada sudoku se clasifica según las técnicas que necesita y se comprueba que tenga una única solución a la que llegas sin adivinar
+- Fácil y Medio se resuelven con pasos sencillos; Difícil y Experto requieren algo más
+- El Desafío del día tiene la menor cantidad de números iniciales y aun así se resuelve con lógica
+
+Pensado para resolver
+- Notas a lápiz, con borrado automático opcional en la fila, la columna y el cuadro
+- Entrada con casilla primero o número primero
+- Pistas que rellenan una casilla cuando te atascas
+- Una vista de la solución de solo lectura, que no toca tu tablero ni tus estadísticas
+- Deshacer, rehacer y borrar
+- Resaltado de casillas relacionadas y de números iguales
+- Comprobación de errores y contador de errores, opcionales
+- El progreso se guarda automáticamente
+
+Juega cada día
+- Sudoku del día y Desafío del día
+- Rachas diarias, con un recordatorio opcional
+- Mejores tiempos y tiempos medios por nivel
+- Seguimiento de partidas sin errores
+- Partidas recientes con filtros y tableros resueltos para volver a ver
+- Comparte un resultado y reta a un amigo con el mismo sudoku
+
+Funciona sin conexión
+- Empieza, continúa y termina sudokus sin internet
+- Estadísticas, ajustes y partidas recientes funcionan sin conexión
+
+Anuncios
+- Sin anuncios mientras juegas
+- Una tarjeta patrocinada al terminar un sudoku y en la pantalla de estadísticas
+- Anuncios en vídeo solo si eliges ver uno para conseguir una pista
+- Una compra única elimina todos los anuncios
+
+Cómodo de usar
+- Modo claro y modo oscuro
+- En español, inglés, alemán, francés y japonés
+- Compatible con TalkBack, con tiempos leídos en voz alta y descripciones completas de las casillas
+- Compatible con Quitar animaciones
+- Compatible con teclados físicos
+- Cronómetro y vibración que puedes desactivar

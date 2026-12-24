@@ -17,9 +17,8 @@ paid marketing. Current implementation status lives in
   must not absorb neighboring roadmap items without approval.
 - Every implementation task must update relevant docs and add automated tests
   for pure logic.
-- Verify app changes on the iOS simulator under the current `AGENTS.md` policy.
-  Android release tasks are blocked from shipping until that policy explicitly
-  permits Android verification.
+- Verify app changes on the iOS simulator, and Android release work on the
+  Android emulator, as `AGENTS.md` allows.
 - Preserve offline-first behavior, local data, the no-interstitial rule, and the
   absence of ads on the game board.
 

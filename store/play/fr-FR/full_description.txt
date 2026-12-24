@@ -1,0 +1,44 @@
+Le Sudoku 9x9 classique, partout, sans wifi et sans publicité pendant que vous jouez. Chaque grille se résout par la logique seule, vous n’avez jamais à deviner.
+
+Jouez la Grille du jour pour construire votre série, relevez le Défi du jour ou choisissez un niveau, de Facile à Expert.
+
+Des grilles qui se résolvent par la logique
+- Chaque grille est classée selon les techniques qu’elle demande et vérifiée pour avoir une solution unique, atteignable sans deviner
+- Facile et Moyen se résolvent en étapes simples ; Difficile et Expert demandent davantage
+- Le Défi du jour a le moins de chiffres de départ et reste résoluble par la logique
+
+Pensé pour résoudre
+- Notes au crayon, avec effacement automatique facultatif sur la ligne, la colonne et le bloc
+- Saisie case d’abord ou chiffre d’abord
+- Des indices qui remplissent une case quand vous bloquez
+- Une vue de la solution en lecture seule, sans effet sur votre grille ni vos statistiques
+- Annuler, rétablir et effacer
+- Surbrillance des cases liées et des chiffres identiques
+- Vérification et compteur d’erreurs, au choix
+- Progression enregistrée automatiquement
+
+Jouez chaque jour
+- Grille du jour et Défi du jour
+- Séries quotidiennes, avec un rappel facultatif
+- Meilleurs temps et temps moyens par niveau
+- Suivi des parties sans erreur
+- Parties récentes filtrables et grilles résolues à revoir
+- Partagez un résultat et défiez un ami sur la même grille
+
+Fonctionne hors ligne
+- Commencez, reprenez et terminez des grilles sans internet
+- Statistiques, réglages et parties récentes fonctionnent hors ligne
+
+Publicités
+- Aucune publicité pendant que vous jouez
+- Une carte sponsorisée après une grille terminée et sur l’écran des statistiques
+- Des vidéos publicitaires seulement si vous choisissez d’en regarder une pour un indice
+- Un achat unique retire toutes les publicités
+
+Agréable à utiliser
+- Thème clair et thème sombre
+- En français, anglais, allemand, espagnol et japonais
+- Compatible TalkBack, avec temps énoncés et descriptions complètes des cases
+- Compatible avec « Supprimer les animations »
+- Prise en charge des claviers physiques
+- Chronomètre et vibrations désactivables

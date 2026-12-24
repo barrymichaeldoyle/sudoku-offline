@@ -1,0 +1,5 @@
+First release on Android.
+
+• Every puzzle is solvable by logic alone, with no guessing.
+• A Daily Puzzle, a Daily Challenge and four levels from Easy to Expert.
+• Works offline, with no ads while you solve.

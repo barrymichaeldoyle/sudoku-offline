@@ -424,6 +424,7 @@ export const ja: Catalog = {
     heading: "ナンプレの挑戦状が届きました",
     body: "オフラインナンプレで同じパズルを解いて、相手の記録に挑戦しましょう。",
     getApp: "App Storeで入手",
+    getAppAndroid: "Google Playで手に入れよう",
     openApp: "アプリをお持ちの方はこちら",
   },
   ads: {

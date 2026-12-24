@@ -1,10 +1,19 @@
-// Build App Store marketing screenshots from raw device captures, per locale.
+// Build App Store and Google Play marketing screenshots from raw device
+// captures, per locale.
 //
 // Composites each real in-app capture (assets/store/screenshots/raw/<locale>/)
 // into a framed marketing image at the exact resolutions Apple requires: iPhone
 // 6.5" (1284x2778) and iPad 13" (2064x2752). Output goes to
 // assets/store/screenshots/<locale>/<device>/, one folder per App Store Connect
 // localization. Captions live in store-screenshot-captions.mjs.
+//
+// Google Play images go to store/play/<locale>/images/ in the folder layout
+// fastlane supply expects, with the 512px icon and the feature graphic. Play
+// rejects screenshots taller than 2:1, so its canvases are 9:16.
+//
+//   pnpm generate:screenshots               # App Store
+//   pnpm generate:screenshots play          # Google Play
+//   pnpm generate:screenshots [play] en-US  # one locale
 //
 import { access, cp, mkdir, readdir, readFile, rm, unlink, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
@@ -20,6 +29,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
 const RAW_ROOT = resolve(ROOT, "assets/store/screenshots/raw");
 const OUT = resolve(ROOT, "assets/store/screenshots");
+const PLAY_OUT = resolve(ROOT, "store/play");
 const FONT_DIR = resolve(ROOT, "assets/store/fonts");
 const FONT_FILES = [
   resolve(ROOT, "node_modules/@expo-google-fonts/fredoka/700Bold/Fredoka_700Bold.ttf"),
@@ -80,7 +90,39 @@ const DEVICES = {
     lift: { scale: 1.14, radius: 44, maxW: 0.92 },
     callout: { radius: 300, zoom: 1.8 },
   },
+  phone: {
+    canvas: { w: 1440, h: 2560 },
+    src: { w: 1080, h: 2160 },
+    caption: { size: 140, lineGap: 134, area: 510 },
+    subtitle: { size: 54, gap: 40 },
+    frame: { screenW: 940, bezel: 20, top: 510, bodyRadius: 96 },
+    lift: { scale: 1.2, radius: 40, maxW: 0.92 },
+    callout: { radius: 230, zoom: 2.1 },
+  },
+  tablet: {
+    canvas: { w: 1620, h: 2880 },
+    src: { w: 1600, h: 2560 },
+    caption: { size: 150, lineGap: 144, area: 540 },
+    subtitle: { size: 58, gap: 44 },
+    frame: { screenW: 1330, bezel: 26, top: 540, bodyRadius: 70 },
+    lift: { scale: 1.1, radius: 40, maxW: 0.94 },
+    callout: { radius: 250, zoom: 1.8 },
+  },
 };
+
+/** The devices of each store. */
+const STORE_DEVICES = { apple: ["iphone", "ipad"], play: ["phone", "tablet"] };
+
+/** Google Play listing languages, by the capture locale they are made from. */
+const PLAY_LOCALES = {
+  "en-US": ["en-US"],
+  "de-DE": ["de-DE"],
+  "fr-FR": ["fr-FR"],
+  "es-ES": ["es-ES", "es-419"],
+  ja: ["ja-JP"],
+};
+/** Play shows screenshots in file name order, so names carry the store order. */
+const PLAY_ORDER = ["1-game", "4-home", "2-dark", "3-stats", "5-hints", "6-history"];
 
 /**
  * The region of each raw capture lifted out of the device, in raw pixels. The
@@ -106,6 +148,14 @@ const LIFTS = {
   },
   ipad: {
     "1-game": { x: 136, y: 532, w: 1790, h: 1790, scale: 1.07, anchor: "bottom" },
+  },
+  phone: {
+    "1-game": { x: 34, y: 712, w: 1012, h: 1008, anchor: "bottom" }, // the board
+    "3-stats": { x: 28, y: 1600, w: 1024, h: 455 }, // streaks and Daily Puzzle
+    "6-history": { x: 30, y: 272, w: 1020, h: 700 }, // Recent Games, first three
+  },
+  tablet: {
+    "1-game": { x: 76, y: 646, w: 1448, h: 1444, scale: 1.07, anchor: "bottom" },
   },
 };
 
@@ -211,6 +261,11 @@ function deviceSvg(device, d, dataUri, { bodyX, bodyY, screenW, id, shadow }) {
     buttons += btn(bodyX - t + tuck, bodyY + bodyH * 0.25, t, bodyH * 0.07);
     buttons += btn(bodyX - t + tuck, bodyY + bodyH * 0.34, t, bodyH * 0.07);
     buttons += btn(bodyX + bodyW - tuck, bodyY + bodyH * 0.27, t, bodyH * 0.11);
+  } else if (device === "phone") {
+    const t = 9 * k;
+    const tuck = 4 * k;
+    buttons += btn(bodyX + bodyW - tuck, bodyY + bodyH * 0.2, t, bodyH * 0.06);
+    buttons += btn(bodyX + bodyW - tuck, bodyY + bodyH * 0.3, t, bodyH * 0.12);
   } else {
     const t = 8 * k;
     const tuck = 3 * k;
@@ -407,26 +462,102 @@ async function dataUri(path) {
   return `data:image/png;base64,${(await readFile(path)).toString("base64")}`;
 }
 
+/** Render one framed shot to an opaque PNG. */
+async function renderShot(locale, device, shot) {
+  const font = FONTS[locale] ?? FONTS.default;
+  const raw = (name) => resolve(RAW_ROOT, locale, `${device}-${name}.png`);
+  const raws = { main: await dataUri(raw(shot.name)) };
+  const lift = LIFTS[device][shot.name];
+  const extras = {
+    lift: lift ? { ...lift, ...lift.byLocale?.[locale] } : null,
+    hintCell: null,
+  };
+  if (shot.name === "2-dark") {
+    raws.light = await dataUri(raw("1-game"));
+  }
+  if (shot.name === "5-hints") {
+    extras.hintCell = await findSelectedCell(raw(shot.name));
+    if (!extras.hintCell) {
+      throw new Error(`${locale} ${device}: no selected cell found in ${shot.name}`);
+    }
+  }
+  const svg = buildSvg(device, shot, raws, font, extras);
+  const rendered = new Resvg(svg, {
+    font: RESVG_FONT,
+    fitTo: { mode: "width", value: DEVICES[device].canvas.w },
+  })
+    .render()
+    .asPng();
+  // App Store Connect rejects screenshots with alpha channels, even when
+  // every pixel is visually opaque. Resvg emits RGBA PNGs, so flatten and
+  // encode each final asset as RGB.
+  return sharp(rendered)
+    .flatten({ background: THEMES.butter.background })
+    .removeAlpha()
+    .png()
+    .toBuffer();
+}
+
+/** Google Play: screenshots, icon and feature graphic for every listing language. */
+async function generatePlay(only) {
+  const icon = await sharp(resolve(ROOT, "assets/images/icon.png")).resize(512).png().toBuffer();
+  // The header artwork, cropped to Play's 1024x500.
+  const feature = await sharp(resolve(ROOT, "assets/store/creative/header.png"))
+    .resize(1024, 500, { fit: "cover" })
+    .removeAlpha()
+    .png()
+    .toBuffer();
+  for (const locale of only ? [only] : Object.keys(PLAY_LOCALES)) {
+    const files = [
+      ["icon.png", icon],
+      ["featureGraphic.png", feature],
+    ];
+    for (const device of STORE_DEVICES.play) {
+      for (const shot of shotsFor(locale)) {
+        const file = `${PLAY_ORDER.indexOf(shot.name) + 1}-${shot.name.slice(2)}.png`;
+        const png = await renderShot(locale, device, shot);
+        const folder = device === "phone" ? "phoneScreenshots" : "tenInchScreenshots";
+        files.push([`${folder}/${file}`, png]);
+      }
+    }
+    for (const listing of PLAY_LOCALES[locale]) {
+      const images = resolve(PLAY_OUT, listing, "images");
+      await rm(images, { recursive: true, force: true });
+      for (const [file, png] of files) {
+        await mkdir(dirname(resolve(images, file)), { recursive: true });
+        await writeFile(resolve(images, file), png);
+      }
+      console.log(`play/${listing}: ${files.length} images`);
+    }
+  }
+}
+
 async function main() {
   checkCaptions();
   const locales = Object.keys(CAPTIONS);
-  // `pnpm generate:screenshots en-US` renders one locale, for quick iteration.
-  const only = process.argv[2];
+  const args = process.argv.slice(2);
+  const store = args[0] === "play" ? args.shift() : "apple";
+  // Naming a locale renders just that one, for quick iteration.
+  const only = args[0];
 
   // Validate the complete capture set before replacing any generated output.
   // A partial simulator run should never leave the upload folders half-updated.
   await Promise.all(
-    locales.flatMap((locale) =>
-      Object.keys(DEVICES).flatMap((device) =>
+    (only ? [only] : locales).flatMap((locale) =>
+      STORE_DEVICES[store].flatMap((device) =>
         SHOT_NAMES.map((name) => access(resolve(RAW_ROOT, locale, `${device}-${name}.png`))),
       ),
     ),
   );
 
+  if (store === "play") {
+    await generatePlay(only);
+    return;
+  }
+
   let count = 0;
   for (const locale of only ? [only] : locales) {
-    const font = FONTS[locale] ?? FONTS.default;
-    for (const device of Object.keys(DEVICES)) {
+    for (const device of STORE_DEVICES.apple) {
       const deviceOut = resolve(OUT, locale, device);
       await mkdir(deviceOut, { recursive: true });
       const expected = new Set(SHOT_NAMES.map((name) => `${name}.png`));
@@ -435,43 +566,13 @@ async function main() {
           await unlink(resolve(deviceOut, entry.name));
         }
       }
-      const raw = (name) => resolve(RAW_ROOT, locale, `${device}-${name}.png`);
       for (const shot of shotsFor(locale)) {
-        const raws = { main: await dataUri(raw(shot.name)) };
-        const lift = LIFTS[device][shot.name];
-        const extras = {
-          lift: lift ? { ...lift, ...lift.byLocale?.[locale] } : null,
-          hintCell: null,
-        };
-        if (shot.name === "2-dark") {
-          raws.light = await dataUri(raw("1-game"));
-        }
-        if (shot.name === "5-hints") {
-          extras.hintCell = await findSelectedCell(raw(shot.name));
-          if (!extras.hintCell) {
-            throw new Error(`${locale} ${device}: no selected cell found in ${shot.name}`);
-          }
-        }
-        const svg = buildSvg(device, shot, raws, font, extras);
-        const rendered = new Resvg(svg, {
-          font: RESVG_FONT,
-          fitTo: { mode: "width", value: DEVICES[device].canvas.w },
-        })
-          .render()
-          .asPng();
-        // App Store Connect rejects screenshots with alpha channels, even when
-        // every pixel is visually opaque. Resvg emits RGBA PNGs, so flatten and
-        // encode each final asset as RGB.
-        const png = await sharp(rendered)
-          .flatten({ background: THEMES.butter.background })
-          .removeAlpha()
-          .png()
-          .toBuffer();
+        const png = await renderShot(locale, device, shot);
         await writeFile(resolve(deviceOut, `${shot.name}.png`), png);
         count++;
       }
     }
-    console.log(`${locale}: ${Object.keys(DEVICES).length * SHOT_NAMES.length} screenshots`);
+    console.log(`${locale}: ${STORE_DEVICES.apple.length * SHOT_NAMES.length} screenshots`);
   }
 
   // Localizations that share another's screenshots get a copy, so every

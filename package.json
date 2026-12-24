@@ -22,11 +22,13 @@
     "generate:icons": "node ./scripts/generate-icons.mjs",
     "generate:screenshots": "node ./scripts/generate-store-screenshots.mjs",
     "capture:screenshots": "./scripts/capture-store-screenshots.sh",
+    "capture:play-screenshots": "./scripts/capture-play-screenshots.sh",
     "metadata:check": "node scripts/validate-store-metadata.mjs",
     "metadata:pull": "eas metadata:pull",
     "metadata:push": "eas metadata:push",
     "ci:check": "pnpm typecheck && oxlint --deny-warnings && pnpm format:check && pnpm knip:check && pnpm metadata:check && pnpm test && pnpm audit --audit-level moderate",
-    "release:ios": "./scripts/release-ios.sh"
+    "release:ios": "./scripts/release-ios.sh",
+    "release:android": "./scripts/release-android.sh"
   },
   "dependencies": {
     "@expo-google-fonts/fredoka": "^0.4.1",

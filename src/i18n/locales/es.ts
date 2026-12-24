@@ -425,6 +425,7 @@ export const es: Catalog = {
     heading: "Te han retado a un sudoku",
     body: "Consigue Sudoku sin conexión para jugar este mismo sudoku e intentar superar su resultado.",
     getApp: "Descargar en el App Store",
+    getAppAndroid: "Disponible en Google Play",
     openApp: "¿Ya tienes la app? Ábrela",
   },
   ads: {

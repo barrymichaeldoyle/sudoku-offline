@@ -449,6 +449,7 @@ export const en = {
     heading: "You've been challenged to a Sudoku",
     body: "Get Offline Sudoku to play this exact puzzle and try to beat their run.",
     getApp: "Get it on the App Store",
+    getAppAndroid: "Get it on Google Play",
     openApp: "Already have the app? Open it",
   },
   ads: {

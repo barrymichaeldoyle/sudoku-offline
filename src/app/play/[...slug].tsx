@@ -85,7 +85,7 @@ async function resolveChallengeGame(parsed: ParsedChallenge): Promise<GameState 
  * Universal Link / App Link target for shared puzzle challenges
  * (`/play/<kind>/<ref>`). On native it loads the exact puzzle and drops the
  * player straight into it (carrying the sharer's time/mistakes as a target to
- * beat); on web it renders a DB-free landing page that routes to the App Store.
+ * beat); on web it renders a DB-free landing page that links to both stores.
  *
  * A shared daily/challenge reopens the recipient's own game for that day if they
  * already have one; otherwise it opens as a one-off puzzle. Either way it never
@@ -228,14 +228,20 @@ function ChallengeLanding({ parsed }: { parsed: ParsedChallenge | null }) {
         ) : null}
 
         <View className="w-full max-w-[360px] gap-3">
-          <Pressable
-            onPress={() => void Linking.openURL(STORE_URLS.ios)}
-            accessibilityRole="button"
-            accessibilityLabel={t("landing.getApp")}
-            className="bg-primary items-center rounded-2xl py-4 active:opacity-80"
-          >
-            <Text className="text-on-primary text-lg font-semibold">{t("landing.getApp")}</Text>
-          </Pressable>
+          {[
+            { label: t("landing.getApp"), url: STORE_URLS.ios },
+            { label: t("landing.getAppAndroid"), url: STORE_URLS.android },
+          ].map(({ label, url }) => (
+            <Pressable
+              key={url}
+              onPress={() => void Linking.openURL(url)}
+              accessibilityRole="button"
+              accessibilityLabel={label}
+              className="bg-primary items-center rounded-2xl py-4 active:opacity-80"
+            >
+              <Text className="text-on-primary text-lg font-semibold">{label}</Text>
+            </Pressable>
+          ))}
           <Pressable
             onPress={openInApp}
             accessibilityRole="button"

@@ -149,7 +149,12 @@ function flushSave(): void {
   if (pendingGame) {
     const game = pendingGame;
     pendingGame = null;
-    void saveGame(game).catch(() => {});
+    // Include the running clock segment. It is otherwise only committed on
+    // pause, so a killed app would restore the board with too little time on it
+    // and could then record a false best time.
+    const { game: live, running, lastStartedAt } = useGameStore.getState();
+    const isLive = live?.id === game.id;
+    void saveGame(isLive ? commitElapsed({ game, running, lastStartedAt }) : game).catch(() => {});
   }
 }
 

@@ -10,16 +10,14 @@ Hosting (`eas deploy`) at:
 The host is `LINK_HOST` in `src/domain/shareLink.ts` (and must match
 `associatedDomains` / `intentFilters` in `app.json`).
 
-## Before this works, replace the placeholders
+## Values
 
-- **`apple-app-site-association`** — swap `REPLACE_WITH_APPLE_TEAM_ID` for the
-  Apple Developer Team ID (App Store Connect → Membership, e.g. `A1B2C3D4E5`).
-  The AASA file must be served as `application/json` with **no** `.json`
-  extension and over HTTPS with no redirects (EAS Hosting does this for files in
-  `public/.well-known/`).
-- **`assetlinks.json`** — swap `REPLACE_WITH_ANDROID_SHA256_FINGERPRINT` for the
-  release signing key's SHA-256 fingerprint (`eas credentials` → Android, or the
-  Play Console App signing page).
+- **`apple-app-site-association`** holds the Apple Developer Team ID. It must be
+  served as `application/json` with **no** `.json` extension and over HTTPS with
+  no redirects (EAS Hosting does this for files in `public/.well-known/`).
+- **`assetlinks.json`** holds the SHA-256 of the Google Play _app signing key_
+  (Play Console > Protected with Play > Manage Play app signing), not the EAS
+  upload key.
 
 ## Verify after deploy
 

@@ -4,7 +4,9 @@
     "target": {
       "namespace": "android_app",
       "package_name": "com.barrymichaeldoyle.sudokuoffline",
-      "sha256_cert_fingerprints": ["REPLACE_WITH_ANDROID_SHA256_FINGERPRINT"]
+      "sha256_cert_fingerprints": [
+        "4E:B9:AB:16:CD:9D:8C:7C:9D:7E:C0:94:FF:5B:67:D5:64:BD:6F:B2:EE:54:B4:CB:5E:32:34:29:12:15:E1:A0"
+      ]
     }
   }
 ]

@@ -22,7 +22,8 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 - Release mode: `automaticRelease: false` (manual after approval) in
   `store.config.json`. `1.3.0` was switched to release on approval.
 - Android: production AdMob units and Play Console declarations are done; the
-  first upload, Play Billing product and listing remain.
+  first upload, Play Billing product and store review remain. See
+  [`PLAY_STORE_LAUNCH.md`](./PLAY_STORE_LAUNCH.md).
 - No backend or account system. Core play and persistence are offline-first.
 - Over-the-air updates: EAS Update is configured from `1.3.0` on. Builds on the
   `production` channel take updates published with
@@ -46,8 +47,7 @@ checklist.
   receive `className` at runtime.
 - Keep native configuration in `app.json` and config plugins. The generated
   `ios/` and `android/` projects are not sources of truth.
-- Verify app behavior on the iOS simulator only unless `AGENTS.md` is explicitly
-  changed for an Android-release task. Do not use the web target for app
+- Verify app behavior on the iOS simulator or the Android emulator. Do not use the web target for app
   verification: the database migrations use `withExclusiveTransactionAsync`,
   which Expo SQLite does not support on web.
 - Run `pnpm ci:check` for the complete static/unit test suite. Run native UI and

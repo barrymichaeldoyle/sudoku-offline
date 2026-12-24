@@ -1,4 +1,4 @@
-import { Switch, type SwitchProps } from "react-native";
+import { Platform, Switch, type SwitchProps } from "react-native";
 
 import { useCSSVariable } from "@/tw";
 
@@ -9,10 +9,14 @@ import { useCSSVariable } from "@/tw";
 export function BrandSwitch(props: SwitchProps) {
   const on = useCSSVariable("--color-primary");
   const off = useCSSVariable("--color-surface-muted");
+  const thumbOn = useCSSVariable("--color-on-primary");
+  const thumbOff = useCSSVariable("--color-ink-dim");
   return (
     <Switch
       trackColor={{ true: String(on), false: String(off) }}
       ios_backgroundColor={String(off)}
+      // Android tints the thumb with the platform's teal accent unless told otherwise.
+      thumbColor={Platform.OS === "android" ? String(props.value ? thumbOn : thumbOff) : undefined}
       {...props}
     />
   );

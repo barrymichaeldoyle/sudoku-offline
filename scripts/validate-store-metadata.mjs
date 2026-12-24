@@ -94,13 +94,49 @@ async function validateLocale(file) {
   );
 }
 
+// Google Play listing: one text file per field (docs/PLAY_STORE_LAUNCH.md).
+const PLAY_DIR = resolve(process.cwd(), "store/play");
+const PLAY_LIMITS = {
+  "title.txt": 30,
+  "short_description.txt": 80,
+  "full_description.txt": 4000,
+  "changelogs/default.txt": 500,
+};
+
+async function validatePlayLocale(locale) {
+  const errors = [];
+  for (const [file, limit] of Object.entries(PLAY_LIMITS)) {
+    const value = (await readFile(resolve(PLAY_DIR, locale, file), "utf8")).trim();
+    const length = [...value].length;
+    assert(
+      length > 0 && length <= limit,
+      `${file} is ${length} characters; limit is ${limit}`,
+      errors,
+    );
+    assert(!/\u2014|\s\u2013\s/.test(value), `${file} contains an em dash`, errors);
+    assert(
+      !/iPad|iPhone|iOS|App Store|VoiceOver/.test(value),
+      `${file} names an Apple product`,
+      errors,
+    );
+  }
+  if (errors.length > 0) {
+    throw new Error(`play/${locale}\n  ${errors.join("\n  ")}`);
+  }
+  console.log(`play/${locale}: valid`);
+}
+
 const files = (await readdir(LOCALES_DIR))
   .filter((file) => file.endsWith(".json") && !file.startsWith("_"))
   .sort();
 
 // Settle every locale before reporting, so one broken listing does not hide
 // problems in the others.
-const results = await Promise.allSettled(files.map(validateLocale));
+const playLocales = await readdir(PLAY_DIR);
+const results = await Promise.allSettled([
+  ...files.map(validateLocale),
+  ...playLocales.map(validatePlayLocale),
+]);
 const failures = results.filter((result) => result.status === "rejected");
 for (const failure of failures) {
   console.error(failure.reason instanceof Error ? failure.reason.message : failure.reason);

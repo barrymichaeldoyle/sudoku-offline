@@ -1,0 +1,5 @@
+Erste Version für Android.
+
+• Jedes Rätsel ist rein logisch lösbar, ganz ohne Raten.
+• Tagesrätsel, Tages-Challenge und vier Stufen von Leicht bis Experte.
+• Offline spielbar, ohne Werbung beim Lösen.

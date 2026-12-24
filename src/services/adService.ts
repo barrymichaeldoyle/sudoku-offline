@@ -19,9 +19,8 @@ import { NATIVE_AD_UNIT_IDS } from "@/domain/adUnits";
  * removes the native ads and gets the rewarded perks free; for rewarded hints
  * the game store short-circuits with hasRemoveAds() before reaching here.
  *
- * iOS uses the real AdMob rewarded-hint unit. Android stays on Google's test
- * unit until the Android AdMob app and ad units exist. The web build uses
- * adService.web.ts, which stubs all of this out. See docs/retention-monetization.md.
+ * iOS and Android each use their own real AdMob rewarded-hint unit. The web
+ * build uses adService.web.ts, which stubs all of this out. See docs/retention-monetization.md.
  */
 export type AdService = {
   /**

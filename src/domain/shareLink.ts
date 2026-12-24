@@ -19,8 +19,7 @@ export const APP_SCHEME = "sudokuoffline";
 /** Where the app lives on each store — the not-installed call-to-action. */
 export const STORE_URLS = {
   ios: "https://apps.apple.com/app/id6782209083",
-  // TODO: add `android` once we launch on the Play Store:
-  // "https://play.google.com/store/apps/details?id=com.barrymichaeldoyle.sudokuoffline"
+  android: "https://play.google.com/store/apps/details?id=com.barrymichaeldoyle.sudokuoffline",
 } as const;
 
 /**
