@@ -5,8 +5,8 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
 
 ## Done (23 December 2026)
 
-- **1.4.0 (version code 4)** is on the internal testing track. No testers are
-  attached yet, so nobody can install it.
+- **1.4.0 (version code 4)** is on the internal testing track, with no testers
+  attached.
 - **App links:** the app signing key's SHA-256 is in
   `public/.well-known/assetlinks.json` and deployed. Google's Digital Asset Links
   API returns the match.
@@ -21,17 +21,18 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
 - Storage and draw-over-apps permissions, which the app does not use, are
   blocked in `app.json`.
 
-## Left before release, in order
+## Left before release
 
-1. **Testers:** attach a tester list under Testing > Internal testing, and add
-   your Google account under Settings > License testing.
-2. **Test on a device** from the internal testing link: buying, restoring after a
-   reinstall, the slow test card (it must not remove ads until it clears), and
-   that a shared link opens the app.
-3. **Publish:** 1.4.0 was submitted for production review on 24 December 2026, for
-   all countries and ages 13 and up. Managed publishing is on, so once Google
-   approves it, press Publish in Publishing overview to go live. If the device
-   test fails, don't publish; upload a fixed build instead.
+Version code 4 was approved on 24 December 2026 but has purchase bugs: do not
+publish it. Version code 5 fixes them and was submitted the same day, for all
+countries and ages 13 and up. Managed publishing is on, so nothing goes live by
+itself.
+
+1. **Publish** once Publishing overview lists **5 (1.4.0)** under "Changes ready to
+   publish".
+2. **Buy Remove Ads** on a real Android phone when one is available. No successful
+   purchase has been tested on Android; the code was reviewed, unit tested, and run
+   on an emulator with no store available.
 
 ## Once it is live
 
