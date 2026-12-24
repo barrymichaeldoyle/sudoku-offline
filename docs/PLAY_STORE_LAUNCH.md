@@ -12,7 +12,9 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
   API returns the match.
 - **Remove Ads:** `com.barrymichaeldoyle.sudokuoffline.remove_ads` is active at
   USD 2.99, with Google's local prices elsewhere.
-- **Listing:** text and images are saved as a draft in all six languages.
+- **Listing:** text and images are saved in all six languages. The icon, feature
+  graphic and every `1-game` and `2-home` image are labelled as AI-made, because
+  they contain the AI-generated cat. Label new images that contain it too.
 - **Data safety:** now follows Google's AdMob disclosure (approximate location,
   crash logs, diagnostics, app interactions and device IDs, collected and shared)
   and covers EAS Insights and EAS Update. Saved, not sent for review.
@@ -26,10 +28,7 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
 2. **Test on a device** from the internal testing link: buying, restoring after a
    reinstall, the slow test card (it must not remove ads until it clears), and
    that a shared link opens the app.
-3. **Listing:** open the default listing, choose Next, answer the AI asset
-   declaration and save.
-4. **Trader status:** complete the declaration on the dashboard.
-5. **Release:** choose countries, promote to production with a staged rollout,
+3. **Release:** choose countries, promote to production with a staged rollout,
    and send everything for review.
 
 ## Once it is live
