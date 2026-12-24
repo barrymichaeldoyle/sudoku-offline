@@ -69,10 +69,11 @@ overrides:
   # test-exclude calls, and coverage never runs here anyway.
   "test-exclude>glob": ^14.0.6
 
-  # css-what is only reached through react-native-svg>css-select, which only
-  # react-native-svg/css loads. The app never imports that entry, so the
-  # ESM-only 8.x can't reach the bundle; no 6.x/7.x patch exists.
+  # css-what and domutils are only reached through react-native-svg>css-select,
+  # which only react-native-svg/css loads. The app never imports that entry, so
+  # the ESM-only majors can't reach the bundle; no older major has a patch.
   css-what@<8.1.0: ^8.1.0
+  domutils@<4.0.3: ^4.0.3
 
   # GHSA-rwwr-mcmf-whxp: plist reaches us only through expo prebuild tooling
   # (xcode>simple-plist), which pins 3.x. No 3.x/4.x patch exists. 5.x is
