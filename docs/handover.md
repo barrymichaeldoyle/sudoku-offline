@@ -10,20 +10,19 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 
 - Product name: **Offline Sudoku**.
 - Installed home-screen name: **Sudoku**.
-- Live on the App Store: `1.3.0` (build 28, December 2026: logic-only puzzles,
-  five languages, solution view, VoiceOver, window-size and iPad layout, notes
-  a placed number rules out are blocked, over-the-air updates).
-- Next: `1.4.0` (indigo and gold look, new icon and store screenshots, overlay
-  and contrast fixes, Expo 58.1). Apple approved it with build 32, which waits
-  for manual release (checked 2026-12-24). Build 32 lacks the fix for slow and
-  interrupted Remove Ads purchases; build 38, on TestFlight, has it. The fix is
-  JavaScript only on iOS.
-  Don't publish an over-the-air update for `1.3.0` from `main`: the native code
-  has changed since build 28.
+- Live on the App Store: `1.4.0` (build 32, released 2026-12-24 on a 7-day
+  phased rollout: indigo and gold look, new icon and store screenshots, overlay
+  and contrast fixes, Expo 58.1). The fix for slow and interrupted Remove Ads
+  purchases reaches it as an over-the-air update, published the same day for iOS.
+  Build 38 on TestFlight has the fix built in but can't be released as `1.4.0`;
+  the next store release needs a new version number.
+  Don't publish an over-the-air update for `1.3.0` (build 28) from `main`: the
+  native code has changed since then.
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
 - Release mode: `automaticRelease: false` (manual after approval) in
-  `store.config.json`. `1.3.0` was switched to release on approval.
+  `store.config.json`. `1.3.0` was switched to release on approval;
+  `1.4.0` was released by hand.
 - Android: live on Google Play since 2026-12-24 with `1.4.0` (version code 5).
   See [`PLAY_STORE_LAUNCH.md`](./PLAY_STORE_LAUNCH.md).
 - No backend or account system. Core play and persistence are offline-first.
