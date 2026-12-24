@@ -40,9 +40,13 @@ export type PurchaseService = {
   refreshEntitlements(): Promise<void>;
   purchaseRemoveAds(): Promise<boolean>;
   restorePurchases(): Promise<void>;
+  /** Called whenever a purchase is granted, including one that outlives its request. */
+  setOnGranted(callback: () => void): void;
 };
 
 let connection: Promise<void> | null = null;
+let listening = false;
+let onGranted: (() => void) | null = null;
 /** Resolver for the purchase currently awaiting a store callback, if any. */
 let pendingPurchaseResolve: ((ok: boolean) => void) | null = null;
 
@@ -56,49 +60,81 @@ function findOwned(purchases: Purchase[]): Purchase | undefined {
   );
 }
 
-/** Finish the transaction (clears the store queue) and cache the entitlement. */
+/**
+ * Cache the entitlement, then finish the transaction. In that order, so a paying
+ * player gets what they bought even if the store cannot be reached to finish it;
+ * the next launch finishes it instead (StoreKit replays it, and
+ * `refreshEntitlements` acknowledges it on Play).
+ */
 async function grant(purchase: Purchase): Promise<void> {
-  await finishTransaction({ purchase, isConsumable: false });
   await setEntitlement(ENTITLEMENT_REMOVE_ADS, true);
+  onGranted?.();
+  if ("isAcknowledgedAndroid" in purchase && purchase.isAcknowledgedAndroid === true) {
+    return;
+  }
+  try {
+    await finishTransaction({ purchase, isConsumable: false });
+  } catch (error) {
+    console.warn("[purchase] could not finish the transaction yet", error);
+  }
 }
 
 /**
- * Connect to the store once per session and wire the purchase listeners. The
- * update listener also handles StoreKit replaying unfinished transactions on
- * connect, so an interrupted purchase is still granted on next launch.
+ * Wire the purchase listeners, once per session. The update listener also handles
+ * StoreKit replaying unfinished transactions on connect, so an interrupted
+ * purchase is still granted on next launch.
  */
+function listen(): void {
+  if (listening) {
+    return;
+  }
+  listening = true;
+  purchaseUpdatedListener(async (purchase) => {
+    if (purchase.productId !== REMOVE_ADS_PRODUCT_ID) {
+      return;
+    }
+    // Payment has not cleared (Ask to Buy, cash payment). Stop waiting for it; it
+    // is granted by a later update or by the refresh on a later launch.
+    if (purchase.purchaseState === "pending") {
+      pendingPurchaseResolve?.(false);
+      return;
+    }
+    try {
+      await grant(purchase);
+      pendingPurchaseResolve?.(true);
+    } catch {
+      pendingPurchaseResolve?.(false);
+    }
+  });
+  purchaseErrorListener((error) => {
+    if (error.code !== ErrorCode.UserCancelled) {
+      console.warn("[purchase] error", error.code, error.message);
+    }
+    pendingPurchaseResolve?.(false);
+  });
+}
+
+/** Connect to the store once per session. A failed attempt is retried on the next call. */
 function ensureConnected(): Promise<void> {
   if (!connection) {
-    connection = (async () => {
-      purchaseUpdatedListener(async (purchase) => {
-        if (purchase.productId !== REMOVE_ADS_PRODUCT_ID) {
-          return;
-        }
-        // 'pending' is a deferred purchase (e.g. Ask to Buy) — wait for the next update.
-        if (purchase.purchaseState === "pending") {
-          return;
-        }
-        try {
-          await grant(purchase);
-          pendingPurchaseResolve?.(true);
-        } catch {
-          pendingPurchaseResolve?.(false);
-        }
-      });
-      purchaseErrorListener((error) => {
-        if (error.code !== ErrorCode.UserCancelled) {
-          console.warn("[purchase] error", error.code, error.message);
-        }
-        pendingPurchaseResolve?.(false);
-      });
-      await initConnection();
-    })();
+    listen();
+    connection = initConnection().then(
+      () => undefined,
+      (error: unknown) => {
+        connection = null;
+        throw error;
+      },
+    );
   }
   return connection;
 }
 
 export const purchaseService: PurchaseService = {
   getCachedEntitlements,
+
+  setOnGranted(callback) {
+    onGranted = callback;
+  },
 
   async refreshEntitlements() {
     await ensureConnected();
@@ -116,7 +152,11 @@ export const purchaseService: PurchaseService = {
   },
 
   async purchaseRemoveAds() {
-    await ensureConnected();
+    try {
+      await ensureConnected();
+    } catch {
+      return false;
+    }
     return new Promise<boolean>((resolve) => {
       let settled = false;
       const done = (ok: boolean) => {

@@ -12,6 +12,9 @@ export const REMOVE_ADS_PRODUCT_ID = "com.barrymichaeldoyle.sudokuoffline.remove
  */
 export const purchaseService: PurchaseService = {
   getCachedEntitlements,
+  setOnGranted() {
+    // No store SDK on web — nothing is ever granted.
+  },
   async refreshEntitlements() {
     // No store SDK on web — nothing to refresh from.
   },

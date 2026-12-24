@@ -1,3 +1,4 @@
+import { SCREENSHOT_MODE } from "@/domain/screenshotMode";
 import { adService } from "@/services/adService";
 import { track } from "@/services/analyticsService";
 import { syncDailyReminderSchedule } from "@/services/notificationService";
@@ -39,6 +40,15 @@ export function initializeApp(): Promise<void> {
       // Best-effort: warm the ad SDK so a rewarded hint is ready when asked.
       // Never block (or fail) offline boot on ads.
       void adService.initialize().catch(() => undefined);
+      // Best-effort: pick up a purchase that cleared, or was left unfinished, since
+      // the last launch. Play refunds one that is never acknowledged. Marketing
+      // shots fake the entitlement in memory, which a refresh would undo.
+      if (!SCREENSHOT_MODE) {
+        void useEntitlementStore
+          .getState()
+          .refresh()
+          .catch(() => undefined);
+      }
       void track("app_opened");
     })().catch((err) => {
       initPromise = null; // allow retry on next call

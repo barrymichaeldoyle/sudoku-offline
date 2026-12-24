@@ -17,7 +17,7 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
   they contain the AI-generated cat. Label new images that contain it too.
 - **Data safety:** now follows Google's AdMob disclosure (approximate location,
   crash logs, diagnostics, app interactions and device IDs, collected and shared)
-  and covers EAS Insights and EAS Update. Saved, not sent for review.
+  and covers EAS Insights and EAS Update.
 - Storage and draw-over-apps permissions, which the app does not use, are
   blocked in `app.json`.
 
@@ -28,8 +28,10 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
 2. **Test on a device** from the internal testing link: buying, restoring after a
    reinstall, the slow test card (it must not remove ads until it clears), and
    that a shared link opens the app.
-3. **Release:** choose countries, promote to production with a staged rollout,
-   and send everything for review.
+3. **Publish:** 1.4.0 was submitted for production review on 24 December 2026, for
+   all countries and ages 13 and up. Managed publishing is on, so once Google
+   approves it, press Publish in Publishing overview to go live. If the device
+   test fails, don't publish; upload a fixed build instead.
 
 ## Once it is live
 

@@ -9,7 +9,7 @@ type EntitlementStore = {
   hydrated: boolean;
   /** Load cached entitlements from SQLite (offline source of truth). */
   hydrate: () => Promise<void>;
-  /** Best-effort refresh from the store SDK, then re-read the cache. No-op in MVP. */
+  /** Best-effort refresh from the store SDK, then re-read the cache. */
   refresh: () => Promise<void>;
   /** Buy "Remove Ads"; on success re-read the cache. Returns whether it succeeded. */
   purchaseRemoveAds: () => Promise<boolean>;
@@ -44,6 +44,10 @@ export const useEntitlementStore = create<EntitlementStore>((set) => ({
     set({ entitlements: await getCachedEntitlements() });
   },
 }));
+
+// A purchase can be granted after its request gave up waiting (slow payment, a
+// replay on connect), so the ads must go whenever that happens.
+purchaseService.setOnGranted(() => void useEntitlementStore.getState().hydrate());
 
 /** Non-reactive check for use outside React (e.g. the ad service). */
 export function hasRemoveAds(): boolean {
