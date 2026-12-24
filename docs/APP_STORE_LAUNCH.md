@@ -169,7 +169,7 @@ metadata does not use em dashes.
    auto-increments the build number.
    If the free plan's monthly iOS builds are used up, build on the Mac instead
    (same profile and credentials):
-   `eas build -p ios --profile production --local --output <file>.ipa`, then
+   `EAS_NO_VCS=1 eas build -p ios --profile production --local --output <file>.ipa`, then
    `eas submit -p ios --profile production --path <file>.ipa`.
 3. Test the processed build through an internal TestFlight group on physical
    iPhone and iPad hardware. Include an upgrade from 1.1.3, offline launch and

@@ -1,0 +1,64 @@
+# EAS Build uses this file INSTEAD of .gitignore, so it repeats those rules.
+# Keep the two in step. The extra rules at the end keep the upload small.
+
+# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+
+# dependencies
+node_modules/
+.pnpm-store/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# Claude Code per-machine settings
+.claude/settings.local.json
+
+# typescript
+*.tsbuildinfo
+
+example
+
+# generated native folders
+/ios
+/android
+
+# Playwright MCP screenshots/logs (not used for this app; web is unsupported)
+.playwright-mcp/
+
+# Local agent git worktrees
+.claude/worktrees/
+
+# Not needed to build the app (store artwork, docs, website)
+/assets/store/
+/store/play/
+/docs/
+/website/
+/.agents/
+/.impeccable/

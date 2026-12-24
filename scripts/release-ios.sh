@@ -28,6 +28,8 @@ else
 fi
 
 echo "▶ Building iOS (production) and submitting to TestFlight…"
-eas build --platform ios --profile production --auto-submit "$@"
+# EAS_NO_VCS leaves the 100 MB git history out of the upload; .easignore covers
+# the store artwork.
+EAS_NO_VCS=1 eas build --platform ios --profile production --auto-submit "$@"
 
 echo "✅ Build submitted. Track it in App Store Connect → TestFlight once Apple finishes processing."

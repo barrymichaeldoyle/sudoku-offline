@@ -1,7 +1,6 @@
 # Google Play Release
 
-How to ship **Offline Sudoku** on Google Play, and what is left before the first
-release. Package `com.barrymichaeldoyle.sudokuoffline`.
+How to ship **Offline Sudoku** on Google Play, and what is left to do. Package `com.barrymichaeldoyle.sudokuoffline`.
 
 ## Done (23 December 2026)
 
@@ -21,26 +20,21 @@ release. Package `com.barrymichaeldoyle.sudokuoffline`.
 - Storage and draw-over-apps permissions, which the app does not use, are
   blocked in `app.json`.
 
-## Left before release
+## Live since 24 December 2026
 
-Version code 4 was approved on 24 December 2026 but has purchase bugs: do not
-publish it. Version code 5 fixes them and was submitted the same day, for all
-countries and ages 13 and up. Managed publishing is on, so nothing goes live by
-itself.
+1.4.0 (version code 5) is on production at 100% for all countries, ages 13 and up.
+Version code 4 has purchase bugs: never promote it. Managed publishing is on, so
+approved changes wait until someone presses Publish.
 
-1. **Publish** once Publishing overview lists **5 (1.4.0)** under "Changes ready to
-   publish".
-2. **Buy Remove Ads** on a real Android phone when one is available. No successful
-   purchase has been tested on Android; the code was reviewed, unit tested, and run
-   on an emulator with no store available.
+Still to do:
 
-## Once it is live
-
+- **Buy Remove Ads** on a real Android phone when one is available. No successful
+  purchase has been tested on Android; the code was reviewed, unit tested, and run
+  on an emulator with no store available.
 - Point Android visitors of `website/download.html` at Google Play, and mention
   Google Play in `website/index.html`.
 - Link the AdMob app to its Play listing.
-- Check that the Google Play button on a shared-link page opens the listing. That
-  page is already deployed, so the button leads nowhere until release.
+- Check that the Google Play button on a shared-link page opens the listing.
 
 ## Later releases
 

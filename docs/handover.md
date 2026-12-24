@@ -13,17 +13,19 @@ prioritized in [`ROADMAP.md`](./ROADMAP.md).
 - Live on the App Store: `1.3.0` (build 28, December 2026: logic-only puzzles,
   five languages, solution view, VoiceOver, window-size and iPad layout, notes
   a placed number rules out are blocked, over-the-air updates).
-- Next: `1.4.0` (build 30), uploaded to TestFlight on 2026-12-22 with its
-  listing, not submitted for review yet (indigo and gold look, new icon and store screenshots, overlay and contrast fixes, Expo 58.1).
+- Next: `1.4.0` (indigo and gold look, new icon and store screenshots, overlay
+  and contrast fixes, Expo 58.1). Apple approved it with build 32, which waits
+  for manual release (checked 2026-12-24). Build 32 lacks the fix for slow and
+  interrupted Remove Ads purchases; build 38, on TestFlight, has it. The fix is
+  JavaScript only on iOS.
   Don't publish an over-the-air update for `1.3.0` from `main`: the native code
   has changed since build 28.
 - iOS: available on the App Store.
 - Apple app ID: `6782209083`.
 - Release mode: `automaticRelease: false` (manual after approval) in
   `store.config.json`. `1.3.0` was switched to release on approval.
-- Android: production AdMob units and Play Console declarations are done; the
-  first upload, Play Billing product and store review remain. See
-  [`PLAY_STORE_LAUNCH.md`](./PLAY_STORE_LAUNCH.md).
+- Android: live on Google Play since 2026-12-24 with `1.4.0` (version code 5).
+  See [`PLAY_STORE_LAUNCH.md`](./PLAY_STORE_LAUNCH.md).
 - No backend or account system. Core play and persistence are offline-first.
 - Over-the-air updates: EAS Update is configured from `1.3.0` on. Builds on the
   `production` channel take updates published with

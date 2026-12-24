@@ -25,4 +25,6 @@ else
 fi
 
 echo "▶ Building Android (production)…"
-eas build --platform android --profile production "$@"
+# EAS_NO_VCS leaves the 100 MB git history out of the upload; .easignore covers
+# the store artwork.
+EAS_NO_VCS=1 eas build --platform android --profile production "$@"
